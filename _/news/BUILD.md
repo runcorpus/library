@@ -51,14 +51,14 @@ preserving the earliest `firstSeenAt` and merging non-empty metadata fields
 across overlapping feeds per canonical URL.
 
 `bun run build` polls the feeds into the store, reads the widest rolling window
-once from `readWindow(storeDir, maxWindowHours)`, and builds the three
-snapshots in a single stacked pass—`today` (24h) → `thisweek` (7d) →
-`thismonth` (30d)—by opening each prior sealed snapshot and appending only the
-wider window’s delta items so unchanged chunks are reused. It seals and verifies
-each snapshot against the local Corpus daemon, moves `_/news:today`,
-`_/news:thisweek`, and `_/news:thismonth` (with `_/news:latest` aliasing
-`thismonth`), and detaches superseded untagged local snapshots. The package’s
-`push` script publishes `today`, `thisweek`, `thismonth`, and `latest`. Per-feed
-data directories (`_/news/feed/*/`) are gitignored on `main`, and
+once from `readWindow(storeDir, maxWindowHours)`, and builds the two
+snapshots in a single stacked pass—`today` (24h) → `thisweek` (7d)—by
+opening each prior sealed snapshot and appending only the wider window’s delta
+items so unchanged chunks are reused. It seals and verifies each snapshot
+against the local Corpus daemon, moves `_/news:today`
+and `_/news:thisweek` (with `_/news:latest` aliasing `thisweek`), and detaches
+superseded untagged local snapshots. The package’s `push` script publishes
+`today`, `thisweek`, and `latest`. Per-feed data directories (`_/news/feed/*/`)
+are gitignored on `main`, and
 `.github/workflows/news.yml` restores and persists them on the orphan
 `library/_/news` data branch.

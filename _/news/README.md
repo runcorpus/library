@@ -17,8 +17,8 @@ education, and lifestyle outlets.
   `description`, `date`, `updated_at`, `first_seen_at`, `source`, optional
   `publisher`, `category`, and optional `authors`).
 - **Choose a rolling time window.** Run `corpus add news` (or
-  `corpus add _/news`) for `latest`, which aliases `thismonth` (last 30 days),
-  or pick a narrower window with `corpus add news:today` (24 hours) or
+  `corpus add _/news`) for `latest`, which aliases `thisweek` (last 7 days),
+  or choose explicitly with `corpus add news:today` (24 hours) or
   `corpus add news:thisweek` (7 days). [Install Corpus](https://runcorpus.com/install).
 
 ## Coverage

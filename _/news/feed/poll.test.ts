@@ -158,24 +158,19 @@ describe("feeds mapping", () => {
     const items = [
       makeItem({ url: "https://example.com/in-24h", publishedAt: "2026-11-24T10:00:00.000Z" }),
       makeItem({ url: "https://example.com/in-7d", publishedAt: "2026-11-21T15:00:00.000Z" }),
-      makeItem({ url: "https://example.com/in-30d", publishedAt: "2026-11-01T15:00:00.000Z" }),
+      makeItem({ url: "https://example.com/older-than-7d", publishedAt: "2026-11-01T15:00:00.000Z" }),
       makeItem({ url: "https://example.com/too-old", publishedAt: "2026-10-20T15:00:00.000Z" }),
     ];
 
-    const full = partitionWindowItems(items, ["today", "thisweek", "thismonth"], now);
-    expect(full.orderedWindows).toEqual(["today", "thisweek", "thismonth"]);
+    const full = partitionWindowItems(items, ["today", "thisweek"], now);
+    expect(full.orderedWindows).toEqual(["today", "thisweek"]);
     expect(full.slices.today.map((item) => item.url)).toEqual(["https://example.com/in-24h"]);
     expect(full.slices.thisweek.map((item) => item.url)).toEqual(["https://example.com/in-7d"]);
-    expect(full.slices.thismonth.map((item) => item.url)).toEqual(["https://example.com/in-30d"]);
 
-    const subset = partitionWindowItems(items, ["thismonth", "today", "today"], now);
-    expect(subset.orderedWindows).toEqual(["today", "thismonth"]);
+    const subset = partitionWindowItems(items, ["today", "today"], now);
+    expect(subset.orderedWindows).toEqual(["today"]);
     expect(subset.slices.today.map((item) => item.url)).toEqual(["https://example.com/in-24h"]);
     expect(subset.slices.thisweek).toEqual([]);
-    expect(subset.slices.thismonth.map((item) => item.url)).toEqual([
-      "https://example.com/in-7d",
-      "https://example.com/in-30d",
-    ]);
   });
 
   test("extractGoogleTrendsItems extracts publisher articles and merges duplicate URLs", () => {

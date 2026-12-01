@@ -10,14 +10,14 @@ export const NEWS_DESCRIPTION =
   "Search recent news articles across major outlets by headline, summary, author, topic, and publisher.";
 export const NEWS_LANGUAGE = "en";
 
-export type WindowTagName = "today" | "thisweek" | "thismonth";
+export type WindowTagName = "today" | "thisweek";
 
-export const WINDOW_ORDER: readonly WindowTagName[] = ["today", "thisweek", "thismonth"];
+export const WINDOW_ORDER: readonly WindowTagName[] = ["today", "thisweek"];
 
 export interface WindowTagConfig {
   name: WindowTagName;
   windowHours: number;
-  windowLabel: "24h" | "7d" | "30d";
+  windowLabel: "24h" | "7d";
   tag: string;
   aliases: readonly string[];
 }
@@ -35,13 +35,6 @@ export const WINDOW_TAGS: Record<WindowTagName, WindowTagConfig> = {
     windowHours: 24 * 7,
     windowLabel: "7d",
     tag: `${CORPUS_REPO}:thisweek`,
-    aliases: [],
-  },
-  thismonth: {
-    name: "thismonth",
-    windowHours: 24 * 30,
-    windowLabel: "30d",
-    tag: `${CORPUS_REPO}:thismonth`,
     aliases: [`${CORPUS_REPO}:latest`],
   },
 };
@@ -161,7 +154,6 @@ export function partitionWindowItems(
   const slices: Record<WindowTagName, FeedItem[]> = {
     today: [],
     thisweek: [],
-    thismonth: [],
   };
   const cutoffs = orderedWindows.map((name) => ({
     name,
