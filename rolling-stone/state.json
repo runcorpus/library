@@ -1,8 +1,8 @@
 {
-  "etag": "W/\"68230e2058dabc7100e9e43a2eefe8a1\"",
-  "lastModified": "Sat, 05 Dec 2026 22:09:37 GMT",
-  "lastPollAt": "2026-12-06T03:24:43.004Z",
-  "lastOkAt": "2026-12-06T03:24:43.004Z",
+  "etag": "W/\"c64c75b9b76c2f4bd903bc777b4f9e95\"",
+  "lastModified": "Sun, 06 Dec 2026 08:03:52 GMT",
+  "lastPollAt": "2026-12-06T12:25:37.398Z",
+  "lastOkAt": "2026-12-06T12:25:37.398Z",
   "consecutiveFailures": 0,
   "backoffUntil": null,
   "lastError": null
