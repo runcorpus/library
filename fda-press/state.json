@@ -1,9 +1,9 @@
 {
-  "etag": "\"1796701259\"",
-  "lastModified": "Tue, 08 Dec 2026 03:40:59 GMT",
-  "lastPollAt": "2026-12-08T15:48:03.784Z",
-  "lastOkAt": "2026-12-08T03:42:39.103Z",
-  "consecutiveFailures": 1,
-  "backoffUntil": "2026-12-08T16:03:03.784Z",
-  "lastError": "HTTP 401 Unauthorized"
+  "etag": "\"1796735984\"",
+  "lastModified": "Tue, 08 Dec 2026 13:19:44 GMT",
+  "lastPollAt": "2026-12-09T02:02:14.055Z",
+  "lastOkAt": "2026-12-09T02:02:14.055Z",
+  "consecutiveFailures": 0,
+  "backoffUntil": null,
+  "lastError": null
 }

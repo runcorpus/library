@@ -1,9 +1,9 @@
 {
   "etag": null,
   "lastModified": null,
-  "lastPollAt": "2026-12-08T15:48:03.784Z",
+  "lastPollAt": "2026-12-09T02:02:14.055Z",
   "lastOkAt": "2026-12-07T02:46:29.559Z",
-  "consecutiveFailures": 3,
-  "backoffUntil": "2026-12-08T16:48:03.784Z",
+  "consecutiveFailures": 4,
+  "backoffUntil": "2026-12-09T04:02:14.055Z",
   "lastError": "Unrecognized feed format"
 }
