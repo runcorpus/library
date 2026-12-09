@@ -1,9 +1,9 @@
 {
   "etag": "W/\"e2d689d703634132f9d7242c3250985d\"",
   "lastModified": "Wed, 09 Dec 2026 01:58:36 GMT",
-  "lastPollAt": "2026-12-09T02:02:14.055Z",
+  "lastPollAt": "2026-12-09T15:19:05.054Z",
   "lastOkAt": "2026-12-09T02:02:14.055Z",
-  "consecutiveFailures": 0,
-  "backoffUntil": null,
-  "lastError": null
+  "consecutiveFailures": 1,
+  "backoffUntil": "2026-12-09T15:34:05.054Z",
+  "lastError": "The operation timed out."
 }
