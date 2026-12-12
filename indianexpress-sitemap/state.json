@@ -1,9 +1,9 @@
 {
   "etag": null,
   "lastModified": null,
-  "lastPollAt": "2026-12-11T12:13:46.871Z",
+  "lastPollAt": "2026-12-12T06:02:22.979Z",
   "lastOkAt": "2026-12-10T05:53:43.846Z",
-  "consecutiveFailures": 2,
-  "backoffUntil": "2026-12-11T12:43:46.871Z",
+  "consecutiveFailures": 3,
+  "backoffUntil": "2026-12-12T07:02:22.979Z",
   "lastError": "HTTP 403 Forbidden"
 }
