@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
-import { loadCatalog, loadCatalogBatch } from "./registry";
+import { loadCatalogBatch } from "./registry";
 
 test("a full final batch wraps even when the saved ID has disappeared", async () => {
   const ids = ["_/index", "example/a", "example/b", "example/d", "example/e"];
@@ -60,7 +60,7 @@ test("catalog results include region and language from the selected manifest", a
   );
 
   try {
-    const [current, older] = await loadCatalog();
+    const { documents: [current, older] } = await loadCatalogBatch("", 2);
     expect(current).toMatchObject({
       meta: {
         title: "Current",
@@ -69,7 +69,7 @@ test("catalog results include region and language from the selected manifest", a
         region: "CA",
         language: "fr",
       },
-      body: { media_type: "text/markdown", data: "# Current" },
+      body: { filetype: "md", data_type: "text/markdown", data: "# Current" },
     });
     expect(older?.meta).toEqual({
       title: "Older",

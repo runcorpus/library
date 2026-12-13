@@ -1,5 +1,3 @@
-import type { IngestDocument } from "@corpusd/api";
-
 const origin = "https://library.runcorpus.com";
 const indexId = "_/index";
 const segment = "[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?";
@@ -20,13 +18,9 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function loadCatalog(): Promise<IngestDocument[]> {
-  return (await loadCatalogBatch()).documents;
-}
-
-export async function loadCatalogBatch(after = "", limit = Infinity) {
+export async function loadCatalogBatch(after: string, limit: number) {
   if (after && !validResource(after)) throw new Error("Invalid catalog cursor");
-  if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1)) {
+  if (!Number.isSafeInteger(limit) || limit < 1) {
     throw new Error("Invalid catalog batch size");
   }
 
@@ -82,7 +76,7 @@ export async function loadCatalogBatch(after = "", limit = Infinity) {
   if (after && !ids.length) ids = await catalogIds("");
   const selected = ids.slice(0, limit);
   const nextCursor = ids.length > selected.length ? selected.at(-1)! : "";
-  const documents: IngestDocument[] = [];
+  const documents = [];
   for (const id of selected) {
     const tags = await list(`/${id}/tags`, "tags", (tag) => tag, (tag) => tagName.test(tag));
     const tag = tags.includes("latest") ? "latest" : tags.length === 1 ? tags[0] : undefined;
@@ -113,7 +107,7 @@ export async function loadCatalogBatch(after = "", limit = Infinity) {
         ...(region && { region }),
         ...(language && { language }),
       },
-      ...(readme.trim() && { body: { media_type: "text/markdown", data: readme } }),
+      ...(readme.trim() && { body: { filetype: "md", data_type: "text/markdown", data: readme } }),
     });
   }
   if (!documents.length) throw new Error("The Library catalog contains no routing targets");

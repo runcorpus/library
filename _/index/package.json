@@ -3,14 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun build.ts",
-    "build:beta": "corpus beta build --resume -t _/index:latest",
-    "push": "corpus push _/index:latest",
+    "build": "corpus beta build --resume -t _/index:latest",
+    "build:beta": "bun run build",
+    "push": "corpus beta push _/index:latest",
     "typecheck": "bun check",
     "test": "bun test"
-  },
-  "dependencies": {
-    "@corpusd/api": "0.5.4"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
