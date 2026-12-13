@@ -21,6 +21,15 @@ function text(value: unknown): string {
 }
 
 export async function loadCatalog(): Promise<IngestDocument[]> {
+  return (await loadCatalogBatch()).documents;
+}
+
+export async function loadCatalogBatch(after = "", limit = Infinity) {
+  if (after && !validResource(after)) throw new Error("Invalid catalog cursor");
+  if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1)) {
+    throw new Error("Invalid catalog batch size");
+  }
+
   async function read(path: string, { allowMissing = false } = {}) {
     const response = await fetch(new URL(path, origin), {
       redirect: "error",
@@ -37,11 +46,12 @@ export async function loadCatalog(): Promise<IngestDocument[]> {
     field: "corpus" | "tags",
     key: (value: unknown) => unknown,
     valid: (value: string) => boolean,
+    last = "",
+    maxEntries = Infinity,
   ) {
     const entries: string[] = [];
-    let last = "";
     for (;;) {
-      const query = new URLSearchParams({ n: "100" });
+      const query = new URLSearchParams({ n: String(Math.min(100, maxEntries - entries.length)) });
       if (last) query.set("last", last);
       const response = await read(`${path}?${query}`);
       const page = record(await response.json())?.[field];
@@ -54,15 +64,26 @@ export async function loadCatalog(): Promise<IngestDocument[]> {
         entries.push(value);
         last = value;
       }
-      if (!response.headers.get("link")?.includes('rel="next"')) return entries;
+      if (entries.length >= maxEntries || !response.headers.get("link")?.includes('rel="next"')) {
+        return entries;
+      }
       if (!page.length) throw new Error(`Library list at ${path} did not advance`);
     }
   }
 
-  const ids = await list("/", "corpus", (item) => record(item)?.id, validResource);
+  // Allow for the index itself and one lookahead ID, even on an exact-size final batch.
+  async function catalogIds(cursor: string) {
+    const ids = await list("/", "corpus", (item) => record(item)?.id, validResource, cursor, limit + 2);
+    return ids.filter((id) => id !== indexId);
+  }
+
+  let ids = await catalogIds(after);
+  // The tail of the catalog may have disappeared since the previous run.
+  if (after && !ids.length) ids = await catalogIds("");
+  const selected = ids.slice(0, limit);
+  const nextCursor = ids.length > selected.length ? selected.at(-1)! : "";
   const documents: IngestDocument[] = [];
-  for (const id of ids) {
-    if (id === indexId) continue;
+  for (const id of selected) {
     const tags = await list(`/${id}/tags`, "tags", (tag) => tag, (tag) => tagName.test(tag));
     const tag = tags.includes("latest") ? "latest" : tags.length === 1 ? tags[0] : undefined;
     if (!tag) throw new Error(`No unambiguous default snapshot for ${id}`);
@@ -96,5 +117,5 @@ export async function loadCatalog(): Promise<IngestDocument[]> {
     });
   }
   if (!documents.length) throw new Error("The Library catalog contains no routing targets");
-  return documents;
+  return { documents, nextCursor };
 }

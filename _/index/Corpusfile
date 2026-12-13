@@ -1,0 +1,8 @@
+META store=true
+BODY store=false
+LEXICAL body=true meta=all positions=none
+
+LABEL name="Corpus Index" \
+  description="Find a published corpus by name or topic so you can add it and search it locally."
+
+STREAM bun stream.ts
