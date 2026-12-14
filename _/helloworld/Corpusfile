@@ -1,0 +1,8 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=title,description positions=none
+
+LABEL name="Hello, World!" language=en \
+  description="Search Hello World examples in 100 programming languages by language, syntax, output function, or runtime."
+
+INGEST pages/*.md

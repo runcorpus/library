@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "bun run --workspaces typecheck",
-    "test": "bun run --workspaces test"
+    "typecheck": "bun run --workspaces --if-present typecheck",
+    "test": "bun run --workspaces --if-present test"
   },
   "workspaces": [
     "*/*"

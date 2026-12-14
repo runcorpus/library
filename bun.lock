@@ -5,6 +5,9 @@
     "": {
       "name": "@runcorpus/library",
     },
+    "_/helloworld": {
+      "name": "@library/helloworld",
+    },
     "_/index": {
       "name": "@library/index",
       "devDependencies": {
@@ -43,6 +46,8 @@
   },
   "packages": {
     "@library/gdelt-news": ["@library/gdelt-news@workspace:gdelt/news"],
+
+    "@library/helloworld": ["@library/helloworld@workspace:_/helloworld"],
 
     "@library/index": ["@library/index@workspace:_/index"],
 

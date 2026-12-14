@@ -1,0 +1,82 @@
+name: CorpusQA
+evals:
+  - question: "Which compiled language starts in package main and imports a formatting package to print a line? Give the call name."
+    answer: "Go uses fmt.Println."
+    urls:
+      - https://go.dev/doc/tutorial/getting-started
+    provenance:
+      sources:
+        - https://go.dev/doc/tutorial/getting-started
+      note: "The introductory program connects the executable package to its standard formatting library."
+  - question: "A greeting uses a line-printing macro with an exclamation mark in a language with ownership-based memory safety. What language and macro are these?"
+    answer: "Rust uses println!."
+    urls:
+      - https://doc.rust-lang.org/rust-by-example/hello/print.html
+    provenance:
+      sources:
+        - https://doc.rust-lang.org/rust-by-example/hello/print.html
+      note: "The formatted output examples distinguish a macro invocation from a function call."
+  - question: "Which text processing language can print a greeting before reading even one input record? Name the special pattern it uses."
+    answer: "AWK uses BEGIN."
+    urls:
+      - https://www.gnu.org/software/gawk/manual/html_node/Using-BEGIN_002fEND.html
+    provenance:
+      sources:
+        - https://www.gnu.org/software/gawk/manual/html_node/Using-BEGIN_002fEND.html
+      note: "The rules for startup actions motivate printing before input is available."
+  - question: "Which JVM language lets me mark a method called greet as the entry point with an annotation? Give the annotation too."
+    answer: "Scala 3 uses @main."
+    urls:
+      - https://docs.scala-lang.org/scala3/book/methods-main-methods.html
+    provenance:
+      sources:
+        - https://docs.scala-lang.org/scala3/book/methods-main-methods.html
+      note: "The entry point example shows that the method need not be named main."
+  - question: "I want to emit a diagnostic notice from an anonymous PostgreSQL block instead of returning a result row. Which procedural language and statement should I use?"
+    answer: "PL/pgSQL with RAISE NOTICE."
+    urls:
+      - https://www.postgresql.org/docs/current/plpgsql-errors-and-messages.html
+    provenance:
+      sources:
+        - https://www.postgresql.org/docs/current/plpgsql-errors-and-messages.html
+      note: "The database message levels distinguish a notice from query output."
+  - question: "Which example imports an io module with a slash in the path and calls its line printer with a dot inside pub fn main()? Name the language and the line printer."
+    answer: "Gleam uses io.println."
+    urls:
+      - https://tour.gleam.run/basics/hello-world/
+    provenance:
+      sources:
+        - https://tour.gleam.run/basics/hello-world/
+      note: "The tour demonstrates the difference between an import path and a qualified call."
+  - question: "Which actor language passes an environment object to the constructor of the Main actor? How does the greeting reach its output stream?"
+    answer: "Pony calls env.out.print."
+    urls:
+      - https://tutorial.ponylang.io/getting-started/how-it-works.html
+    provenance:
+      sources:
+        - https://tutorial.ponylang.io/getting-started/how-it-works.html
+      note: "The actor startup example explains how the environment grants access to output."
+  - question: "A program imports core:fmt and declares its entry procedure with a double colon. What language is it, and which flag compiles a single file as a package?"
+    answer: "Odin uses the -file flag."
+    urls:
+      - https://odin-lang.org/docs/overview/
+    provenance:
+      sources:
+        - https://odin-lang.org/docs/overview/
+      note: "The introductory compiler example distinguishes single files from directory packages."
+  - question: "Which Lisp dialect starts its source file with a #lang directive and displays a string with a newline in one call? Name the procedure."
+    answer: "Racket uses displayln."
+    urls:
+      - https://docs.racket-lang.org/racket-glossary/index.html
+    provenance:
+      sources:
+        - https://docs.racket-lang.org/racket-glossary/index.html
+      note: "The language glossary gives the line-printing procedure used in a module."
+  - question: "Which stack-based language loads the io vocabulary and places a string before the word that prints it? Name the word."
+    answer: "Factor uses print."
+    urls:
+      - https://docs.factorcode.org/content/article-cookbook-vocabs.html
+    provenance:
+      sources:
+        - https://docs.factorcode.org/content/article-cookbook-vocabs.html
+      note: "The vocabulary example illustrates importing an output word before using it."

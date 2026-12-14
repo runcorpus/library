@@ -1,0 +1,9 @@
+{
+  "name": "@library/helloworld",
+  "private": true,
+  "scripts": {
+    "build": "corpus beta build -t _/helloworld:latest",
+    "push": "corpus beta push _/helloworld:latest",
+    "evals": "corpusevals corpusqa -t _/helloworld:latest"
+  }
+}

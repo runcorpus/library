@@ -2,22 +2,27 @@
 
 ## Package layout
 
-Each collection lives in `<org>/<name>/` as a Bun workspace with `README.md`,
-`BUILD.md` (`Ingest` and `Source / Dataset`), `build.ts`, `tsconfig.json`,
-and `package.json` exposing `build`, `push`, `typecheck` (`bun check`), and
-`test` (`bun test`). Use TypeScript, Bun, and `@corpusd/api` against the
-local `corpusd` daemon.
+Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
+`README.md`, `BUILD.md` (`Ingest` and `Source / Dataset`), `Corpusfile`, and
+`package.json` exposing `build` and `push`.
+
+- For local Markdown, follow [Hello, World!](_/helloworld/BUILD.md).
+  Use `INGEST` and call `corpus beta build` directly from the package script.
+  A static collection needs no TypeScript wrapper or empty test script.
+- For source processing, use TypeScript and Bun. Include `tsconfig.json`,
+  `typecheck` (`bun check`), and `test` (`bun test`). See
+  [Corpus Index](_/index/BUILD.md) for a resumable `STREAM` producer.
 
 ## Documents and README
 
 - Use a stable canonical `url` as document identity, a lean allowlisted
-  `meta` object, a transient `body` for indexing, and clean discovery
+  `meta` object, a `body` for independent source text, and clean discovery
   `labels` (`name`, `description`, and optional `region` / `language`).
-- Corpus V0 indexes all metadata values recursively, including values in nested
-  objects and arrays, numbers, and booleans. Keys and `null` are ignored.
-  Do not copy metadata into `body` solely to make it searchable; use the body
-  for independent source text, and omit it when no such text remains.
-- Publish a `latest` tag (directly or as an alias) so default `corpus add`
+- In the Corpusfile, use `LEXICAL` to select searchable fields. Keep
+  `BODY store=false` for transient text. Use `BODY store=true` when readers
+  need the original body through `corpus beta get-body`. Omit the body when
+  there is no independent text. Avoid duplicating metadata in it.
+- Publish a `latest` tag (directly or as an alias) so default `corpus beta add`
   and `_/index` discovery work unambiguously.
 - Keep `README.md` factual and concise: explain coverage, search usage, and
   result fields without build commands, snapshot counts or hashes,
