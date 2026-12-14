@@ -1,9 +1,9 @@
 {
-  "etag": "W/\"1797156677\"",
-  "lastModified": "Sun, 13 Dec 2026 10:11:17 +0000",
-  "lastPollAt": "2026-12-14T02:07:17.839Z",
-  "lastOkAt": "2026-12-13T10:11:17.261Z",
-  "consecutiveFailures": 1,
-  "backoffUntil": "2026-12-14T02:22:17.839Z",
-  "lastError": "HTTP 503 Service Unavailable"
+  "etag": "W/\"1797270772\"",
+  "lastModified": "Mon, 14 Dec 2026 17:52:52 +0000",
+  "lastPollAt": "2026-12-14T17:52:51.488Z",
+  "lastOkAt": "2026-12-14T17:52:51.488Z",
+  "consecutiveFailures": 0,
+  "backoffUntil": null,
+  "lastError": null
 }
