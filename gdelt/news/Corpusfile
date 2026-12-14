@@ -1,0 +1,8 @@
+META store=true
+BODY store=false
+LEXICAL body=true meta=all positions=none
+
+LABEL name="GDELT News" language=en window=24h \
+  description="Search recent global web news articles from GDELT 2.0 GKG by headline, people, organizations, locations, themes, and publisher."
+
+STREAM bun stream.ts

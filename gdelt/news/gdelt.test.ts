@@ -1,6 +1,6 @@
 import { deflateRawSync } from "node:zlib";
 import { describe, expect, test } from "bun:test";
-import { ALLOWED_LABEL_KEYS, windowLabels } from "./build";
+import { reconcile, sliceWindow } from "./slices";
 import {
   buildSliceUrls,
   canonicalizeUrl,
@@ -156,7 +156,8 @@ describe("gdelt/news helpers", () => {
   test("toDocument keeps lean meta allowlist and indexes entities without quotations", () => {
     const doc = toDocument(makeItem());
     expect(Object.keys(doc.meta).sort()).toEqual(["authors", "date", "source", "title"]);
-    expect(doc.body?.media_type).toBe("text/plain");
+    expect(doc.body?.filetype).toBe("txt");
+    expect(doc.body?.data_type).toBe("text/plain");
     expect(doc.body?.data).toContain("Clara Farrugia, Mario Rossi");
     expect(doc.body?.data).toContain("Office Of The Attorney General");
     expect(doc.body?.data).toContain("Marsascala, Malta, Malta");
@@ -166,9 +167,40 @@ describe("gdelt/news helpers", () => {
     expect(toDocument(makeItem({ persons: [], organizations: [], locations: [], themes: [] })).body).toBeUndefined();
   });
 
-  test("windowLabels keeps allowlisted labels", () => {
-    const labels = windowLabels();
-    expect(Object.keys(labels).sort()).toEqual([...ALLOWED_LABEL_KEYS]);
-    expect(labels.window).toBe("24h");
+  test("the window covers 96 quarter hours in chronological order across midnight", () => {
+    const urls = sliceWindow("20261127001500");
+    expect(urls).toHaveLength(96);
+    expect(urls[0]).toEndWith("/20261126003000.gkg.csv.zip");
+    expect(urls.at(-1)).toEndWith("/20261127001500.gkg.csv.zip");
+    expect(() => sliceWindow("20261127001600")).toThrow();
+  });
+
+  test("rolling forward matches a fresh merge and expires only the final occurrence", async () => {
+    const expired = makeItem({ url: "https://example.org/expired" });
+    const stable = makeItem({ url: "https://example.org/stable" });
+    const arrival = makeItem({ url: "https://example.org/new" });
+    const slices = new Map([
+      ["a", [expired, makeItem({ persons: ["Expired"] })]],
+      ["b", [stable, makeItem({ persons: ["Retained"] })]],
+      ["c", [arrival, makeItem({ persons: ["New"] })]],
+    ]);
+    const read = async (key: string) => {
+      const items = slices.get(key);
+      if (!items) throw new Error("Missing slice");
+      return items;
+    };
+    const before = ["a", "b"];
+    const after = ["b", "c"];
+    const docs = (items: GdeltArticleItem[]) => new Map(items.map(i => [i.url, toDocument(i)]));
+    const live = docs((await reconcile([], before, read)).items);
+    const delta = await reconcile(before, after, read);
+    expect(delta.deleted).toEqual([expired.url]);
+    expect(delta.items.map(i => i.url)).not.toContain(stable.url);
+    expect(delta.items.find(i => i.url === makeItem().url)?.persons).toEqual(["Retained", "New"]);
+    for (const url of delta.deleted) live.delete(url);
+    for (const [url, doc] of docs(delta.items)) live.set(url, doc);
+    expect(live).toEqual(docs((await reconcile([], after, read)).items));
+    expect(await reconcile(after, after, read)).toEqual({ deleted: [], items: [] });
+    await expect(reconcile(after, ["c", "missing"], read)).rejects.toThrow("Missing slice");
   });
 });

@@ -1,5 +1,4 @@
 import { inflateRawSync } from "node:zlib";
-import type { IngestDocument } from "@corpusd/api";
 
 export const USER_AGENT = "Corpus/0.1 (+https://runcorpus.com/library/gdelt/news)";
 const LASTUPDATE_URL = "http://data.gdeltproject.org/gdeltv2/lastupdate.txt";
@@ -21,21 +20,6 @@ export interface GdeltArticleItem {
   organizations: string[];
   locations: string[];
   themes: string[];
-}
-
-export interface FetchGdeltSlicesOptions {
-  slices: number;
-  latestTimestamp?: string;
-  concurrency?: number;
-}
-
-export interface FetchGdeltSlicesResult {
-  latestTimestamp: string;
-  slicesRequested: number;
-  slicesFetched: number;
-  slicesMissing: number;
-  slicesFailed: number;
-  items: GdeltArticleItem[];
 }
 
 const TRACKING_PARAMS = new Set([
@@ -377,68 +361,23 @@ export async function fetchLatestGkgTimestamp(): Promise<string> {
   return match[1]!;
 }
 
-export async function fetchGdeltSlices(options: FetchGdeltSlicesOptions): Promise<FetchGdeltSlicesResult> {
-  const latestTimestamp = options.latestTimestamp ?? (await fetchLatestGkgTimestamp());
-  const urls = buildSliceUrls(latestTimestamp, options.slices);
-  const concurrency = Math.max(1, options.concurrency ?? 8);
-  const deduped = new Map<string, GdeltArticleItem>();
-
-  let slicesFetched = 0;
-  let slicesMissing = 0;
-  let slicesFailed = 0;
-  let nextIndex = 0;
-
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, urls.length) }, async () => {
-      while (nextIndex < urls.length) {
-        const url = urls[nextIndex++]!;
-        try {
-          const response = await fetch(url, {
-            headers: { "user-agent": USER_AGENT },
-            signal: AbortSignal.timeout(30_000),
-          });
-          if (response.status === 404) {
-            await response.body?.cancel();
-            slicesMissing++;
-            continue;
-          }
-          if (!response.ok) {
-            await response.body?.cancel();
-            slicesFailed++;
-            continue;
-          }
-          const zipBytes = new Uint8Array(await response.arrayBuffer());
-          const tsv = new TextDecoder().decode(unzipSingleFile(zipBytes));
-          slicesFetched++;
-          for (const item of parseGkgTsv(tsv)) {
-            const prior = deduped.get(item.url);
-            deduped.set(item.url, prior ? mergeGdeltItems(prior, item) : item);
-          }
-        } catch {
-          slicesFailed++;
-        }
-      }
-    }),
-  );
-
-  if (slicesFetched === 0) {
-    throw new Error(
-      `Failed to fetch any GDELT GKG slices (requested=${urls.length}, missing=${slicesMissing}, failed=${slicesFailed})`,
-    );
+export async function fetchSlice(url: string): Promise<GdeltArticleItem[]> {
+  const response = await fetch(url, {
+    headers: { "user-agent": USER_AGENT },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`GDELT HTTP ${response.status} for ${url}`);
   }
-
-  return {
-    latestTimestamp,
-    slicesRequested: urls.length,
-    slicesFetched,
-    slicesMissing,
-    slicesFailed,
-    items: [...deduped.values()].sort((a, b) => a.url.localeCompare(b.url)),
-  };
+  const zip = new Uint8Array(await response.arrayBuffer());
+  const items = parseGkgTsv(new TextDecoder().decode(unzipSingleFile(zip)));
+  if (!items.length) throw new Error(`No usable web articles in ${url}`);
+  return items;
 }
 
-export function toDocument(item: GdeltArticleItem): IngestDocument {
-  const meta: IngestDocument["meta"] = {
+export function toDocument(item: GdeltArticleItem) {
+  const meta = {
     title: item.title,
     date: item.date,
     source: item.source,
@@ -454,6 +393,6 @@ export function toDocument(item: GdeltArticleItem): IngestDocument {
   return {
     url: item.url,
     meta,
-    ...(sections.length && { body: { media_type: "text/plain", data: sections.join("\n") } }),
+    ...(sections.length && { body: { filetype: "txt", data_type: "text/plain", data: sections.join("\n") } }),
   };
 }

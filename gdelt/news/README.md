@@ -1,6 +1,6 @@
 # GDELT News
 
-GDELT News (`gdelt/news`) is a rolling English-language news corpus built from
+GDELT News (`gdelt/news:today`) is a trial covering the most recent 24 hours of
 [GDELT 2.0](https://www.gdeltproject.org/) Global Knowledge Graph (GKG) 15-minute
 updates across worldwide web publishers.
 
@@ -13,13 +13,13 @@ updates across worldwide web publishers.
 - **Route to original publisher articles.** Each match returns its canonical
   article `url` along with retained metadata (`title`, `date`, `source`, and
   optional `authors`).
-- **Use the rolling 24-hour snapshot.** Run `corpus add gdelt/news` for
-  `latest` (which aliases `today`, covering the trailing 24 hours).
-  [Install Corpus](https://runcorpus.com/install).
+- **Select the trial explicitly.** Use `gdelt/news:today` as the corpus
+  reference. The window follows GDELT observation times, so an article's
+  publication date can be older than 24 hours.
 
 ## Attribution and coverage
 
 Article metadata, entity extractions, locations, and themes originate from
 [The GDELT Project](https://www.gdeltproject.org/). Full publisher article
-bodies and extracted quotations are not stored; open `url` to read the article
+bodies and extracted quotations are omitted. Open `url` to read the article
 at its source.
