@@ -1,0 +1,103 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { toDocument, type FeedItem } from "./feed";
+import { readWindow, resolveStoreDir } from "./feed/poll";
+
+export const windows = {
+  today: { hours: 24, label: "24h" },
+  thisweek: { hours: 168, label: "7d" },
+  thismonth: { hours: 720, label: "30d" },
+} as const;
+type WindowName = keyof typeof windows;
+
+export function isWindowName(tag: string | undefined): tag is WindowName {
+  return tag !== undefined && Object.hasOwn(windows, tag);
+}
+
+type Labels = Record<string, string>;
+const gitId = /^[0-9a-f]{40}$/;
+
+function urlDigest(items: FeedItem[]): string {
+  // Hash only membership. An updated headline doesn't change the deletion set.
+  const urls = items.map(({ url }) => url).sort();
+  return Bun.SHA256.hash(JSON.stringify(urls), "hex");
+}
+
+async function archivedWindow(commit: string, hours: number, asOf: Date) {
+  if (!gitId.test(commit)) throw new Error("Invalid saved feed-store commit");
+  const dir = await mkdtemp(join(tmpdir(), "news-history-"));
+  try {
+    const root = (await Bun.$`git rev-parse --show-toplevel`.text()).trim();
+    const local = await Bun.$`git cat-file -e ${commit + "^{commit}"}`.quiet().nothrow();
+    if (local.exitCode !== 0) await Bun.$`git fetch --depth=1 origin ${commit}`.quiet();
+    await Bun.$`git -C ${root} archive ${commit} | tar -x -C ${dir}`.quiet();
+    return await readWindow(dir, hours, asOf);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+export async function prepareWindow(
+  tag: WindowName,
+  store: string,
+  now: Date,
+  labels: Labels,
+  commit = "",
+) {
+  const { hours, label } = windows[tag];
+  if (labels.window && labels.window !== label) throw new Error("Cannot resume a different news window");
+  if (commit && !gitId.test(commit)) throw new Error("Invalid feed-store commit");
+  const previous = labels["source.as_of"];
+  const digest = labels["source.urls_sha256"];
+  let prior: FeedItem[] = [];
+  if (previous || digest) {
+    const then = new Date(previous);
+    if (!Number.isFinite(then.getTime()) || then > now || !digest) {
+      throw new Error("Invalid news checkpoint or clock moved backwards");
+    }
+    prior = await readWindow(store, hours, then);
+    const saved = labels["source.commit"];
+    let matches = urlDigest(prior) === digest;
+    if (!matches && saved) {
+      prior = await archivedWindow(saved, hours, then);
+      matches = urlDigest(prior) === digest;
+    }
+    if (!matches) {
+      throw new Error("Cannot reconstruct the previous news window. Restore feed history before resuming.");
+    }
+  }
+
+  const items = await readWindow(store, hours, now);
+  if (!items.length) throw new Error(`Refusing to publish an empty ${label} news window`);
+  const urls = new Set(items.map(({ url }) => url));
+  return {
+    expired: prior.map(({ url }) => url).filter((url) => !urls.has(url)),
+    items,
+    labels: {
+      window: label,
+      "source.as_of": now.toISOString(),
+      "source.urls_sha256": urlDigest(items),
+      "source.commit": commit,
+    },
+  };
+}
+
+if (import.meta.main) {
+  const { sha256, labels } = JSON.parse(await Bun.stdin.text());
+  const tag = process.env.NEWS_WINDOW;
+  if (!isWindowName(tag)) throw new Error(`Set NEWS_WINDOW to one of: ${Object.keys(windows).join(", ")}`);
+  if (sha256 !== "0".repeat(64) && !labels["source.as_of"]) {
+    throw new Error("Missing news checkpoint. Start from a fresh build.");
+  }
+  const now = process.env.NEWS_AS_OF ? new Date(process.env.NEWS_AS_OF) : new Date();
+  const batch = await prepareWindow(tag, resolveStoreDir(), now, labels, process.env.NEWS_STORE_COMMIT);
+  const emit = (op: unknown) => Bun.stdout.write(JSON.stringify(op) + "\n");
+
+  // At any automatic checkpoint, the saved window must cover every live URL.
+  // Finish deletions under the old label, then switch before the first insert.
+  for (const url of batch.expired) await emit({ op: "delete", url });
+  await emit({ op: "label", labels: batch.labels });
+  for (const item of batch.items) await emit(toDocument(item));
+  console.error(JSON.stringify({ tag, asOf: now, deleted: batch.expired.length, items: batch.items.length }));
+}

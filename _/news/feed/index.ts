@@ -1,6 +1,5 @@
 import { resolve } from "node:path";
 import { parseFeed, type AtomFeed, type RssFeed } from "feedsmith";
-import type { IngestDocument } from "@corpusd/api";
 
 export const FEED_CATEGORIES = [
   "general",
@@ -527,12 +526,12 @@ export function truncateDescription(text: string, maxChars = MAX_DESCRIPTION_CHA
   return `${cut.replace(/[\s,.;:!?-]+$/, "")}…`;
 }
 
-export function toDocument(item: FeedItem): IngestDocument {
+export function toDocument(item: FeedItem) {
   const summary = usableSummary(item.summary);
   const content = usableSummary(item.content);
   const rawDescription = summary || content;
   const description = rawDescription ? truncateDescription(rawDescription) : "";
-  const meta: IngestDocument["meta"] = {
+  const meta = {
     title: item.title,
     ...(description && { description }),
     ...(item.publishedAt && { date: item.publishedAt }),
@@ -559,7 +558,7 @@ export function toDocument(item: FeedItem): IngestDocument {
   return {
     url: item.url,
     meta,
-    ...(sections.length > 0 && { body: { media_type: "text/plain", data: sections.join("\n") } }),
+    ...(sections.length > 0 && { body: { filetype: "txt", data_type: "text/plain", data: sections.join("\n") } }),
   };
 }
 

@@ -16,10 +16,11 @@ education, and lifestyle outlets.
   article URL along with retained feed metadata (`title`, optional
   `description`, `date`, `updated_at`, `first_seen_at`, `source`, optional
   `publisher`, `category`, and optional `authors`).
-- **Choose a rolling time window.** Run `corpus add news` (or
-  `corpus add _/news`) for `latest`, which aliases `thisweek` (last 7 days),
-  or choose explicitly with `corpus add news:today` (24 hours) or
-  `corpus add news:thisweek` (7 days). [Install Corpus](https://runcorpus.com/install).
+- **Choose a rolling time window.** Run `corpus beta add _/news:today` for
+  the last 24 hours, `corpus beta add _/news:thisweek` for the last 7 days,
+  or `corpus beta add _/news:thismonth` for the last 30 days.
+  `_/news:latest` points to the same snapshot as `_/news:thisweek`.
+  [Install Corpus](https://runcorpus.com/install).
 
 ## Coverage
 

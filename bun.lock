@@ -16,7 +16,6 @@
     "_/news": {
       "name": "@library/news",
       "dependencies": {
-        "@corpusd/api": "0.5.4",
         "feedsmith": "^3.1.0",
       },
       "devDependencies": {

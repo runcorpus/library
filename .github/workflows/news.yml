@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.NEWS_BETA_VERSION != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -25,10 +25,9 @@ jobs:
 
       - name: Restore feed data
         run: |
-          if git ls-remote --exit-code --heads origin "$STORE_BRANCH" >/dev/null 2>&1; then
-            git fetch --depth=1 origin "+refs/heads/$STORE_BRANCH:refs/remotes/origin/$STORE_BRANCH"
-            git archive "refs/remotes/origin/$STORE_BRANCH" | tar -x -C _/news/feed
-          fi
+          set -euo pipefail
+          git fetch --depth=1 origin "+refs/heads/$STORE_BRANCH:refs/remotes/origin/$STORE_BRANCH"
+          git archive "refs/remotes/origin/$STORE_BRANCH" | tar -x -C _/news/feed
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
@@ -47,13 +46,21 @@ jobs:
         run: bun run test
 
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
+        with:
+          corpus-version: ${{ vars.NEWS_BETA_VERSION || 'latest' }}
 
       - name: Login
-        run: corpus login --github-oidc
+        run: corpus beta auth login --github-oidc
 
-      - name: Build
+      - name: Restore published windows
+        run: |
+          corpus beta add _/news:today
+          corpus beta add _/news:thisweek
+          corpus beta add _/news:thismonth
+
+      - name: Poll feeds once
         working-directory: _/news
-        run: bun run build
+        run: bun run poll
 
       - name: Push store branch
         run: |
@@ -69,17 +76,16 @@ jobs:
           done
           GIT_INDEX_FILE="$INDEX_FILE" GIT_WORK_TREE="$STAGING" git add --all
           TREE="$(GIT_INDEX_FILE="$INDEX_FILE" git write-tree)"
-          PARENT_ARGS=()
-          if git rev-parse --verify "refs/remotes/origin/$STORE_BRANCH" >/dev/null 2>&1; then
-            PARENT="$(git rev-parse "refs/remotes/origin/$STORE_BRANCH")"
-            if [ "$TREE" = "$(git rev-parse "$PARENT^{tree}")" ]; then
-              echo "No feed store changes to commit."
-              exit 0
-            fi
-            PARENT_ARGS=(-p "$PARENT")
+          COMMIT="$(git rev-parse "refs/remotes/origin/$STORE_BRANCH")"
+          if [ "$TREE" != "$(git rev-parse "$COMMIT^{tree}")" ]; then
+            COMMIT="$(git commit-tree "$TREE" -p "$COMMIT" -m "chore: update news feed store ($(date -u +%Y-%m-%dT%H:%M:%SZ))")"
+            git push origin "$COMMIT:refs/heads/$STORE_BRANCH"
           fi
-          COMMIT="$(git commit-tree "$TREE" "${PARENT_ARGS[@]}" -m "chore: update news feed store ($(date -u +%Y-%m-%dT%H:%M:%SZ))")"
-          git push origin "$COMMIT:refs/heads/$STORE_BRANCH"
+          echo "NEWS_STORE_COMMIT=$COMMIT" >> "$GITHUB_ENV"
+
+      - name: Resume daily, weekly and monthly windows
+        working-directory: _/news
+        run: bun run build --no-poll
 
       - name: Push corpus
         working-directory: _/news

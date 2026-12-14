@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ALLOWED_LABEL_KEYS, WINDOW_TAGS, partitionWindowItems, windowLabels } from "../build";
+import { prepareWindow } from "../stream";
 import {
   canonicalizeUrl,
   extractGoogleTrendsItems,
@@ -109,7 +109,8 @@ describe("feeds mapping", () => {
       "source",
       "title",
     ]);
-    expect(doc.body?.media_type).toBe("text/plain");
+    expect(doc.body?.filetype).toBe("txt");
+    expect(doc.body?.data_type).toBe("text/plain");
     expect(doc.body?.data).toBe("Lead paragraph. Full article body continues here.\nEconomy, Markets");
     expect(doc.body?.data).not.toContain("Jane Doe");
     expect(doc.body?.data).not.toContain("The New York Times");
@@ -145,32 +146,73 @@ describe("feeds mapping", () => {
     expect(hnDoc.body?.data).toBe("Economy, Markets");
   });
 
-  test("windowLabels keeps only allowlisted public corpus labels", () => {
-    for (const config of Object.values(WINDOW_TAGS)) {
-      const labels = windowLabels(config);
-      expect(Object.keys(labels).sort()).toEqual([...ALLOWED_LABEL_KEYS]);
-      expect(labels.window).toBe(config.windowLabel);
+  test("resuming expires by URL, keeps the cutoff, and treats late arrivals as new", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "news-resume-"));
+    try {
+      const start = new Date("2026-11-24T12:00:00Z");
+      const next = new Date("2026-11-24T15:00:00Z");
+      const expired = makeItem({
+        url: "https://example.com/expired",
+        publishedAt: null,
+        firstSeenAt: "2026-11-23T14:59:59Z",
+      });
+      const kept = makeItem({
+        publishedAt: "2026-11-23T15:00:00Z",
+        firstSeenAt: "2026-11-23T15:01:00Z",
+      });
+      await upsertFeedItems(dir, "nyt", [expired, kept]);
+      const first = await prepareWindow("today", dir, start, {});
+      expect(first.expired).toEqual([]);
+      expect(first.labels).toMatchObject({ window: "24h", "source.as_of": start.toISOString() });
+      const weekly = await prepareWindow("thisweek", dir, start, {});
+      expect(weekly.labels.window).toBe("7d");
+      await upsertFeedItems(dir, "nyt", [
+        makeItem({ url: "https://example.com/late", publishedAt: "2026-11-24T10:00:00Z" }),
+        makeItem({ url: "https://example.com/future", publishedAt: "2026-11-24T16:00:00Z" }),
+        { ...kept, title: "Corrected", updatedAt: "2026-11-24T13:00:00Z" },
+      ]);
+
+      const resumed = await prepareWindow("today", dir, next, first.labels);
+      expect(resumed.expired).toEqual([expired.url]);
+      expect(resumed.items.map(item => item.title)).toEqual(["Headline", "Corrected"]);
+      expect((await prepareWindow("thisweek", dir, next, weekly.labels)).expired).toEqual([]);
+      const replay = await prepareWindow("today", dir, next, resumed.labels);
+      expect(replay.expired).toEqual([]);
+      expect(replay.labels).toEqual(resumed.labels);
+      await expect(prepareWindow("today", dir, next, weekly.labels)).rejects.toThrow("different news window");
+      await pruneOldDays(dir, 0, next);
+      await expect(prepareWindow("today", dir, next, first.labels)).rejects.toThrow("reconstruct");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
     }
   });
 
-  test("partitionWindowItems builds disjoint delta slices ordered narrowest-first", () => {
-    const now = new Date("2026-11-24T15:00:00.000Z");
-    const items = [
-      makeItem({ url: "https://example.com/in-24h", publishedAt: "2026-11-24T10:00:00.000Z" }),
-      makeItem({ url: "https://example.com/in-7d", publishedAt: "2026-11-21T15:00:00.000Z" }),
-      makeItem({ url: "https://example.com/older-than-7d", publishedAt: "2026-11-01T15:00:00.000Z" }),
-      makeItem({ url: "https://example.com/too-old", publishedAt: "2026-10-20T15:00:00.000Z" }),
-    ];
-
-    const full = partitionWindowItems(items, ["today", "thisweek"], now);
-    expect(full.orderedWindows).toEqual(["today", "thisweek"]);
-    expect(full.slices.today.map((item) => item.url)).toEqual(["https://example.com/in-24h"]);
-    expect(full.slices.thisweek.map((item) => item.url)).toEqual(["https://example.com/in-7d"]);
-
-    const subset = partitionWindowItems(items, ["today", "today"], now);
-    expect(subset.orderedWindows).toEqual(["today"]);
-    expect(subset.slices.today.map((item) => item.url)).toEqual(["https://example.com/in-24h"]);
-    expect(subset.slices.thisweek).toEqual([]);
+  test("thismonth includes the 720-hour boundary and expires it on resume", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "news-month-"));
+    try {
+      const start = new Date("2026-12-14T12:00:00Z");
+      const boundary = makeItem({
+        url: "https://example.com/boundary",
+        publishedAt: "2026-11-14T12:00:00Z",
+        firstSeenAt: "2026-11-14T12:00:00Z",
+      });
+      const recent = makeItem({ publishedAt: "2026-12-13T12:00:00Z", firstSeenAt: "2026-12-13T12:00:00Z" });
+      await upsertFeedItems(dir, "nyt", [
+        { ...boundary, url: "https://example.com/older", publishedAt: "2026-11-14T11:59:59Z" },
+        boundary,
+        recent,
+      ]);
+      const month = await prepareWindow("thismonth", dir, start, {});
+      expect(month.labels.window).toBe("30d");
+      expect(month.items.map(item => item.url)).toEqual([boundary.url, recent.url]);
+      const week = await prepareWindow("thisweek", dir, start, {});
+      expect(week.items.map(item => item.url)).toEqual([recent.url]);
+      const next = await prepareWindow("thismonth", dir, new Date(start.getTime() + 1000), month.labels);
+      expect(next.expired).toEqual([boundary.url]);
+      expect(next.items.map(item => item.url)).toEqual([recent.url]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   test("extractGoogleTrendsItems extracts publisher articles and merges duplicate URLs", () => {

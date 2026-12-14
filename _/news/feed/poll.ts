@@ -259,7 +259,9 @@ export async function readWindow(
       const path = join(storeDir, feedId, `${day}.jsonl`);
       for (const rawItem of await readJsonl(path)) {
         const tsMs = Date.parse(itemTimestamp(rawItem));
-        if (!Number.isFinite(tsMs) || tsMs < cutoffMs) continue;
+        if (!Number.isFinite(tsMs) || tsMs < cutoffMs || tsMs > now.getTime()) continue;
+        // A late arrival must not appear when replaying an earlier window.
+        if (Date.parse(rawItem.firstSeenAt) > now.getTime()) continue;
         const url = canonicalizeUrl(rawItem.url) ?? rawItem.url;
         const item = url === rawItem.url ? rawItem : { ...rawItem, url };
         const prior = deduped.get(item.url);
