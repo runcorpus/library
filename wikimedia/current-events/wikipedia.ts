@@ -1,5 +1,3 @@
-import type { IngestDocument } from "@corpusd/api";
-
 export interface CurrentEventItem {
   url: string;
   title: string;
@@ -319,102 +317,10 @@ export function parseDayWikitext(
   return [...byUrl.values()];
 }
 
-interface MediaWikiRevision {
-  revid?: number;
-  timestamp?: string;
-  slots?: {
-    main?: {
-      content?: string;
-    };
-  };
-}
-
-interface MediaWikiPage {
-  title: string;
-  missing?: boolean;
-  revisions?: MediaWikiRevision[];
-}
-
-interface MediaWikiQueryResponse {
-  query?: {
-    pages?: MediaWikiPage[];
-  };
-}
-
-export function buildDayTargets(days: number, now = new Date()): { dateIso: string; title: string; path: string }[] {
-  const count = Math.max(1, Math.floor(days));
-  const out: { dateIso: string; title: string; path: string }[] = [];
-  for (let offset = count - 1; offset >= 0; offset--) {
-    const day = new Date(now.getTime() - offset * 86_400_000);
-    const dateIso = formatUtcDateIso(day);
-    const title = formatPortalDayTitle(day);
-    out.push({
-      dateIso,
-      title,
-      path: portalDayPath(dateIso),
-    });
-  }
-  return out;
-}
-
-/**
- * Fetch and parse the requested number of trailing UTC days from Wikipedia Portal:Current events.
- */
-export async function fetchCurrentEventsDays(days: number, now = new Date()): Promise<CurrentEventItem[]> {
-  const targets = buildDayTargets(days, now);
-  const byTitle = new Map(targets.map((target) => [target.title, target]));
-  const deduped = new Map<string, CurrentEventItem>();
-
-  for (let i = 0; i < targets.length; i += QUERY_BATCH_SIZE) {
-    const batch = targets.slice(i, i + QUERY_BATCH_SIZE);
-    const params = new URLSearchParams({
-      action: "query",
-      prop: "revisions",
-      rvprop: "ids|timestamp|content",
-      rvslots: "main",
-      titles: batch.map((target) => target.title).join("|"),
-      format: "json",
-      formatversion: "2",
-    });
-
-    const response = await fetch(`${API_ENDPOINT}?${params.toString()}`, {
-      headers: { "user-agent": USER_AGENT, accept: "application/json" },
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`Wikipedia API HTTP ${response.status} ${response.statusText}`);
-    }
-
-    const payload = (await response.json()) as MediaWikiQueryResponse;
-    for (const page of payload.query?.pages ?? []) {
-      if (page.missing) continue;
-      const target = byTitle.get(page.title);
-      const rev = page.revisions?.[0];
-      const wikitext = rev?.slots?.main?.content;
-      if (!target || !wikitext) continue;
-
-      const parsed = parseDayWikitext(
-        target.dateIso,
-        target.path,
-        rev.revid ?? null,
-        rev.timestamp ?? null,
-        wikitext,
-      );
-      for (const item of parsed) {
-        const prior = deduped.get(item.url);
-        deduped.set(item.url, prior ? mergeEventItems(prior, item) : item);
-      }
-    }
-  }
-
-  return [...deduped.values()].sort((a, b) => a.url.localeCompare(b.url));
-}
-
-export function toDocument(item: CurrentEventItem): IngestDocument {
+export function toDocument(item: CurrentEventItem) {
   const candidateDescription = truncateText(item.summary, MAX_DESCRIPTION_CHARS);
   const description = candidateDescription && candidateDescription !== item.title ? candidateDescription : "";
-  const meta: IngestDocument["meta"] = {
+  const meta = {
     title: item.title,
     ...(description && { description }),
     date: item.date,
@@ -432,6 +338,123 @@ export function toDocument(item: CurrentEventItem): IngestDocument {
   return {
     url: item.url,
     meta,
-    ...(fullTruncatedSummary && { body: { media_type: "text/plain", data: fullTruncatedSummary } }),
+    ...(fullTruncatedSummary && { body: { filetype: "txt", data_type: "text/plain", data: fullTruncatedSummary } }),
   };
+}
+
+export interface Day {
+  date: string;
+  revision: number;
+}
+
+export function portalDate(title: string): string | undefined {
+  const match = /^Portal:Current events\/(\d{4}) ([A-Za-z]+) (\d{1,2})$/.exec(title);
+  if (!match) return;
+  const month = MONTH_NAMES.findIndex(name => name === match[2]);
+  const date = new Date(Date.UTC(Number(match[1]), month, Number(match[3])));
+  if (formatPortalDayTitle(date) === title) return formatUtcDateIso(date);
+}
+
+interface WikiPage {
+  title: string;
+  missing?: boolean;
+  lastrevid?: number;
+  revisions?: { revid: number; timestamp: string; slots: { main: { content: string } } }[];
+}
+
+interface WikiResponse {
+  error?: { code: string; info: string };
+  continue?: Record<string, string>;
+  query?: { pages?: WikiPage[] };
+}
+
+async function query(params: Record<string, string>) {
+  const search = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", maxlag: "5", ...params,
+  });
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(`${API_ENDPOINT}?${search}`, {
+      headers: { "user-agent": USER_AGENT, accept: "application/json" },
+      signal: AbortSignal.timeout(30_000),
+    });
+    const data: WikiResponse | undefined = response.ok ? await response.json() : undefined;
+    if (!response.ok) await response.body?.cancel();
+    const error = data?.error;
+    if (attempt < 3 && (response.status === 429 || response.status >= 500 ||
+        error?.code === "maxlag" || error?.code === "ratelimited")) {
+      const delay = Math.max(5 * 2 ** attempt, Number(response.headers.get("retry-after")) || 0);
+      console.error(`Wikipedia busy, retrying in ${delay}s`);
+      await Bun.sleep(delay * 1000);
+      continue;
+    }
+    if (!response.ok) throw new Error(`Wikipedia API HTTP ${response.status}`);
+    if (error) throw new Error(`Wikipedia API ${error.code}: ${error.info}`);
+    const pages = data?.query?.pages;
+    if (!Array.isArray(pages)) throw new Error("Incomplete Wikipedia response");
+    return { pages, next: data?.continue };
+  }
+}
+
+// MediaWiki orders titles alphabetically. Collect the entire listing before
+// deciding which days disappeared or advancing the chronological cursor.
+export async function discoverDays(today = formatUtcDateIso(new Date())): Promise<Day[]> {
+  const days = new Map<string, number>();
+  let next: Record<string, string> | undefined;
+  do {
+    const page = await query({
+      generator: "allpages", gapnamespace: "100", gapprefix: "Current events/",
+      gaplimit: "500", prop: "info", ...next,
+    });
+    for (const { title, lastrevid } of page.pages) {
+      const date = portalDate(title);
+      if (!date || date > today) continue;
+      if (!lastrevid || !Number.isSafeInteger(lastrevid) || days.has(date)) {
+        throw new Error(`Invalid or duplicate revision for ${title}`);
+      }
+      days.set(date, lastrevid);
+    }
+    if (page.next && (!page.next.gapcontinue || page.next.gapcontinue === next?.gapcontinue)) {
+      throw new Error("Wikipedia listing did not advance");
+    }
+    next = page.next;
+    if (next) await Bun.sleep(1000);
+  } while (next);
+  if (!days.size) throw new Error("No Current Events archive pages found");
+  return [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, revision]) => ({ date, revision }));
+}
+
+// A missing list entry alone is not proof of deletion. Pages may move
+// during pagination, or an upstream response might be incomplete.
+export async function confirmRemovals(previous: Day[], current: Day[]) {
+  const present = new Set(current.map(day => day.date));
+  const absent = previous.filter(day => !present.has(day.date));
+  for (let i = 0; i < absent.length; i += QUERY_BATCH_SIZE) {
+    const titles = absent.slice(i, i + QUERY_BATCH_SIZE)
+      .map(day => formatPortalDayTitle(new Date(day.date)));
+    const { pages } = await query({ prop: "info", titles: titles.join("|") });
+    const missing = new Set(pages.filter(page => page.missing).map(page => page.title));
+    for (const title of titles) {
+      if (!missing.has(title)) throw new Error(`Cannot confirm removal of ${title}`);
+    }
+  }
+}
+
+export async function* fetchDays(days: Day[]) {
+  for (let i = 0; i < days.length; i += QUERY_BATCH_SIZE) {
+    if (i) await Bun.sleep(1000);
+    const batch = days.slice(i, i + QUERY_BATCH_SIZE);
+    const { pages } = await query({
+      revids: batch.map(day => day.revision).join("|"),
+      prop: "revisions", rvprop: "ids|timestamp|content", rvslots: "main",
+    });
+    const byDate = new Map(pages.map(page => [portalDate(page.title), page]));
+    for (const day of batch) {
+      const rev = byDate.get(day.date)?.revisions?.[0];
+      const text = rev?.slots?.main?.content;
+      if (!rev || rev.revid !== day.revision || !rev.timestamp || typeof text !== "string") {
+        throw new Error(`Missing or changed Wikipedia revision ${day.revision} for ${day.date}`);
+      }
+      yield { day, items: parseDayWikitext(day.date, portalDayPath(day.date), rev.revid, rev.timestamp, text) };
+    }
+  }
 }

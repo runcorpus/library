@@ -37,9 +37,6 @@
     },
     "wikimedia/current-events": {
       "name": "@library/wikimedia-current-events",
-      "dependencies": {
-        "@corpusd/api": "0.5.4",
-      },
       "devDependencies": {
         "@types/bun": "^1.4.5",
         "@types/node": "^26.1.1",

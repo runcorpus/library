@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { ALLOWED_LABEL_KEYS, WINDOW_TAGS, partitionWindowItems, windowLabels } from "./build";
+import { reconcile } from "./archive";
 import {
   canonicalizeUrl,
   cleanWikitext,
   mergeEventItems,
   parseDayWikitext,
+  portalDate,
   toDocument,
   type CurrentEventItem,
 } from "./wikipedia";
@@ -118,7 +119,7 @@ describe("wikimedia/current-events parser", () => {
   });
 });
 
-describe("wikimedia/current-events document and windowing", () => {
+describe("wikimedia/current-events documents and revisions", () => {
   test("toDocument keeps allowlisted meta and truncates long descriptions to 500 chars", () => {
     const longSummary = Array.from({ length: 100 }, (_, i) => `word${i}`).join(" ");
     const doc = toDocument(makeItem({ summary: longSummary }));
@@ -135,7 +136,8 @@ describe("wikimedia/current-events document and windowing", () => {
     ]);
     expect(String(doc.meta.description).length).toBeLessThanOrEqual(500);
     expect(String(doc.meta.description).endsWith("…")).toBe(true);
-    expect(doc.body?.media_type).toBe("text/plain");
+    expect(doc.body?.filetype).toBe("txt");
+    expect(doc.body?.data_type).toBe("text/plain");
     expect(doc.body?.data).toBeTruthy();
     expect(doc.body?.data).toContain(longSummary);
     expect(doc.body?.data).not.toContain("Wikipedia Current Events");
@@ -164,25 +166,42 @@ describe("wikimedia/current-events document and windowing", () => {
     expect(shortWithTopic.body).toBeUndefined();
   });
 
-  test("windowLabels and partitionWindowItems build disjoint narrowest-first slices", () => {
-    for (const config of Object.values(WINDOW_TAGS)) {
-      const labels = windowLabels(config);
-      expect(Object.keys(labels).sort()).toEqual([...ALLOWED_LABEL_KEYS]);
-      expect(labels.window).toBe(config.windowLabel);
-    }
+  test("discovery accepts canonical calendar dates and ignores other portal subpages", () => {
+    expect(portalDate("Portal:Current events/2002 January 1")).toBe("2002-01-01");
+    expect(portalDate("Portal:Current events/2024 February 29")).toBe("2024-02-29");
+    expect(portalDate("Portal:Current events/2023 February 29")).toBeUndefined();
+    expect(portalDate("Portal:Current events/2023 March 1/Archive")).toBeUndefined();
+    expect(portalDate("Portal:Current events/Archives")).toBeUndefined();
+  });
 
-    const now = new Date("2026-11-27T12:00:00.000Z");
-    const items = [
-      makeItem({ url: "https://example.com/week", date: "2026-11-25" }),
-      makeItem({ url: "https://example.com/month", date: "2026-11-10" }),
-      makeItem({ url: "https://example.com/year", date: "2026-06-01" }),
-      makeItem({ url: "https://example.com/too-old", date: "2025-11-20" }),
-    ];
+  test("historical edits reconcile both sides of a URL change and preserve shared citations", async () => {
+    const a = { date: "2005-01-01", revision: 1 };
+    const b = { date: "2026-11-26", revision: 2 };
+    const edited = { ...a, revision: 3 };
+    const shared = makeItem({ date: a.date, summary: "First report." });
+    const later = makeItem({ date: b.date, summary: "Later report." });
+    const removed = makeItem({ date: a.date, url: "https://example.com/removed" });
+    const revised = makeItem({ date: a.date, url: "https://example.com/new" });
+    const untouched = makeItem({ date: b.date, url: "https://example.com/unrelated" });
+    const pages = new Map([[1, [shared, removed]], [2, [later, untouched]], [3, [revised]]]);
+    const read = async ({ revision }: { revision: number }) => pages.get(revision)!;
 
-    const res = partitionWindowItems(items, ["thisyear", "thisweek", "thismonth"], now);
-    expect(res.orderedWindows).toEqual(["thisweek", "thismonth", "thisyear"]);
-    expect(res.slices.thisweek.map((i) => i.url)).toEqual(["https://example.com/week"]);
-    expect(res.slices.thismonth.map((i) => i.url)).toEqual(["https://example.com/month"]);
-    expect(res.slices.thisyear.map((i) => i.url)).toEqual(["https://example.com/year"]);
+    const first = await reconcile([], [a, b], read);
+    expect(first.documents.map(item => item.url)).toEqual([shared.url, removed.url, untouched.url]);
+    expect(first.documents[0]?.summary).toBe("First report. Later report.");
+    const delta = await reconcile([a, b], [edited, b], read);
+    expect(delta.deleted).toEqual([removed.url]);
+    expect(delta.documents).toEqual([revised, later]);
+    expect(await reconcile([edited, b], [b], read)).toEqual({ deleted: [revised.url], documents: [] });
+    expect(await reconcile([a, b], [a, b], async () => { throw new Error("Unexpected page read"); }))
+      .toEqual({ deleted: [], documents: [] });
+  });
+
+  test("a correction with the same URL replaces the old summary", async () => {
+    const day = { date: "2026-11-26", revision: 1 };
+    const result = await reconcile([day], [{ ...day, revision: 2 }], async ({ revision }) =>
+      [makeItem({ summary: revision === 1 ? "Incorrect." : "Corrected." })]);
+    expect(result.deleted).toEqual([]);
+    expect(result.documents.map(item => item.summary)).toEqual(["Corrected."]);
   });
 });

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
@@ -15,17 +15,22 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.WIKIMEDIA_BETA_VERSION != '')
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: wikimedia/current-events
         shell: bash
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
+
+      - name: Restore the published Wikipedia inventory
+        run: |
+          branch=library/wikimedia/current-events
+          git fetch --depth=1 origin "refs/heads/$branch:refs/remotes/origin/$branch"
+          mkdir -p .archive
+          git -C ../.. archive "refs/remotes/origin/$branch" | tar -x -C .archive
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
@@ -41,12 +46,23 @@ jobs:
         run: bun run test
 
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
+        with:
+          corpus-version: ${{ vars.WIKIMEDIA_BETA_VERSION || 'latest' }}
 
       - name: Login
-        run: corpus login --github-oidc
+        run: corpus beta auth login --github-oidc
+
+      - name: Add published archive
+        run: corpus beta add wikimedia/current-events:latest
 
       - name: Build
-        run: bun run build
+        run: corpus beta build --resume -t wikimedia/current-events:latest
+
+      - name: Save Wikipedia inventory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bun run push:archive
 
       - name: Push
-        run: bun run push
+        run: corpus beta push wikimedia/current-events:latest

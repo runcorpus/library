@@ -3,9 +3,9 @@
 ## Ingest
 
 Each external-link bullet from English Wikipedia's `Portal:Current events`
-daily pages inside a rolling window becomes one document identified by the
+daily archive pages becomes one document identified by the
 canonical URL of its primary external news citation (with tracking query
-parameters, fragments, and trailing slashes stripped). Illustrative shape:
+parameters, fragments, and trailing slashes stripped). A typical document looks like this.
 
 ```json
 {
@@ -19,31 +19,71 @@ parameters, fragments, and trailing slashes stripped). Illustrative shape:
     "topics": ["Herder–farmer conflicts in Nigeria"],
     "sources": ["Reuters"],
     "wikipedia_path": "/wiki/Portal:Current_events/2026_November_26"
-  },
-  "body": null
+  }
 }
 ```
 
 `url` is the stable document identity. `title` uses the most specific parent
 topic when available (falling back to the lead sentence for top-level bullets).
 `description` is truncated to at most 500 characters on a word boundary and
-omitted when identical to `title`; `updated_at`, `topics`, and `sources` are
+omitted when identical to `title`. `updated_at`, `topics`, and `sources` are
 omitted when empty. The cleaned summary and its topic, category, and source
 descriptors are indexed from metadata. When the summary description is
-truncated, the body preserves the complete original summary; otherwise the body
-is omitted because the source text is already represented in metadata.
+truncated, the body preserves the complete original summary in a temporary
+`txt` / `text/plain` body. Otherwise the metadata already contains the summary.
 
 ## Source / Dataset
 
-`wikipedia.ts` fetches trailing UTC daily subpages (`Portal:Current events/YYYY Month D`)
-in batches of 50 via the MediaWiki Action API (`action=query&prop=revisions`).
-`parseDayWikitext()` tracks bold/semicolon category headings and multi-level `*`
-topic stacks, strips MediaWiki templates/wikilinks/comments, extracts external
-citations `[https://... (Source)]`, and deduplicates across pages by canonical
-citation URL.
+[English Wikipedia's Current Events portal](https://en.wikipedia.org/wiki/Portal:Current_events)
+supplies the daily summaries. The importer follows
+[allpages](https://www.mediawiki.org/wiki/API:Allpages) continuation in the
+Portal namespace and selects real calendar dates through today in UTC.
+Discovery covers the full available archive, including dates without
+qualifying external citations. There is no age cutoff.
 
-`bun run build` (`build.ts`) builds three rolling snapshots in a single stacked
-pass—`thisweek` (7d) → `thismonth` (30d) → `thisyear` (365d, aliased as
-`latest`)—reusing chunks across windows, sealing and verifying each snapshot
-against the local `corpusd` daemon, and detaching superseded untagged local
-snapshots. `--dry-run` fetches and parses without writing to `corpusd`.
+The listing supplies each page's latest revision ID. The importer sorts days
+oldest first, requests missing [revisions](https://www.mediawiki.org/wiki/API:Revisions)
+by ID in groups of up to 50, and atomically saves parsed citations by date
+and revision. Already saved revisions are reused after a network failure.
+A page absent from the complete listing must also be missing in an explicit
+lookup before its citations can be removed.
+
+## Build and resume
+
+Run `bun run build` here with the V1 CLI and daemon. It runs
+`corpus beta build --resume -t wikimedia/current-events:latest`.
+Use `bun run build --dry-run` to prepare the source cache and count unique
+documents without writing to the daemon. Use `WIKIMEDIA_STORE_DIR` to override
+the ignored `.archive/` cache. Set `WIKIMEDIA_ARCHIVE` to the inventory digest
+from a dry run to replay those exact revisions instead of discovering updates.
+
+[stream.ts](stream.ts) reads the build context from stdin. The first run emits
+documents in first-citation date order. On subsequent runs it compares the
+saved and new inventories. Only URLs on changed, new or removed days need
+reconciliation. Each affected URL is merged across all its current days.
+A citation disappears only when no remaining day uses it as a primary URL.
+Changes reuse the same URL and the daemon skips unchanged content.
+
+The labels `source.archive` and `source.pending` identify the completed and
+in-progress inventories by SHA-256. The producer emits deletes first, then
+checkpoints `source.cursor` at a day boundary after at least 1,000 documents.
+An interrupted build finishes its pinned inventory on resume. Uncheckpointed
+operations can replay. The next build discovers any intervening edits.
+Keep the cache with the checkpoint. Missing inventory files stop the build.
+
+## Publishing
+
+The separate `library/wikimedia/current-events` Git branch stores parsed
+revisions and inventories. To seed it, build locally, run `bun run push:archive`
+and then `bun run push`. The first command creates a parentless data commit.
+Later updates retain the previous and next inventories so a failed registry
+push can be retried. Neither command changes the code checkout's branch.
+
+On a fresh machine, restore the data branch into `.archive/` and run
+`corpus beta add wikimedia/current-events:latest` before resuming.
+The [workflow](../../.github/workflows/wikimedia_current-events.yml) does this
+on `main`, then builds, saves the inventory and pushes only `latest`.
+A failed restore, add, build or inventory push stops publication.
+Configure GitHub OIDC publishing access and set the Actions variable
+`WIKIMEDIA_BETA_VERSION` to a compatible CLI release to enable the two-hour
+schedule. Manual runs default to the latest release.

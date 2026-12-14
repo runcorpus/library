@@ -1,7 +1,7 @@
 # Wikimedia Current Events
 
-Wikimedia Current Events (`wikimedia/current-events`) is a rolling English-language
-corpus of daily world event summaries and cited news URLs curated on English
+Wikimedia Current Events (`wikimedia/current-events`) is an English-language
+archive of daily world event summaries and cited news URLs curated on English
 Wikipedia's [Portal:Current events](https://en.wikipedia.org/wiki/Portal:Current_events).
 
 ## What you can do
@@ -13,17 +13,16 @@ Wikipedia's [Portal:Current events](https://en.wikipedia.org/wiki/Portal:Current
 - **Route directly to primary news reporting.** Each match returns the cited
   external news URL (`url`) alongside retained metadata (`title`, `description`,
   `date`, `updated_at`, `category`, `topics`, `sources`, and `wikipedia_path`).
-- **Choose a rolling time window.** Run `corpus add wikimedia/current-events`
-  for `latest` (which aliases `thisyear`, last 365 days), or select a narrower
-  window with `wikimedia/current-events:thisweek` (7 days) or
-  `wikimedia/current-events:thismonth` (30 days).
-  [Install Corpus](https://runcorpus.com/install).
+- **Search across years.** Run `corpus beta add wikimedia/current-events:latest`
+  to add the archive. The `date` field identifies the earliest daily page
+  citing a result. [Install Corpus](https://runcorpus.com/install).
 
 ## Attribution and coverage
 
 Event summaries, topic hierarchies, and categories originate from English
 Wikipedia's `Portal:Current events` daily pages, contributed by Wikipedia editors
 and available under CC BY-SA 4.0. Only bullet entries with an external citation
-URL are indexed; linked external publisher articles are not fetched or stored.
+URL are indexed. Coverage varies by day, especially in the early years.
+The importer does not fetch or store external publisher articles.
 Open `url` to read the cited reporting or prepend `https://en.wikipedia.org` to
 `wikipedia_path` to view the Wikipedia daily entry and revision history.
