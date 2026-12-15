@@ -1,9 +1,9 @@
 {
-  "etag": "W/\"cc7d42df0bd487f4c96c679096443874\"",
-  "lastModified": "Sun, 13 Dec 2026 19:30:14 GMT",
-  "lastPollAt": "2026-12-14T17:52:51.488Z",
-  "lastOkAt": "2026-12-14T02:07:17.839Z",
-  "consecutiveFailures": 1,
-  "backoffUntil": "2026-12-14T18:07:51.488Z",
-  "lastError": "HTTP 429 Too Many Requests"
+  "etag": "W/\"c19051a445cac9eb3131d3026d0c2341\"",
+  "lastModified": "Tue, 15 Dec 2026 14:06:52 GMT",
+  "lastPollAt": "2026-12-15T14:19:19.390Z",
+  "lastOkAt": "2026-12-15T14:19:19.390Z",
+  "consecutiveFailures": 0,
+  "backoffUntil": null,
+  "lastError": null
 }

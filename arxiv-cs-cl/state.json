@@ -1,9 +1,9 @@
 {
-  "etag": "74038db67f9c8b1e742283ade251be92148f9f3b5980446ab607d73d9ecc4c72",
+  "etag": "c6e59cd2bae19de1bef9524c06668cdbe936e04026f3bd9b9e35ad31c20ae47a",
   "lastModified": null,
-  "lastPollAt": "2026-12-14T17:52:51.488Z",
-  "lastOkAt": "2026-12-14T02:07:17.839Z",
-  "consecutiveFailures": 1,
-  "backoffUntil": "2026-12-14T18:07:51.488Z",
-  "lastError": "HTTP 403 Forbidden"
+  "lastPollAt": "2026-12-15T14:19:19.390Z",
+  "lastOkAt": "2026-12-15T14:19:19.390Z",
+  "consecutiveFailures": 0,
+  "backoffUntil": null,
+  "lastError": null
 }
