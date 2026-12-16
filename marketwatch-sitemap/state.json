@@ -1,9 +1,9 @@
 {
   "etag": "\"6950efbb7efd01e0edcd682105985ff8\"",
   "lastModified": "Tue, 15 Dec 2026 14:18:12 GMT",
-  "lastPollAt": "2026-12-15T14:19:19.390Z",
+  "lastPollAt": "2026-12-16T07:07:02.530Z",
   "lastOkAt": "2026-12-15T14:19:19.390Z",
-  "consecutiveFailures": 0,
-  "backoffUntil": null,
-  "lastError": null
+  "consecutiveFailures": 1,
+  "backoffUntil": "2026-12-16T07:22:02.530Z",
+  "lastError": "Unrecognized feed format"
 }
