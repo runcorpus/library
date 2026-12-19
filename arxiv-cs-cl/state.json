@@ -1,9 +1,9 @@
 {
   "etag": "7f1833e5eb6139629e5c0025b9d3d309bfc179a9d3a27bfcdd4f20ce322f1831",
   "lastModified": null,
-  "lastPollAt": "2026-12-19T06:47:36.446Z",
+  "lastPollAt": "2026-12-19T13:29:22.777Z",
   "lastOkAt": "2026-12-19T00:50:09.721Z",
-  "consecutiveFailures": 1,
-  "backoffUntil": "2026-12-19T07:02:36.446Z",
+  "consecutiveFailures": 2,
+  "backoffUntil": "2026-12-19T13:59:22.777Z",
   "lastError": "HTTP 403 Forbidden"
 }
