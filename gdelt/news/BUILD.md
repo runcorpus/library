@@ -40,7 +40,7 @@ canonical URL via `mergeGdeltItems()`.
 
 ## Local trial
 
-Use a CLI and daemon that support `corpus beta build`. Run these commands from
+Use a CLI and daemon that support `corpus build`. Run these commands from
 `gdelt/news`.
 
 ```sh
@@ -49,7 +49,7 @@ bun run build
 ```
 
 The preview fetches one hour without writing to the daemon. The build runs
-`corpus beta build --resume -t gdelt/news:today` for all 96 slices. Set
+`corpus build --resume -t gdelt/news:today` for all 96 slices. Set
 `GDELT_END=YYYYMMDDhhmmss` to pin the inclusive last slice to a UTC quarter
 hour. A repeat at the same timestamp emits nothing.
 

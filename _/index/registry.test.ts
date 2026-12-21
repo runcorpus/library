@@ -1,20 +1,28 @@
 import { expect, spyOn, test } from "bun:test";
 import { loadCatalogBatch } from "./registry";
 
+function snapshot(labels: Record<string, string> = {}) {
+  const manifest = { schema: "https://runcorpus.com/v1/schema", roots: {}, labels };
+  const digest = Bun.SHA256.hash(JSON.stringify(manifest), "hex");
+  return { manifest, pointer: { digest, updated_at: 1 } };
+}
+
 test("a full final batch wraps even when the saved ID has disappeared", async () => {
   const ids = ["_/index", "example/a", "example/b", "example/d", "example/e"];
+  const { manifest, pointer } = snapshot();
   const respond = async (input: Parameters<typeof fetch>[0]) => {
     const { pathname, searchParams } = new URL(String(input));
-    if (pathname === "/") {
+    if (pathname === "/v1/") {
       const last = searchParams.get("last") ?? "";
       const remaining = ids.filter((id) => id > last);
       const page = remaining.slice(0, Number(searchParams.get("n")));
       const headers = new Headers();
-      if (page.length < remaining.length) headers.set("Link", '</>; rel="next"');
+      if (page.length < remaining.length) headers.set("Link", '</v1/>; rel="next"');
       return Response.json({ corpus: page.map((id) => ({ id })) }, { headers });
     }
     if (pathname.endsWith("/tags")) return Response.json({ tags: ["latest"] });
-    if (pathname.endsWith("/tags/latest")) return Response.json({ roots: {} });
+    if (pathname.endsWith("/tags/latest")) return Response.json(pointer);
+    if (pathname.endsWith(`/manifests/${pointer.digest}`)) return Response.json(manifest);
     if (pathname.endsWith("/readme")) return new Response(null, { status: 404 });
     return Response.json({});
   };
@@ -36,22 +44,23 @@ test("a full final batch wraps even when the saved ID has disappeared", async ()
 });
 
 test("catalog results include region and language from the selected manifest", async () => {
-  const responses = new Map([
-    ["/", { corpus: [{ id: "example/current" }, { id: "example/older" }] }],
-    ["/example/current/tags", { tags: ["latest"] }],
-    ["/example/older/tags", { tags: ["first"] }],
-    ["/example/current", { description: "Public description" }],
-    ["/example/older", { description: "Older description" }],
-    ["/example/current/tags/latest", {
-      roots: {},
-      labels: { name: "Current", region: "CA", language: "fr" },
-    }],
-    ["/example/older/tags/first", { roots: {}, labels: { name: "Older" } }],
+  const latest = snapshot({ name: "Current", region: "CA", language: "fr", description: "Label fallback" });
+  const first = snapshot({ name: "Older" });
+  const responses = new Map<string, unknown>([
+    ["/v1/", { corpus: [{ id: "example/current" }, { id: "example/older" }] }],
+    ["/v1/example/current/tags", { tags: ["latest"] }],
+    ["/v1/example/older/tags", { tags: ["first"] }],
+    ["/v1/example/current", { description: "" }],
+    ["/v1/example/older", { description: "Older description" }],
+    ["/v1/example/current/tags/latest", latest.pointer],
+    ["/v1/example/older/tags/first", first.pointer],
+    [`/v1/example/current/manifests/${latest.pointer.digest}`, latest.manifest],
+    [`/v1/example/older/manifests/${first.pointer.digest}`, first.manifest],
   ]);
   const respond = async (input: Parameters<typeof globalThis.fetch>[0]) => {
     const { pathname } = new URL(String(input));
-    if (pathname === "/example/current/readme") return new Response("# Current");
-    if (pathname === "/example/older/readme") return new Response(null, { status: 404 });
+    if (pathname === "/v1/example/current/readme") return new Response("# Current");
+    if (pathname === "/v1/example/older/readme") return new Response(null, { status: 404 });
     if (!responses.has(pathname)) throw new Error(`Unexpected fixture request for ${pathname}`);
     return Response.json(responses.get(pathname));
   };
@@ -62,9 +71,10 @@ test("catalog results include region and language from the selected manifest", a
   try {
     const { documents: [current, older] } = await loadCatalogBatch("", 2);
     expect(current).toMatchObject({
+      url: "https://library.runcorpus.com/v1/example/current",
       meta: {
         title: "Current",
-        description: "Public description",
+        description: "Label fallback",
         corpus: "example/current",
         region: "CA",
         language: "fr",
@@ -77,6 +87,8 @@ test("catalog results include region and language from the selected manifest", a
       corpus: "example/older",
     });
     expect(older?.body).toBeUndefined();
+    responses.set(`/v1/example/current/manifests/${latest.pointer.digest}`, first.manifest);
+    await expect(loadCatalogBatch("", 2)).rejects.toThrow("Manifest digest mismatch");
   } finally {
     fakeFetch.mockRestore();
   }

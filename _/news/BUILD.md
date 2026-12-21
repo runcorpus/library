@@ -56,7 +56,7 @@ across overlapping feeds per canonical URL.
 Run `bun run build` in `_/news` with a V1 CLI and daemon supporting STREAM
 stdin and content hashing. [build.ts](build.ts) polls once, fixes one UTC
 reference time for all windows and runs the [Corpusfile](Corpusfile) with
-`corpus beta build --resume -t _/news:<tag>` for each window. Each tag has
+`corpus build --resume -t _/news:<tag>` for each window. Each tag has
 its own checkpoint. The CLI tags the weekly snapshot as `_/news:latest`.
 
 | Tag | Window |
@@ -70,7 +70,7 @@ For example, `bun run build --tag thismonth` updates only the rolling 30-day
 snapshot and leaves `latest` unchanged. For a repeatable run, use
 `--no-poll --store <directory> --now <ISO-timestamp>`. A missing
 local tag starts empty. To resume a published window on a fresh machine,
-first restore its feed history and run `corpus beta add _/news:<tag>`.
+first restore its feed history and run `corpus add _/news:<tag>`.
 
 [stream.ts](stream.ts) reads the prior labels from stdin. It reconstructs
 the previous window at `source.as_of` and verifies the sorted canonical URL
@@ -98,9 +98,9 @@ Seed all three V1 windows from the complete feed store using `bun run build` and
 data branch and build with `--no-poll` against those exact files.
 
 The [hourly workflow](../../.github/workflows/news.yml) publishes only
-from `main`. Set the repository Actions variable `NEWS_BETA_VERSION` to
-a compatible release to enable scheduled runs. Manual runs default to
-the latest release. Publishing requires GitHub OIDC access to `_/news`.
+from `main` and pins Corpus 1.0.0-beta.2. After seeding all three windows,
+set the repository Actions variable `NEWS_SCHEDULE_ENABLED` to `true` to
+enable scheduled runs. Publishing requires GitHub OIDC access to `_/news`.
 
 CI restores the feed branch and adds the three published windows before
 polling. It saves the updated feed store first, passes its commit to each

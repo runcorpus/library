@@ -51,7 +51,7 @@ lookup before its citations can be removed.
 ## Build and resume
 
 Run `bun run build` here with the V1 CLI and daemon. It runs
-`corpus beta build --resume -t wikimedia/current-events:latest`.
+`corpus build --resume -t wikimedia/current-events:latest`.
 Use `bun run build --dry-run` to prepare the source cache and count unique
 documents without writing to the daemon. Use `WIKIMEDIA_STORE_DIR` to override
 the ignored `.archive/` cache. Set `WIKIMEDIA_ARCHIVE` to the inventory digest
@@ -80,10 +80,10 @@ Later updates retain the previous and next inventories so a failed registry
 push can be retried. Neither command changes the code checkout's branch.
 
 On a fresh machine, restore the data branch into `.archive/` and run
-`corpus beta add wikimedia/current-events:latest` before resuming.
+`corpus add wikimedia/current-events:latest` before resuming.
 The [workflow](../../.github/workflows/wikimedia_current-events.yml) does this
 on `main`, then builds, saves the inventory and pushes only `latest`.
 A failed restore, add, build or inventory push stops publication.
-Configure GitHub OIDC publishing access and set the Actions variable
-`WIKIMEDIA_BETA_VERSION` to a compatible CLI release to enable the two-hour
-schedule. Manual runs default to the latest release.
+The workflow pins Corpus 1.0.0-beta.2. After seeding the archive and configuring
+GitHub OIDC publishing access, set the Actions variable
+`WIKIMEDIA_SCHEDULE_ENABLED` to `true` to enable the two-hour schedule.

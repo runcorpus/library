@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.WIKIMEDIA_BETA_VERSION != '')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.WIKIMEDIA_SCHEDULE_ENABLED == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -47,16 +47,16 @@ jobs:
 
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
         with:
-          corpus-version: ${{ vars.WIKIMEDIA_BETA_VERSION || 'latest' }}
+          corpus-version: '1.0.0-beta.2'
 
       - name: Login
-        run: corpus beta auth login --github-oidc
+        run: corpus auth login --github-oidc
 
       - name: Add published archive
-        run: corpus beta add wikimedia/current-events:latest
+        run: corpus add wikimedia/current-events:latest
 
       - name: Build
-        run: corpus beta build --resume -t wikimedia/current-events:latest
+        run: corpus build --resume -t wikimedia/current-events:latest
 
       - name: Save Wikipedia inventory
         run: |
@@ -65,4 +65,4 @@ jobs:
           bun run push:archive
 
       - name: Push
-        run: corpus beta push wikimedia/current-events:latest
+        run: corpus push wikimedia/current-events:latest

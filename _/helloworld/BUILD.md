@@ -2,30 +2,30 @@
 
 ## Ingest
 
-Use a Corpus CLI and running daemon that support V1. Check that
-`corpus beta build --help` lists the `--tag` option. From the repository
-root, run the following with Bun 1.4.5 or newer.
+Use the [Corpus 1.0.0-beta.2](https://github.com/runcorpus/corpus/releases/tag/v1.0.0-beta.2)
+CLI and daemon. From the repository root, run the following with Bun 1.4.5
+or newer.
 
 ```sh
 cd _/helloworld
 bun run build
 ```
 
-The [build script](package.json) runs `corpus beta build -t _/helloworld:latest`.
+The [build script](package.json) runs `corpus build -t _/helloworld:latest`.
 You can also run that command directly without Bun. The build reads local
 files only. It needs no package installation, network access, or language
 runtimes and never executes the programs.
 
 Each successful build points the local `_/helloworld:latest` tag at a fresh
 snapshot. Rebuilding the whole small collection picks up edits and drops
-deleted pages. To try the recipe without moving a tag, run `corpus beta build`
+deleted pages. To try the recipe without moving a tag, run `corpus build`
 and use the returned snapshot hash in place of the tag.
 
 ### Verify the result
 
 ```sh
-corpus beta search _/helloworld:latest -q "fmt.Println" -k 1
-corpus beta get-body _/helloworld:latest https://go.dev/doc/tutorial/getting-started
+corpus search _/helloworld:latest -q "fmt.Println" -k 1
+corpus get-body _/helloworld:latest https://go.dev/doc/tutorial/getting-started
 ```
 
 Expect **Hello World in Go**, followed by the Markdown from
@@ -64,5 +64,7 @@ and `BODY store=true` retain the metadata and Markdown for retrieval.
 
 - [CorpusQA](evals/corpusqa/README.md) checks answers to questions about
   the examples. It uses a separate runner.
-- `bun run push` publishes the local tag to the registry. Run it only when
-  the target is correct and you have permission to publish there.
+- `bun run push` publishes the local snapshot to the V1 registry. Check the
+  target in [package.json](package.json) and confirm your registry login with
+  `corpus auth status`. Beta.2 manages the registry README separately from the
+  snapshot.

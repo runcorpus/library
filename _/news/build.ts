@@ -21,11 +21,11 @@ const store = resolveStoreDir(values.store);
 if (!values["no-poll"]) console.error(await pollIntoStore(store, undefined, now));
 
 for (const tag of tags) {
-  await Bun.$`corpus beta build --resume -t _/news:${tag}`.env({
+  await Bun.$`corpus build --resume -t _/news:${tag}`.env({
     ...process.env,
     NEWS_STORE_DIR: store,
     NEWS_WINDOW: tag,
     NEWS_AS_OF: asOf,
   });
-  if (tag === "thisweek") await Bun.$`corpus beta tag _/news:thisweek _/news:latest`;
+  if (tag === "thisweek") await Bun.$`corpus tag _/news:thisweek _/news:latest`;
 }

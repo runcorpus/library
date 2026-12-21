@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "corpus beta build --resume -t _/index:latest",
+    "build": "corpus build --resume -t _/index:latest",
     "build:beta": "bun run build",
-    "push": "corpus beta push _/index:latest",
+    "push": "corpus push _/index:latest",
     "typecheck": "bun check",
     "test": "bun test"
   },

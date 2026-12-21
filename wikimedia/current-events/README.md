@@ -13,7 +13,7 @@ Wikipedia's [Portal:Current events](https://en.wikipedia.org/wiki/Portal:Current
 - **Route directly to primary news reporting.** Each match returns the cited
   external news URL (`url`) alongside retained metadata (`title`, `description`,
   `date`, `updated_at`, `category`, `topics`, `sources`, and `wikipedia_path`).
-- **Search across years.** Run `corpus beta add wikimedia/current-events:latest`
+- **Search across years.** Run `corpus add wikimedia/current-events:latest`
   to add the archive. The `date` field identifies the earliest daily page
   citing a result. [Install Corpus](https://runcorpus.com/install).
 

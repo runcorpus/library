@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.NEWS_BETA_VERSION != '')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.NEWS_SCHEDULE_ENABLED == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -47,16 +47,16 @@ jobs:
 
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
         with:
-          corpus-version: ${{ vars.NEWS_BETA_VERSION || 'latest' }}
+          corpus-version: '1.0.0-beta.2'
 
       - name: Login
-        run: corpus beta auth login --github-oidc
+        run: corpus auth login --github-oidc
 
       - name: Restore published windows
         run: |
-          corpus beta add _/news:today
-          corpus beta add _/news:thisweek
-          corpus beta add _/news:thismonth
+          corpus add _/news:today
+          corpus add _/news:thisweek
+          corpus add _/news:thismonth
 
       - name: Poll feeds once
         working-directory: _/news

@@ -1,4 +1,4 @@
-const origin = "https://library.runcorpus.com";
+const registry = "https://library.runcorpus.com/v1";
 const indexId = "_/index";
 const segment = "[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?";
 const resourceName = new RegExp(`^(?:_|${segment})/${segment}$`);
@@ -25,7 +25,7 @@ export async function loadCatalogBatch(after: string, limit: number) {
   }
 
   async function read(path: string, { allowMissing = false } = {}) {
-    const response = await fetch(new URL(path, origin), {
+    const response = await fetch(new URL(registry + path), {
       redirect: "error",
       signal: AbortSignal.timeout(15_000),
     });
@@ -33,6 +33,20 @@ export async function loadCatalogBatch(after: string, limit: number) {
       throw new Error(`Library returned HTTP ${response.status} for ${path}`);
     }
     return response;
+  }
+
+  async function loadManifest(id: string, tag: string) {
+    const pointer = record(await (await read(`/${id}/tags/${tag}`)).json());
+    const digest = text(pointer?.digest);
+    if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error(`Invalid V1 tag for ${id}:${tag}`);
+    const response = await read(`/${id}/manifests/${digest}`);
+    const bytes = await response.arrayBuffer();
+    if (Bun.SHA256.hash(bytes, "hex") !== digest) throw new Error(`Manifest digest mismatch for ${id}`);
+    const manifest = record(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+    if (manifest?.schema !== "https://runcorpus.com/v1/schema" || !record(manifest.roots)) {
+      throw new Error(`Invalid V1 manifest for ${id}`);
+    }
+    return manifest;
   }
 
   async function list(
@@ -82,24 +96,20 @@ export async function loadCatalogBatch(after: string, limit: number) {
     const tag = tags.includes("latest") ? "latest" : tags.length === 1 ? tags[0] : undefined;
     if (!tag) throw new Error(`No unambiguous default snapshot for ${id}`);
 
-    const [metadata, snapshot, readme] = await Promise.all([
+    const [metadata, manifest, readme] = await Promise.all([
       read(`/${id}`).then(async (response) => record(await response.json())),
-      read(`/${id}/tags/${tag}`).then((response) => response.arrayBuffer()),
+      loadManifest(id, tag),
       read(`/${id}/readme`, { allowMissing: true }).then((response) =>
         response.ok ? response.text() : "",
       ),
     ]);
-    const manifestText = new TextDecoder("utf-8", { fatal: true }).decode(snapshot);
-    const manifest = record(JSON.parse(manifestText));
-    if (!metadata || !record(manifest?.roots)) {
-      throw new Error(`Invalid Library metadata or manifest for ${id}`);
-    }
-    const labels = record(manifest?.labels);
+    if (!metadata) throw new Error(`Invalid Library metadata for ${id}`);
+    const labels = record(manifest.labels);
     const description = text(metadata.description) || text(labels?.description);
     const region = text(labels?.region);
     const language = text(labels?.language);
     documents.push({
-      url: `${origin}/${id}`,
+      url: `${registry}/${id}`,
       meta: {
         title: text(labels?.name) || id,
         description,

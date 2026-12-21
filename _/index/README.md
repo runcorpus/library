@@ -20,6 +20,6 @@ agent can add it and search it locally.
 
 ## Coverage
 
-Search indexes each published corpus’s `meta: {}` and README from the public Library
-catalog. `_/index` excludes itself, and newly published corpus appear after the index is
-rebuilt.
+The index searches metadata and available README text from the public V1
+catalog. It excludes itself. New collections appear when the next indexing
+batch reaches them.

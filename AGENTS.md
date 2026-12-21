@@ -7,7 +7,7 @@ Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
 `package.json` exposing `build` and `push`.
 
 - For local Markdown, follow [Hello, World!](_/helloworld/BUILD.md).
-  Use `INGEST` and call `corpus beta build` directly from the package script.
+  Use `INGEST` and call `corpus build` directly from the package script.
   A static collection needs no TypeScript wrapper or empty test script.
 - For source processing, use TypeScript and Bun. Include `tsconfig.json`,
   `typecheck` (`bun check`), and `test` (`bun test`). See
@@ -20,9 +20,9 @@ Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
   `labels` (`name`, `description`, and optional `region` / `language`).
 - In the Corpusfile, use `LEXICAL` to select searchable fields. Keep
   `BODY store=false` for transient text. Use `BODY store=true` when readers
-  need the original body through `corpus beta get-body`. Omit the body when
+  need the original body through `corpus get-body`. Omit the body when
   there is no independent text. Avoid duplicating metadata in it.
-- Publish a `latest` tag (directly or as an alias) so default `corpus beta add`
+- Publish a `latest` tag (directly or as an alias) so default `corpus add`
   and `_/index` discovery work unambiguously.
 - Keep `README.md` factual and concise: explain coverage, search usage, and
   result fields without build commands, snapshot counts or hashes,

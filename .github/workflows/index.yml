@@ -20,7 +20,7 @@ defaults:
 
 jobs:
   check:
-    if: github.event_name != 'schedule' || vars.INDEX_BETA_VERSION != ''
+    if: github.event_name != 'schedule' || vars.INDEX_SCHEDULE_ENABLED == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -54,15 +54,15 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
         with:
-          corpus-version: ${{ vars.INDEX_BETA_VERSION || 'latest' }}
+          corpus-version: '1.0.0-beta.2'
       - name: Sign in with GitHub OIDC
-        run: corpus beta auth login --github-oidc
+        run: corpus auth login --github-oidc
 
       - name: Add published V1 index
-        run: corpus beta add _/index:latest
+        run: corpus add _/index:latest
 
       - name: Resume one batch
-        run: corpus beta build --resume -t _/index:latest
+        run: corpus build --resume -t _/index:latest
 
       - name: Publish V1 index
-        run: corpus beta push _/index:latest
+        run: corpus push _/index:latest

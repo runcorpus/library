@@ -21,5 +21,5 @@ if (values["dry-run"]) {
   }, null, 2));
 } else {
   if (values.slices || values.hours || values.concurrency) throw new Error("Use --dry-run for custom slice options");
-  await Bun.$`corpus beta build --resume -t gdelt/news:today`;
+  await Bun.$`corpus build --resume -t gdelt/news:today`;
 }

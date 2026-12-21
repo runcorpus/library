@@ -5,7 +5,7 @@
   "scripts": {
     "build": "bun build.ts",
     "push:archive": "bash push-archive.sh",
-    "push": "corpus beta push wikimedia/current-events:latest",
+    "push": "corpus push wikimedia/current-events:latest",
     "typecheck": "bun check",
     "test": "bun test"
   },
