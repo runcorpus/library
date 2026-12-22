@@ -1,9 +1,8 @@
 # News
 
-News (`_/news`) is a rolling English-language news corpus built from public RSS,
-Atom, and news sitemap feeds across general and local news, business,
-technology, science, health, sports, gaming, entertainment, travel, automotive,
-education, and lifestyle outlets.
+News (`_/news`) brings together recent English-language stories from public
+feeds. It covers general and local news, business, technology, science, health,
+sports, gaming, entertainment, travel, automotive, education, and lifestyle.
 
 ## What you can do
 
@@ -24,6 +23,7 @@ education, and lifestyle outlets.
 
 ## Coverage
 
-Only entries published in the configured public RSS, Atom, and news sitemap
-feeds are indexed to route you to publisher URLs. Full articles are not fetched
-or stored; open the result URL to read the article at its source.
+Coverage is limited to stories that appear in the selected feeds. Open the
+link in each result to read the full article on the publisher’s site.
+
+[View the full list of news sources on GitHub](https://github.com/runcorpus/library/blob/main/_/news/feeds.yaml).
