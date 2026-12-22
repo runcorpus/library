@@ -2,9 +2,8 @@
 
 ## Ingest
 
-Use the [Corpus 1.0.0-beta.2](https://github.com/runcorpus/corpus/releases/tag/v1.0.0-beta.2)
-CLI and daemon. From the repository root, run the following with Bun 1.4.5
-or newer.
+With the Corpus CLI and daemon installed, run the following from the
+repository root.
 
 ```sh
 cd _/helloworld
@@ -64,7 +63,6 @@ and `BODY store=true` retain the metadata and Markdown for retrieval.
 
 - [CorpusQA](evals/corpusqa/README.md) checks answers to questions about
   the examples. It uses a separate runner.
-- `bun run push` publishes the local snapshot to the V1 registry. Check the
+- `bun run push` publishes the local snapshot to the registry. Check the
   target in [package.json](package.json) and confirm your registry login with
-  `corpus auth status`. Beta.2 manages the registry README separately from the
-  snapshot.
+  `corpus auth status`. The registry README is published separately.

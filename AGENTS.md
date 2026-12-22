@@ -9,8 +9,8 @@ Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
 - For local Markdown, follow [Hello, World!](_/helloworld/BUILD.md).
   Use `INGEST` and call `corpus build` directly from the package script.
   A static collection needs no TypeScript wrapper or empty test script.
-- For source processing, use TypeScript and Bun. Include `tsconfig.json`,
-  `typecheck` (`bun check`), and `test` (`bun test`). See
+- For source processing, use TypeScript and Bun. Include `tsconfig.json` and
+  `typecheck` (`bun check`). Add `test` (`bun test`) only if the package has tests. See
   [Corpus Index](_/index/BUILD.md) for a resumable `STREAM` producer.
 
 ## Documents and README
@@ -31,14 +31,17 @@ Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
 
 ## Testing
 
-Do not write tests by default. Add a focused unit test only when a bug could
-slip past `bun run typecheck` silently:
+**Prefer zero new tests.** Start with `bun run typecheck`, existing tests
+and a small real run. Inspect representative output. If these checks cover
+the risk, stop there.
 
-- **Public data contracts:** validating human-edited inputs (such as
-  `feeds.yaml`) or allowlisted document `meta` and corpus `labels`.
-- **Non-trivial pure or stateful logic:** parsing, normalization,
-  deduplication, window cutoffs, or cursor and file preservation.
-- **Bug regressions:** reproducing a concrete failure before fixing it.
+Add a focused unit test only when you can name a consequential failure
+those checks could miss. Examples include silently dropping or duplicating
+documents, leaking unexpected fields into public metadata, or advancing a
+cursor past unprocessed data. For a regression, reproduce the bug first.
 
-Do not write fake-daemon mocks, CLI flag-parsing tests, or tests for thin
-wrappers—verify those with `bun run typecheck` and a real run.
+Prefer extending an existing case. Keep fixtures small and assert observable
+results, such as the documents emitted or the last safe checkpoint. Avoid
+overlapping cases and assertions about internal call order or batch sizes.
+Do not write fake-daemon mocks, CLI flag-parsing tests or tests for thin
+wrappers. Never add tests just to satisfy a script or coverage target.

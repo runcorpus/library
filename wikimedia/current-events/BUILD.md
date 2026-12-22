@@ -84,6 +84,7 @@ On a fresh machine, restore the data branch into `.archive/` and run
 The [workflow](../../.github/workflows/wikimedia_current-events.yml) does this
 on `main`, then builds, saves the inventory and pushes only `latest`.
 A failed restore, add, build or inventory push stops publication.
-The workflow pins Corpus 1.0.0-beta.2. After seeding the archive and configuring
-GitHub OIDC publishing access, set the Actions variable
+
+After seeding the archive and configuring GitHub OIDC publishing access,
+set the Actions variable
 `WIKIMEDIA_SCHEDULE_ENABLED` to `true` to enable the two-hour schedule.

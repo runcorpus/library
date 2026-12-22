@@ -3,9 +3,8 @@
 Explore how different programming languages say `Hello, World!`. Each example
 includes a short program and instructions for running it.
 
-With Corpus 1.0.0-beta.2, add the collection and search by language,
-syntax, or output function. For example, find the language that uses
-`fmt.Println`.
+Add the collection and search by language, syntax, or output function.
+For example, find the language that uses `fmt.Println`.
 
 ```sh
 corpus add _/helloworld:latest

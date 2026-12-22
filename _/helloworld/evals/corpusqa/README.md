@@ -12,8 +12,8 @@ and the source of the question. The ordered suite has SHA-256
 
 ## List the cases
 
-Use Bun, Node.js 24 or newer, and the separate `corpusevals` executable
-from `@corpusd/evals` on your `PATH`. From `_/helloworld/`, list the cases
+Make sure Bun, Node.js, and the `corpusevals` executable from
+`@corpusd/evals` are on your `PATH`. From `_/helloworld/`, list the cases
 without starting a daemon or calling a model.
 
 ```sh

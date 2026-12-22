@@ -63,8 +63,8 @@ document because the daemon hashes its body before discarding it.
 The [index workflow](../../.github/workflows/index.yml) typechecks and tests
 index changes on pull requests. Only runs on `main` can publish.
 
-The workflow pins Corpus 1.0.0-beta.2. Publishing requires a publicly
-readable V1 registry and a GitHub OIDC grant for this workflow and `_/index`.
+Publishing requires a publicly readable V1 registry and a GitHub OIDC grant
+for this workflow and `_/index`.
 After seeding the index, set the repository Actions variable
 `INDEX_SCHEDULE_ENABLED` to `true` to enable publishing every four hours.
 

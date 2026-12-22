@@ -98,9 +98,9 @@ Seed all three V1 windows from the complete feed store using `bun run build` and
 data branch and build with `--no-poll` against those exact files.
 
 The [hourly workflow](../../.github/workflows/news.yml) publishes only
-from `main` and pins Corpus 1.0.0-beta.2. After seeding all three windows,
-set the repository Actions variable `NEWS_SCHEDULE_ENABLED` to `true` to
-enable scheduled runs. Publishing requires GitHub OIDC access to `_/news`.
+from `main`. After seeding all three windows, set the repository Actions
+variable `NEWS_SCHEDULE_ENABLED` to `true` to enable scheduled runs.
+Publishing requires GitHub OIDC access to `_/news`.
 
 CI restores the feed branch and adds the three published windows before
 polling. It saves the updated feed store first, passes its commit to each
