@@ -54,7 +54,7 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
         with:
-          corpus-version: '1.0.0-beta.2'
+          corpus-version: '1.0.0-beta.3'
       - name: Sign in with GitHub OIDC
         run: corpus auth login --github-oidc
 
