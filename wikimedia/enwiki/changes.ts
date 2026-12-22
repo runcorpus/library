@@ -1,0 +1,200 @@
+import { article, articleUrl } from "./articles";
+
+type Params = Record<string, string>;
+type Entry = {
+  ns: number;
+  title: string;
+  timestamp: string;
+  actionhidden?: boolean;
+  params?: { target_ns: number; target_title: string };
+};
+type Page = {
+  ns: number;
+  title: string;
+  missing?: boolean;
+  redirect?: boolean;
+  revisions?: { slots?: { main?: { content?: string } } }[];
+};
+type Result = {
+  curtimestamp?: string;
+  continue?: Params;
+  query?: { recentchanges?: Entry[]; logevents?: Entry[]; pages?: Page[] };
+  error?: { code: string; info: string };
+  warnings?: unknown;
+};
+type Query = (params: Params) => Promise<Result>;
+
+const query: Query = async params => {
+  const search = new URLSearchParams({ action: "query", format: "json", formatversion: "2", maxlag: "5", ...params });
+  for (let attempt = 0; ; attempt++) {
+    await Bun.sleep(350); // Keep serial requests below 200/minute even during long catch-ups.
+    const started = performance.now();
+    const response = await fetch(`https://en.wikipedia.org/w/api.php?${search}`, {
+      headers: { "User-Agent": "CorpusLibrary/1.0 (+https://github.com/runcorpus/library)", "Accept-Encoding": "gzip" },
+      signal: AbortSignal.timeout(60_000),
+    });
+    const data: Result = response.ok ? await response.json() : {};
+    if (!response.ok) await response.body?.cancel();
+    if (attempt < 3 && (response.status === 429 || response.status >= 500 ||
+      data.error?.code === "maxlag" || data.error?.code === "ratelimited")) {
+      const retry = response.headers.get("retry-after") ?? "";
+      const delay = /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now();
+      await Bun.sleep(Math.max(5000 * 2 ** attempt, delay || 0));
+      continue;
+    }
+    if (!response.ok) throw new Error(`Wikipedia API HTTP ${response.status}`);
+    if (data.error) throw new Error(`Wikipedia API ${data.error.code}: ${data.error.info}`);
+    if (data.warnings && !data.continue?.rvcontinue) {
+      throw new Error(`Wikipedia API warning: ${JSON.stringify(data.warnings)}`);
+    }
+    // Wikimedia asks Action API clients to pause after expensive requests.
+    if (performance.now() - started > 1000) await Bun.sleep(5000);
+    return data;
+  }
+};
+
+const edits = { list: "recentchanges", rcnamespace: "0", rctype: "edit|new", rcdir: "newer" };
+
+async function* entries(request: Query, params: Params) {
+  const field = params.list === "recentchanges" ? "recentchanges" : "logevents";
+  const key = field === "recentchanges" ? "rccontinue" : "lecontinue";
+  let next: Params | undefined;
+  do {
+    const result = await request({ ...params, ...next });
+    const rows = result.query?.[field];
+    if (!Array.isArray(rows)) throw new Error(`Missing Wikipedia ${field}`);
+    yield* rows;
+    if (result.continue && (!result.continue[key] || result.continue[key] === next?.[key])) {
+      throw new Error(`Wikipedia ${field} continuation did not advance`);
+    }
+    next = result.continue;
+  } while (next);
+}
+
+const hour = 3_600_000;
+
+async function changedTitles(request: Query, from: number, cursor: number, target: number) {
+  const start = iso(from);
+  const end = iso(target);
+  // The three lists are individually chronological, but a move or deletion
+  // can predate an edit already seen in RecentChanges.
+  const earliest = new Map<string, number>();
+  function add(ns: number, title: string, at: string) {
+    if (!Number.isInteger(ns) || !title || typeof title !== "string") throw new Error("Missing Wikipedia title");
+    if (ns !== 0) return;
+    const time = timestamp(at);
+    if (time < from || time > target) throw new Error(`Change outside the requested window for ${title}`);
+    // Boundaries are inclusive. The first hour also owns the overlap.
+    const index = Math.max(0, Math.ceil((time - cursor) / hour) - 1);
+    const previous = earliest.get(title);
+    if (previous === undefined || index < previous) earliest.set(title, index);
+  }
+  for await (const row of entries(request, {
+    ...edits, rcstart: start, rcend: end, rcprop: "title|timestamp", rclimit: "500",
+  })) add(row.ns, row.title, row.timestamp);
+
+  // Moves can originate outside the article namespace. The delete log also
+  // includes restorations. Always resolve current titles before deleting.
+  const logs = { list: "logevents", lestart: start, leend: end, ledir: "newer", lelimit: "500" };
+  for await (const row of entries(request, { ...logs, letype: "move", leprop: "title|details|type|timestamp" })) {
+    if (row.actionhidden && !row.params) throw new Error("Hidden Wikipedia move. Cannot verify both titles.");
+    add(row.ns, row.title, row.timestamp);
+    if (!row.params) throw new Error(`Move without a destination: ${row.title}`);
+    add(row.params.target_ns, row.params.target_title, row.timestamp);
+  }
+  for await (const row of entries(request, { ...logs, letype: "delete", lenamespace: "0", leprop: "title|type|timestamp" })) {
+    if (row.actionhidden && !row.title) throw new Error("Hidden Wikipedia deletion. Cannot verify the title.");
+    add(row.ns, row.title, row.timestamp);
+  }
+  const groups = Array.from({ length: Math.ceil((target - cursor) / hour) }, (): string[] => []);
+  for (const [title, index] of earliest) groups[index].push(title);
+  return groups;
+}
+
+function* batches(titles: string[]) {
+  let batch: string[] = [];
+  let size = 0;
+  for (const title of titles) {
+    const length = encodeURIComponent(title).length + 3;
+    if (batch.length === 50 || size + length > 6000) {
+      yield batch;
+      batch = [];
+      size = 0;
+    }
+    batch.push(title);
+    size += length;
+  }
+  if (batch.length) yield batch;
+}
+
+async function currentPages(request: Query, batch: string[]): Promise<Page[]> {
+  // Keep redirects at their original titles. Large articles can exhaust the
+  // response size limit before the title limit, so retry smaller groups.
+  const result = await request({
+    titles: batch.join("|"), prop: "info|revisions", rvslots: "main", rvprop: "content",
+  });
+  if (result.continue?.rvcontinue && batch.length > 1) {
+    const mid = Math.floor(batch.length / 2);
+    const left = await currentPages(request, batch.slice(0, mid));
+    return left.concat(await currentPages(request, batch.slice(mid)));
+  }
+  const pages = result.query?.pages;
+  if (!Array.isArray(pages) || result.continue) throw new Error("Incomplete Wikipedia page batch");
+  return pages;
+}
+
+async function* reconcile(request: Query, titles: string[]) {
+  for (const batch of batches(titles)) {
+    const pages = await currentPages(request, batch);
+    const byTitle = new Map(pages.map(page => [page.title, page]));
+    for (const title of batch) {
+      const page = byTitle.get(title);
+      if (!page || page.ns !== 0) throw new Error(`Missing response for ${title}`);
+      const remove = { op: "delete", url: articleUrl(title) };
+      if (page.missing === true || page.redirect === true) {
+        yield remove;
+        continue;
+      }
+      const text = page.revisions?.[0]?.slots?.main?.content;
+      if (typeof text !== "string") throw new Error(`Missing revision text for ${title}`);
+      yield article(title, text) ?? remove;
+    }
+  }
+}
+
+function iso(ms: number) {
+  return new Date(ms).toISOString().replace(".000Z", "Z");
+}
+
+function timestamp(value?: string) {
+  const ms = Date.parse(value ?? "");
+  if (!Number.isFinite(ms) || iso(ms) !== value) throw new Error(`Invalid Wikipedia timestamp: ${value}`);
+  return ms;
+}
+
+export async function* catchUp(baseline: string, through: string, request: Query = query) {
+  const cutoff = timestamp(baseline);
+  const cursor = timestamp(through);
+  const probe = await request({ ...edits, curtimestamp: "1", rclimit: "1", rcprop: "timestamp" });
+  const oldest = timestamp(probe.query?.recentchanges?.[0]?.timestamp);
+  const now = timestamp(probe.curtimestamp);
+  if (cursor < cutoff || cursor > now) throw new Error("Invalid English Wikipedia change cursor");
+  if (cursor < oldest) throw new Error("RecentChanges no longer covers this cursor. Rebuild from a newer dump.");
+
+  // Freeze the upper bound using server time. Allow for replication lag and
+  // replay one minute on restart. The cursor tracks discovery, not revision age.
+  const target = now - 120_000;
+  if (cursor >= target) return;
+  const start = Math.max(cutoff, oldest, cursor - 60_000);
+  // Resolve each title once, in its first affected hour. A checkpoint can
+  // only cover an hour after every title touched by then has been handled.
+  const groups = await changedTitles(request, start, cursor, target);
+  for (const [index, titles] of groups.entries()) {
+    const end = Math.min(cursor + (index + 1) * hour, target);
+    yield* reconcile(request, titles.sort());
+    console.error(`Wikipedia through ${iso(end)}: ${titles.length} distinct titles`);
+    titles.length = 0;
+    yield { op: "label", labels: { "source.updated_through": iso(end) } };
+    if (end < target) yield { op: "flush" };
+  }
+}
