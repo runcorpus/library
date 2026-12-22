@@ -4,10 +4,12 @@
 
 Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
 `README.md`, `Corpusfile`, and `package.json` exposing `build` and `push`.
-Corpus Index documents ingest and source data in its `Corpusfile` comments.
-Other collections use `BUILD.md` (`Ingest` and `Source / Dataset`).
+Document the source, document mapping and any resume behavior in short
+`Corpusfile` comments. Include one commented JSON example immediately above
+`INGEST` or `STREAM`. Mark shortened bodies. Keep build commands in
+`package.json` and CI details in workflows. Skip separate build guides.
 
-- For local Markdown, follow [Hello, World!](_/helloworld/BUILD.md).
+- For local Markdown, follow [Hello, World!](_/helloworld/Corpusfile).
   Use `INGEST` and call `corpus build` directly from the package script.
   A static collection needs no TypeScript wrapper or empty test script.
 - For source processing, use TypeScript and Bun. Include `tsconfig.json` and

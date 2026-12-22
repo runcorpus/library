@@ -22,7 +22,7 @@ bun run evals --list
 
 ## Score a local snapshot
 
-[Build the corpus](../../BUILD.md#ingest) first. The default runner sends
+Run `bun run build` in `_/helloworld/` first. The default runner sends
 questions, source material, and answers to paid hosted models for answering
 and grading. Obtain approval before sending that data. The default judge
 still runs remotely when the answer model runs locally.

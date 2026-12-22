@@ -3,4 +3,30 @@ LABEL name="English Wikipedia" language=en \
   license="CC BY-SA 4.0" \
   attribution="English Wikipedia contributors. Article links lead to author histories. Wikitext converted to plain text for indexing. https://creativecommons.org/licenses/by-sa/4.0/"
 
+# Source: https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/
+#
+# WIKI_SNAPSHOT selects a monthly dump (YYYY-MM-01). source.ts verifies each
+# bzip2 archive against the pinned manifest. stream.ts checkpoints between
+# archives and stops after the dump.
+#
+# Later runs use RecentChanges and move and deletion logs from
+# source.updated_through. changes.ts deduplicates titles across the window
+# and checkpoints completed hours. Expired history requires a fresh dump.
+#
+# articles.ts skips redirects and empty pages. It keeps the introduction in
+# the body and omits missing, blank, "none" or title-only short descriptions.
+#
+# Example document (body shortened)
+# {
+#   "url": "https://en.wikipedia.org/wiki/Albedo",
+#   "meta": {
+#     "title": "Albedo",
+#     "description": "Ratio of how much light is reflected back from a body"
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "Albedo is the fraction of sunlight that is diffusely reflected by a body. …"
+#   }
+# }
 STREAM bun stream.ts

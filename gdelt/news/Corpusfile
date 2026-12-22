@@ -5,4 +5,29 @@ LEXICAL body=true meta=all positions=none
 LABEL name="GDELT News" language=en window=24h \
   description="Search recent global web news articles from GDELT 2.0 GKG by headline, people, organizations, locations, themes, and publisher."
 
+# Source: http://data.gdeltproject.org/gdeltv2/lastupdate.txt
+#
+# Each window covers 96 consecutive 15-minute GKG slices. gdelt.ts merges
+# web articles by canonical URL and indexes people, organizations, places
+# and themes in the optional body.
+#
+# stream.ts pins the incoming window in source.pending for retries and
+# advances source.cursor after emitting changes. A URL expires when its
+# last occurrence leaves the window.
+#
+# Example document
+# {
+#   "url": "https://timesofmalta.com/article/example",
+#   "meta": {
+#     "title": "Two accused of stealing car batteries from eCabs garage",
+#     "date": "2026-11-27T13:17:00.000Z",
+#     "source": "timesofmalta.com",
+#     "authors": ["Clara Farrugia"]
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "Marion Camilleri, Clive Aquilina\nOffice Of The Attorney General\nMarsascala, Malta\nhealth promotion and disease prevention, public health"
+#   }
+# }
 STREAM bun stream.ts

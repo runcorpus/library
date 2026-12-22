@@ -5,4 +5,28 @@ LEXICAL body=true meta=all positions=none
 LABEL name="Wikimedia Current Events" language=en \
   description="Search curated daily world event summaries and cited news sources from English Wikipedia's Portal:Current events."
 
+# Source: https://en.wikipedia.org/wiki/Portal:Current_events
+#
+# Each event uses its first external citation as the document URL.
+# wikipedia.ts keeps the full summary in the body only when the description
+# is truncated. A URL disappears when no day still cites it as a primary source.
+#
+# stream.ts compares daily revisions in .archive/ and merges affected URLs
+# across days. Keep the cache for resume. The producer finishes the inventory
+# in source.pending from the last checkpointed day before taking new edits.
+#
+# Example document
+# {
+#   "url": "https://www.reuters.com/world/africa/example-story-2026-11-25",
+#   "meta": {
+#     "title": "Herder–farmer conflicts in Nigeria",
+#     "description": "Thirty people are killed and homes are burned by gunmen in Niger State, Nigeria.",
+#     "date": "2026-11-26",
+#     "updated_at": "2026-11-26T22:14:00.000Z",
+#     "category": "Armed conflicts and attacks",
+#     "topics": ["Herder–farmer conflicts in Nigeria"],
+#     "sources": ["Reuters"],
+#     "wikipedia_path": "/wiki/Portal:Current_events/2026_November_26"
+#   }
+# }
 STREAM bun stream.ts

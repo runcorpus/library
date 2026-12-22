@@ -5,8 +5,8 @@ for you and your coding agent. Find sources relevant to your work, add a
 collection to Corpus, and search it locally.
 
 Each collection lives in `<org>/<name>/`. Its README explains what you can
-search for and how to read a result. Its build guide explains how to create
-a local snapshot. Publishing a snapshot is a separate step.
+search for and how to read a result. Its `Corpusfile` shows how source data
+becomes searchable documents. See `package.json` for build and push scripts.
 
 Use the same Corpus release for the CLI and daemon. Check their versions
 with `corpus --version` and `corpus status`.

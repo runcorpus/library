@@ -5,4 +5,21 @@ LEXICAL body=true meta=title,description positions=none
 LABEL name="Hello, World!" language=en \
   description="Search Hello World examples in 100 programming languages by language, syntax, output function, or runtime."
 
+# Each Markdown file in pages/ becomes one document. The YAML frontmatter
+# supplies the URL, title and description. The remaining Markdown is searchable
+# and retrievable with get-body. Ingestion never runs the example programs.
+#
+# Example document (body shortened)
+# {
+#   "url": "https://go.dev/doc/tutorial/getting-started",
+#   "meta": {
+#     "title": "Hello World in Go",
+#     "description": "Go uses package main and the fmt.Println function from the standard formatting package."
+#   },
+#   "body": {
+#     "filetype": "md",
+#     "data_type": "text/markdown",
+#     "data": "```go\npackage main\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.Println(\"Hello, World!\")\n}\n```\n…"
+#   }
+# }
 INGEST pages/*.md
