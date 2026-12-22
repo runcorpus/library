@@ -65,4 +65,4 @@ jobs:
           bun run push:archive
 
       - name: Push
-        run: corpus push wikimedia/current-events:latest
+        run: bun run push

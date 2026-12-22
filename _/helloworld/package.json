@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "corpus build -t _/helloworld:latest",
-    "push": "corpus push _/helloworld:latest",
+    "push": "corpus push _/helloworld:latest --readme",
     "evals": "corpusevals corpusqa -t _/helloworld:latest"
   }
 }

@@ -50,8 +50,10 @@ lookup before its citations can be removed.
 
 ## Build and resume
 
-Run `bun run build` here with the V1 CLI and daemon. It runs
-`corpus build --resume -t wikimedia/current-events:latest`.
+Run `bun run build` in `wikimedia/current-events` to create or resume
+`wikimedia/current-events:latest`. The [Corpusfile](Corpusfile) runs
+`STREAM bun stream.ts` to turn the cached revisions into documents.
+
 Use `bun run build --dry-run` to prepare the source cache and count unique
 documents without writing to the daemon. Use `WIKIMEDIA_STORE_DIR` to override
 the ignored `.archive/` cache. Set `WIKIMEDIA_ARCHIVE` to the inventory digest
@@ -71,20 +73,6 @@ An interrupted build finishes its pinned inventory on resume. Uncheckpointed
 operations can replay. The next build discovers any intervening edits.
 Keep the cache with the checkpoint. Missing inventory files stop the build.
 
-## Publishing
-
-The separate `library/wikimedia/current-events` Git branch stores parsed
-revisions and inventories. To seed it, build locally, run `bun run push:archive`
-and then `bun run push`. The first command creates a parentless data commit.
-Later updates retain the previous and next inventories so a failed registry
-push can be retried. Neither command changes the code checkout's branch.
-
-On a fresh machine, restore the data branch into `.archive/` and run
-`corpus add wikimedia/current-events:latest` before resuming.
-The [workflow](../../.github/workflows/wikimedia_current-events.yml) does this
-on `main`, then builds, saves the inventory and pushes only `latest`.
-A failed restore, add, build or inventory push stops publication.
-
-After seeding the archive and configuring GitHub OIDC publishing access,
-set the Actions variable
-`WIKIMEDIA_SCHEDULE_ENABLED` to `true` to enable the two-hour schedule.
+To resume on a fresh machine, restore the matching inventory and revisions
+in `.archive/` and run `corpus add wikimedia/current-events:latest` before
+`bun run build`.

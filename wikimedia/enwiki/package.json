@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "corpus build --resume -t wikimedia/enwiki:latest",
-    "push": "corpus push wikimedia/enwiki:latest",
+    "push": "corpus push wikimedia/enwiki:latest --readme",
     "typecheck": "bun check",
     "test": "bun test"
   },

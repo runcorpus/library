@@ -3,15 +3,16 @@
 ## Package layout
 
 Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
-`README.md`, `BUILD.md` (`Ingest` and `Source / Dataset`), `Corpusfile`, and
-`package.json` exposing `build` and `push`.
+`README.md`, `Corpusfile`, and `package.json` exposing `build` and `push`.
+Corpus Index documents ingest and source data in its `Corpusfile` comments.
+Other collections use `BUILD.md` (`Ingest` and `Source / Dataset`).
 
 - For local Markdown, follow [Hello, World!](_/helloworld/BUILD.md).
   Use `INGEST` and call `corpus build` directly from the package script.
   A static collection needs no TypeScript wrapper or empty test script.
 - For source processing, use TypeScript and Bun. Include `tsconfig.json` and
   `typecheck` (`bun check`). Add `test` (`bun test`) only if the package has tests. See
-  [Corpus Index](_/index/BUILD.md) for a resumable `STREAM` producer.
+  [Corpus Index](_/index/Corpusfile) for a resumable `STREAM` producer.
 
 ## Documents and README
 

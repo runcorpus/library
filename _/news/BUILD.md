@@ -53,11 +53,10 @@ across overlapping feeds per canonical URL.
 
 ### Build and resume
 
-Run `bun run build` in `_/news` with a V1 CLI and daemon supporting STREAM
-stdin and content hashing. [build.ts](build.ts) polls once, fixes one UTC
-reference time for all windows and runs the [Corpusfile](Corpusfile) with
-`corpus build --resume -t _/news:<tag>` for each window. Each tag has
-its own checkpoint. The CLI tags the weekly snapshot as `_/news:latest`.
+Run `bun run build` in `_/news`. [build.ts](build.ts) polls once and uses
+the same UTC reference time for all three windows. For each window, the
+[Corpusfile](Corpusfile) runs `STREAM bun stream.ts` with a separate
+checkpoint. The weekly snapshot also gets the `_/news:latest` tag.
 
 | Tag | Window |
 | --- | --- |
@@ -89,21 +88,3 @@ A checkpoint during deletion still covers the old URLs. A checkpoint
 during ingestion covers all possible inserts. Retrying can replay deletes
 and documents safely. The daemon skips unchanged content. No corpus scan
 or separate URL inventory is required.
-
-### Publishing
-
-Seed all three V1 windows from the complete feed store using `bun run build` and
-`bun run push` before enabling CI. For reproducible seeding, set
-`NEWS_STORE_COMMIT` to the full Git SHA of the restored `library/_/news`
-data branch and build with `--no-poll` against those exact files.
-
-The [hourly workflow](../../.github/workflows/news.yml) publishes only
-from `main`. After seeding all three windows, set the repository Actions
-variable `NEWS_SCHEDULE_ENABLED` to `true` to enable scheduled runs.
-Publishing requires GitHub OIDC access to `_/news`.
-
-CI restores the feed branch and adds the three published windows before
-polling. It saves the updated feed store first, passes its commit to each
-build, then pushes `today`, `thisweek`, `thismonth` and `latest`. If an add
-or build fails, CI skips corpus publication. Keep earlier data commits
-available so a failed publication can be retried.

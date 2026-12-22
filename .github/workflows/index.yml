@@ -65,4 +65,4 @@ jobs:
         run: corpus build --resume -t _/index:latest
 
       - name: Publish V1 index
-        run: corpus push _/index:latest
+        run: bun run push

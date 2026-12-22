@@ -63,6 +63,6 @@ and `BODY store=true` retain the metadata and Markdown for retrieval.
 
 - [CorpusQA](evals/corpusqa/README.md) checks answers to questions about
   the examples. It uses a separate runner.
-- `bun run push` publishes the local snapshot to the registry. Check the
-  target in [package.json](package.json) and confirm your registry login with
-  `corpus auth status`. The registry README is published separately.
+- `bun run push` publishes the local snapshot and [README.md](README.md).
+  Check the target in [package.json](package.json) and confirm your registry
+  login with `corpus auth status`.
