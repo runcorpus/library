@@ -172,9 +172,12 @@ function timestamp(value?: string) {
   return ms;
 }
 
-export async function* catchUp(baseline: string, through: string, request: Query = query) {
+export async function* catchUp(baseline: string, through: string, request: Query = query, maxMinutes?: number) {
   const cutoff = timestamp(baseline);
   const cursor = timestamp(through);
+  if (maxMinutes !== undefined && (!Number.isSafeInteger(maxMinutes) || maxMinutes < 1)) {
+    throw new Error("WIKI_CHANGE_MINUTES must be a positive integer");
+  }
   const probe = await request({ ...edits, curtimestamp: "1", rclimit: "1", rcprop: "timestamp" });
   const oldest = timestamp(probe.query?.recentchanges?.[0]?.timestamp);
   const now = timestamp(probe.curtimestamp);
@@ -183,8 +186,9 @@ export async function* catchUp(baseline: string, through: string, request: Query
 
   // Freeze the upper bound using server time. Allow for replication lag and
   // replay one minute on restart. The cursor tracks discovery, not revision age.
-  const target = now - 120_000;
+  const target = Math.min(now - 120_000, maxMinutes ? cursor + maxMinutes * 60_000 : Infinity);
   if (cursor >= target) return;
+  console.error(`Wikipedia change window: ${through} to ${iso(target)}`);
   const start = Math.max(cutoff, oldest, cursor - 60_000);
   // Resolve each title once, in its first affected hour. A checkpoint can
   // only cover an hour after every title touched by then has been handled.

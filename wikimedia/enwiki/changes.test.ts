@@ -59,6 +59,21 @@ test("expired history stops catch-up before the cursor advances", async () => {
   await expect(catchUp(expired, expired, async () => probe).next()).rejects.toThrow("newer dump");
 });
 
+test("a bounded update advances from the saved cursor and stops at the replication cutoff", async () => {
+  const request = async (p: Record<string, string>) => {
+    if (p.curtimestamp) return probe;
+    if (p.letype) return { query: { logevents: [] } };
+    return { query: { recentchanges: [] } };
+  };
+  const through = "2026-12-01T01:45:00Z";
+  expect(await Array.fromAsync(catchUp(cutoff, firstHour, request, 45))).toEqual([
+    { op: "label", labels: { "source.updated_through": through } },
+  ]);
+  expect(await Array.fromAsync(catchUp(cutoff, through, request, 45))).toEqual([
+    { op: "label", labels: { "source.updated_through": end } },
+  ]);
+});
+
 test("unresolvable hidden moves and deletions stop the window", async () => {
   for (const type of ["move", "delete"]) {
     const run = catchUp(cutoff, cutoff, async p => {

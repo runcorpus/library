@@ -17,6 +17,8 @@ LABEL name="English Wikipedia" language=en \
 # files. Resume RecentChanges and move and deletion logs from source.updated_through
 # with a one-minute overlap and hourly checkpoints. Unchanged articles retain
 # their metadata. Expired history requires a fresh dump.
+# WIKI_CHANGE_MINUTES limits one update to that many minutes after the
+# saved cursor and requires a completed baseline. Repeat to drain a backlog.
 #
 # Skip redirects and empty pages. Keep the full title in the URL and the
 # extracted article in the body. Use the short description or fall back to
