@@ -2,7 +2,7 @@ name: _/news
 
 on:
   schedule:
-    - cron: '34 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
