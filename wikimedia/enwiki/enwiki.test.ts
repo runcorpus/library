@@ -15,7 +15,7 @@ test("the manifest orders disjoint page ranges numerically and rejects foreign o
 test("resume rejects a changed dump, a premature completion or an outdated parser", () => {
   const date = "2026-12-01";
   const identity = {
-    "source.snapshot": date, "source.manifest": "a".repeat(64), "source.parser": "enwiki/3",
+    "source.snapshot": date, "source.manifest": "a".repeat(64), "source.parser": "enwiki/4",
     "source.url": `https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/${date}/xml/bzip2/`,
   };
   const saved = { ...identity, "source.cursor": "1", "source.complete": "false" };
@@ -25,6 +25,8 @@ test("resume rejects a changed dump, a premature completion or an outdated parse
 
   const done = { ...identity, "source.cursor": "2", "source.complete": "true" };
   expect(completedBaseline(done, date)).toBe("2026-12-01T00:00:00Z");
+  expect(completedBaseline({ ...done, "source.parser": "enwiki/3" }, date)).toBe("2026-12-01T00:00:00Z");
+  expect(() => resumeIndex({ ...saved, "source.parser": "enwiki/3" }, identity, 2)).toThrow();
   expect(() => completedBaseline({ ...done, "source.parser": "enwiki/2" }, date)).toThrow();
 });
 
@@ -57,12 +59,13 @@ test("extreme percentage precision cannot abort extraction", () => {
   expect(doc?.body.data).toBe("Rate: 50%.");
 });
 
-test("missing or uninformative short descriptions are omitted without a fallback", () => {
+test("missing or uninformative short descriptions use the article opening", () => {
   for (const template of ["", "{{Short description|None}}", "{{Short description|Tea}}"]) {
     const doc = article("Tea", template + "\nTea is a drink.");
-    expect(doc?.meta).toEqual({ title: "Tea" });
+    expect(doc?.meta).toEqual({ title: "Tea", description: "Tea is a drink." });
     expect(doc?.body.data).toBe("Tea is a drink.");
   }
+  expect(() => article("Tea", "Tea")).toThrow("https://en.wikipedia.org/wiki/Tea");
 });
 
 test("truncated XML, history dumps and out-of-range pages fail before checkpointing", async () => {
@@ -73,4 +76,44 @@ test("truncated XML, history dumps and out-of-range pages fail before checkpoint
     valid.replace("</page>", "<revision/></page>"),
     root + page(11, "Outside") + "</mediawiki>",
   ]) await expect(documents(xml)).rejects.toThrow();
+});
+
+test("eight workers preserve serial article order, metadata and filtering across batches", async () => {
+  const xml = root + Array.from({ length: 550 }, (_, i) =>
+    page(i + 1, i % 19 === 0 ? "#REDIRECT [[Tea]]" + (i === 19 ? " ".repeat(140000) : "") :
+      "{{Short description|Tea " + i + "}}\nCafé [[tea]] " + i + "." + (i === 1 ? " [[word]].".repeat(60) : ""),
+      i % 11 === 0 ? 1 : 0).replace("Café &amp; tea", "Tea " + i)
+  ).join("") + "</mediawiki>";
+  async function* input() {
+    const bytes = Buffer.from(xml);
+    for (let offset = 0; offset < bytes.length; offset += 4093) yield bytes.subarray(offset, offset + 4093);
+  }
+  const range = { first: 1, last: 550 };
+  const expected = await Array.fromAsync(parseXml(input(), range, 1));
+  expect(expected.length).toBeGreaterThan(400);
+  expect(await Array.fromAsync(parseXml(input(), range, 8))).toEqual(expected);
+});
+
+test("a blank win-draw-loss table cell keeps the article and populated results", async () => {
+  for (const empty of ["{{WDL|}}", "{{Win draw lose}}", "{{WDL|note=unknown}}"]) {
+    const xml = root + page(1, "Manager history.\n" + empty + "\nRecord: {{WDL|263|127|53|83}}\nEnd.") + "</mediawiki>";
+    const docs = await documents(xml);
+    expect(docs).toHaveLength(1);
+    const body = docs[0].body.data;
+    expect(body).toContain("Manager history.");
+    expect(body).toContain("48.3%");
+    expect(body).toContain("End.");
+  }
+});
+
+test("previews cap Unicode code points without truncating article identity or body", () => {
+  const prefix = "🌎".repeat(255);
+  const title = prefix + " extended";
+  const data = "文".repeat(256);
+  const doc = article(title, data);
+  expect(doc?.meta).toEqual({ title: prefix, description: "文".repeat(255) });
+  expect(doc?.url).toEndWith("_extended");
+  expect(doc?.body.data).toBe(data);
+  expect(article("Planet", "{{Short description|" + prefix + "!}}\nThe Earth.")?.meta)
+    .toEqual({ title: "Planet", description: prefix });
 });

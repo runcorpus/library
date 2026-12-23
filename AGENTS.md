@@ -1,7 +1,8 @@
 # AGENTS
 
 Use [library-build](.agents/skills/library-build/SKILL.md) when creating,
-changing, reviewing or resuming a collection build.
+changing, reviewing or resuming a collection build, and when writing or
+reviewing a collection README.
 
 ## Package layout
 
@@ -19,7 +20,7 @@ Document the source, document mapping and any resume behavior in short
   `typecheck` (`bun check`). Add `test` (`bun test`) only if the package has tests. See
   [Corpus Index](_/index/Corpusfile) for a resumable `STREAM` producer.
 
-## Documents and README
+## Documents
 
 - Use a stable canonical `url` as document identity, a lean allowlisted
   `meta` object, a `body` for independent source text, and clean discovery
@@ -37,12 +38,35 @@ Document the source, document mapping and any resume behavior in short
   `BODY store=false` for transient text. Use `BODY store=true` when readers
   need the original body through `corpus get-body`. Omit the body when
   there is no independent text. Avoid duplicating metadata in it.
-- Publish a `latest` tag (directly or as an alias) so default `corpus add`
-  and `_/index` discovery work unambiguously.
-- Keep `README.md` factual and concise: explain coverage, search usage, and
-  result fields without build commands, snapshot counts or hashes,
-  "in the Corpus Library" self-references, or unapproved legal or licensing
-  claims.
+- Publish a `latest` tag (directly or as an alias) so `corpus add` can resolve
+  the default snapshot, including for collections excluded from discovery.
+
+## Collection READMEs
+
+Use [English Wikipedia](wikimedia/enwiki/README.md) as the reference for
+tone and level of detail. Use the collection name as the heading. Open with
+what makes the material distinctive. Omit the collection ID and repository
+self-link. Let the subject guide the headings and structure. Describe
+coverage, source updates and attribution where applicable.
+Explain what is searchable in the coverage prose. Omit metadata tables,
+field lists and separate records sections.
+
+[Corpus Index](_/index/Corpusfile) searches the entire published README of
+each included collection. Use terms that describe the collection. Leave out
+sample queries, illustrative names, keyword lists and CLI tutorials. Keep
+build commands, implementation details, snapshot counts and hashes out of
+the README. Avoid "in the Corpus Library" self-references and unapproved
+legal or licensing claims.
+
+The [discovery exclusions](_/index/registry.ts) apply only to the catalog.
+Both collections remain directly accessible.
+
+- [Corpus Index](_/index/README.md) excludes itself so discovery cannot
+  return the catalog as its own result. Its README explains how readers
+  and agents find collections and how publishers make them discoverable.
+- [Hello, World!](_/helloworld/README.md) is a demonstration collection.
+  Its README can explain the Markdown build and retrieval evaluations
+  without introducing tutorial terms into discovery results.
 
 ## Testing
 

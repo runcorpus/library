@@ -1,12 +1,19 @@
+import { availableParallelism } from "node:os";
 import { SaxesParser } from "saxes";
 import wtf from "wtf_wikipedia";
+import { convert, type Batch } from "./parallel";
 import type { Archive } from "./source";
 
-// wtf_wikipedia passes template precision directly to toFixed. A single
-// out-of-range value would otherwise abort an entire archive.
-type Parse = (template: string, fields: string[]) => Record<string, string>;
+type Parse = (template: string, fields: string[]) => Record<string, unknown>;
 type Renderer = (template: string, results: unknown[], parse: Parse) => string;
 wtf.extend((_models: unknown, templates: Record<string, Renderer>) => {
+  // Blank WDL cells have no positional list. Keep the surrounding table
+  // and delegate populated cells to the original renderer.
+  const renderRecord = templates["win draw lose"];
+  templates.wdl = templates["win draw lose"] = (template, results, parse) =>
+    Array.isArray(parse(template, []).list) ? renderRecord(template, results, parse) : "";
+
+  // Template precision is passed directly to toFixed by the default renderer.
   templates.pct = templates.percentage = (template, _, parse) => {
     const fields = parse(template, ["numerator", "denominator", "decimals"]);
     const value = Number(fields.numerator) / Number(fields.denominator) * 100;
@@ -22,6 +29,25 @@ export function articleUrl(title: string) {
   const slug = encodeURIComponent(title.replaceAll(" ", "_"))
     .replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   return `https://en.wikipedia.org/wiki/${slug}`;
+}
+
+/** Keep a single-line source preview, preferring a whole word at the cutoff. */
+function preview(value?: string | null): string | undefined {
+  const text = value?.trim().replace(/\s+/gu, " ");
+  if (!text) return undefined;
+  if (text.length <= 255) return text;
+
+  // Count Unicode code points and copy only the preview into retained metadata.
+  const prefix: string[] = [];
+  for (const character of text) {
+    if (prefix.length === 255) {
+      const space = prefix.lastIndexOf(" ");
+      if (character !== " " && space > 0) prefix.length = space;
+      break;
+    }
+    prefix.push(character);
+  }
+  return prefix.join("").trimEnd();
 }
 
 function shortDescription(document: ReturnType<typeof wtf>) {
@@ -40,15 +66,20 @@ export function article(title: string, text: string) {
     const document = wtf(text, { lang: "en" });
     const data = document.text().trim();
     if (!data) return;
-    const description = shortDescription(document);
-    const meta = { title, ...(description && description !== title && { description }) };
+    const name = preview(title);
+    const native = preview(shortDescription(document));
+    const description = native && native !== name ? native : preview(data);
+    if (!name || !description || description === name) {
+      throw new Error("Expected a title and a distinct article description");
+    }
+    const meta = { title: name, description };
     return { url, meta, body: { filetype: "txt", data_type: "text/plain", data } };
   } catch (cause) {
-    throw new Error(`Cannot extract ${url}`, { cause });
+    throw new Error(`Cannot extract ${url}: ${String(cause)}`, { cause });
   }
 }
 
-export async function* parseXml(input: AsyncIterable<Uint8Array>, range: Pick<Archive, "first" | "last">) {
+async function* batches(input: AsyncIterable<Uint8Array>, range: Pick<Archive, "first" | "last">) {
   const xml = new SaxesParser();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const path: string[] = [];
@@ -92,25 +123,39 @@ export async function* parseXml(input: AsyncIterable<Uint8Array>, range: Pick<Ar
     page = undefined;
   });
 
+  let batch: Batch = [];
+  let size = 0;
   for await (const bytes of input) {
     xml.write(decoder.decode(bytes, { stream: true }));
-    for (const page of pages) {
-      const document = article(page.title, page.text);
-      if (document) yield document;
+    for (const { title, text } of pages) {
+      // Keep very large articles in their own batch without splitting them.
+      const length = title.length + text.length;
+      if (batch.length && (batch.length >= 16 || size + length > 128 * 1024)) {
+        yield batch;
+        batch = [];
+        size = 0;
+      }
+      batch.push({ title, text });
+      size += length;
     }
     pages.length = 0;
   }
   xml.write(decoder.decode()).close();
   if (!previous) throw new Error("Empty Wikipedia archive");
+  if (batch.length) yield batch;
 }
 
-export async function* articles(path: string, range: Archive) {
-  const child = Bun.spawn(["bzip2", "-dc", path], { stdout: "pipe", stderr: "inherit" });
-  try {
-    yield* parseXml(child.stdout, range);
-    if (await child.exited !== 0) throw new Error(`Cannot decompress ${range.name}`);
-  } finally {
-    if (child.exitCode === null) child.kill();
-    await child.exited;
+export async function* parseXml(input: AsyncIterable<Uint8Array>, range: Pick<Archive, "first" | "last">,
+                                workers = Math.min(8, availableParallelism())) {
+  const inputBatches = batches(input, range);
+  if (workers === 1) {
+    for await (const batch of inputBatches) {
+      for (const { title, text } of batch) {
+        const doc = article(title, text);
+        if (doc) yield doc;
+      }
+    }
+    return;
   }
+  yield* convert(inputBatches, workers);
 }

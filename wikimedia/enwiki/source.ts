@@ -27,12 +27,27 @@ export function parseManifest(text: string, date: string): Archive[] {
 
 async function download(url: string, path: string, signal: AbortSignal) {
   console.error(`Downloading ${url}`);
+  const partial = Bun.file(path);
+  const offset = path.endsWith(".bz2.part") && await partial.exists() ? partial.size : 0;
   const response = await fetch(url, {
-    headers: { "User-Agent": "CorpusLibrary/1.0 (+https://github.com/runcorpus/library)" },
+    headers: { "User-Agent": "CorpusLibrary/1.0 (+https://github.com/runcorpus/library)",
+      ...(offset && { Range: "bytes=" + offset + "-" }) },
     signal,
   });
-  if (response.status !== 200 || !response.body) throw new Error(`HTTP ${response.status} for ${url}`);
-  await pipeline(response.body, createWriteStream(path), { signal });
+  // An interrupted request may have written the entire file before verification.
+  // A complete partial still has to pass the archive checksum below.
+  if (offset && response.status === 416 && response.headers.get("content-range") === "bytes */" + offset) {
+    await response.body?.cancel();
+    return;
+  }
+  const resumed = offset > 0 && response.status === 206 &&
+    response.headers.get("content-range")?.startsWith("bytes " + offset + "-");
+  if ((!resumed && response.status !== 200) || !response.body) {
+    await response.body?.cancel();
+    throw new Error(`HTTP ${response.status} for ${url}`);
+  }
+  if (resumed) console.error("Continuing download from byte", offset);
+  await pipeline(response.body, createWriteStream(path, { flags: resumed ? "a" : "w" }), { signal });
 }
 
 function exportUrl(date: string) {
@@ -40,11 +55,14 @@ function exportUrl(date: string) {
   return `https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/${date}/xml/bzip2/`;
 }
 
-const parser = "enwiki/3";
+const parser = "enwiki/4";
 
 export function completedBaseline(labels: Record<string, string>, date: string) {
+  // Sealed enwiki/3 and workspace enwiki/4 snapshots support incremental changes.
+  // An in-progress dump must always match the full mapping, including previews.
+  const profile = labels["source.parser"];
   if (labels["source.complete"] !== "true" || labels["source.snapshot"] !== date
-    || labels["source.parser"] !== parser || labels["source.url"] !== exportUrl(date)
+    || (profile !== parser && profile !== "enwiki/3") || labels["source.url"] !== exportUrl(date)
     || !/^[a-f0-9]{64}$/.test(labels["source.manifest"])
     || !/^[1-9]\d*$/.test(labels["source.cursor"])) {
     throw new Error("Expected a completed English Wikipedia dump with the same release and parser. Rebuild without --resume.");
@@ -52,9 +70,15 @@ export function completedBaseline(labels: Record<string, string>, date: string) 
   return `${date}T00:00:00Z`;
 }
 
-export async function openExport(date: string, signal: AbortSignal, expectedManifest?: string) {
+export async function openExport(date: string, saved?: Record<string, string>,
+                                 cache = join(import.meta.dir, ".corpus", "cache")) {
   const url = exportUrl(date);
-  const dir = join(import.meta.dir, ".corpus", "cache", date);
+  const expectedManifest = saved?.["source.manifest"];
+  if (saved && (saved["source.snapshot"] !== date || saved["source.url"] !== url ||
+    saved["source.parser"] !== parser || !/^[a-f0-9]{64}$/.test(expectedManifest ?? ""))) {
+    throw new Error("Checkpoint does not match this English Wikipedia export. Start a fresh build.");
+  }
+  const dir = join(cache, date);
   await mkdir(dir, { recursive: true });
   const manifest = join(dir, "SHA256SUMS");
   // Only a checkpoint can vouch for a local file list. Even a prefix of
@@ -62,7 +86,7 @@ export async function openExport(date: string, signal: AbortSignal, expectedMani
   const local = Bun.file(manifest);
   const cached = expectedManifest && await local.exists() ? await local.text() : "";
   const reuse = cached && Bun.SHA256.hash(cached, "hex") === expectedManifest;
-  if (!reuse) await download(url + "SHA256SUMS", manifest + ".part", signal);
+  if (!reuse) await download(url + "SHA256SUMS", manifest + ".part", AbortSignal.timeout(60_000));
   const text = reuse ? cached : await Bun.file(manifest + ".part").text();
   const digest = Bun.SHA256.hash(text, "hex");
   if (expectedManifest && digest !== expectedManifest) {
@@ -71,7 +95,7 @@ export async function openExport(date: string, signal: AbortSignal, expectedMani
   const archives = parseManifest(text, date);
   if (!reuse) await rename(manifest + ".part", manifest);
 
-  async function prepare(archive: Archive) {
+  async function prepare(archive: Archive, signal: AbortSignal) {
     const path = join(dir, archive.name);
     const cached = await Bun.file(path).exists();
     const input = cached ? path : path + ".part";

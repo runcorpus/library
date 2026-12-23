@@ -1,28 +1,26 @@
 # Wikimedia Current Events
 
-Wikimedia Current Events (`wikimedia/current-events`) is an English-language
-archive of daily world event summaries and cited news URLs curated on English
-Wikipedia's [Portal:Current events](https://en.wikipedia.org/wiki/Portal:Current_events).
+Since 2002, contributors to English Wikipedia have chronicled world events
+on the [Current events portal](https://en.wikipedia.org/wiki/Portal:Current_events).
+This archive pairs their daily summaries with the reporting they cite.
 
-## What you can do
+Editors group each day's events by subject, including armed conflicts,
+international relations, elections, law, public health and the environment.
+Coverage varies by day, with gaps in the early years.
 
-- **Search breaking and historical world events by summary, topic, or category.**
-  Query in natural language—for example, "NZ election coalition", "ECB president",
-  "Yemen airstrikes", or "SpaceX satellites"—using full summary text, inherited
-  topic labels, and categories.
-- **Route directly to primary news reporting.** Each match returns the cited
-  external news URL (`url`) alongside retained metadata (`title`, `description`,
-  `date`, `updated_at`, `category`, `topics`, `sources`, and `wikipedia_path`).
-- **Search across years.** Run `corpus add wikimedia/current-events:latest`
-  to add the archive. The `date` field identifies the earliest daily page
-  citing a result. [Install Corpus](https://runcorpus.com/install).
+## From a daily summary to its source
 
-## Attribution and coverage
+Only summaries with an external citation appear in the archive. The first
+citation links each summary to the original reporting. The full text of
+the linked article stays with its publisher.
 
-Event summaries, topic hierarchies, and categories originate from English
-Wikipedia's `Portal:Current events` daily pages, contributed by Wikipedia editors
-and available under CC BY-SA 4.0. Only bullet entries with an external citation
-URL are indexed. Coverage varies by day, especially in the early years.
-The importer does not fetch or store external publisher articles.
-Open `url` to read the cited reporting or prepend `https://en.wikipedia.org` to
-`wikipedia_path` to view the Wikipedia daily entry and revision history.
+When several summaries lead with the same citation, they appear together
+under the earliest day that cited it. The combined entry preserves the
+summaries, topic headings and source names. Later corrections to a daily
+page can change earlier entries or remove a citation altogether.
+
+## Attribution
+
+Wikipedia contributors provide the event summaries, topic headings and
+categories under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The daily portal pages link to their revision histories.

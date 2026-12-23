@@ -1,25 +1,17 @@
 # Corpus Index
 
-The Corpus Index (`_/index`) is the discovery catalog for the
-[Corpus Library](https://runcorpus.com/library). Use it to find a published
-corpus by topic, source type, name, region, or language so you or your
-agent can add it and search it locally.
+Corpus Index is a searchable catalog of the [Corpus Library](https://runcorpus.com/). Each result represents an entire collection. You and your agent can use it to decide which sources to search before adding them locally.
 
-## What you can do
+## Finding the right collection
 
-- **Discover collections by topic or source.** Search in everyday language—for
-  example, “US federal regulations”, “SEC filings”, or “US court opinions”—and
-  include a place, language, or source type when it helps narrow the results.
-- **Inspect coverage before adding.** Each match describes what the corpus
-  covers and returns its `org/name` reference in `meta.corpus`. When provided by
-  the corpus manifest, results also include `meta.region` for geographic
-  coverage and `meta.language` for content language.
-- **Add a corpus to search locally.** Run `corpus add org/name` to add `latest`,
-  or `corpus add org/name:tag` for a specific snapshot.
-  [Install Corpus](https://runcorpus.com/install).
+Start with the subject and the kind of source you need. A region, language or time period can help narrow the results. Search includes the full text of published READMEs, so a collection can surface even when its name says little about its scope.
 
-## Coverage
+Use the collection identifier in a result to add that collection and search its documents. A catalog match tells you where to look. The documents themselves provide the evidence for an answer.
 
-The index searches metadata and available README text from the public V1
-catalog. It excludes itself. New collections appear when the next indexing
-batch reaches them.
+## How collections become discoverable
+
+Each public collection gets one catalog entry. If a publisher offers several editions, the `latest` tag determines which one the index describes. New collections and revisions appear when the index next reads their registry entries.
+
+For publishers, the README is part of the search index. Describing the source material, geographic reach and time span helps readers find a collection. Even a passing mention can produce a match, so keep the wording specific to what the collection covers.
+
+The index excludes itself and the Hello, World! demonstration collection.

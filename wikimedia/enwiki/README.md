@@ -1,23 +1,31 @@
 # English Wikipedia
 
-Search English Wikipedia by title or by words in an article. Try a name
-like `Ada Lovelace` or a description like `diffusely reflected sunlight`.
+[English Wikipedia](https://en.wikipedia.org/) is a general encyclopedia
+written and edited by volunteers around the world. Its articles range
+from broad surveys of history, geography, science and the arts to detailed
+accounts of individual lives, places, discoveries and cultural works.
 
-Each result links to the live Wikipedia page and includes the title and
-Wikipedia's short description when available.
-Open the link for the article, references and contributor history. The page
-may have changed since indexing.
+## Inside the encyclopedia
 
-The collection covers main-namespace articles with searchable text. It skips
-redirects, talk pages, media files and edit history. Converting wikitext to
-plain text can omit formatting, templates and tables. Article bodies are
-indexed but aren't available through `corpus get-body`.
+Each entry corresponds to one article in the English edition. Search
+covers the title, a short description and the article's plain text.
+Links lead back to Wikipedia for the full article, references and
+revision history.
+
+The collection excludes redirects, pages without readable text, discussion
+pages, media files and past revisions. Some formatting, templates and
+tables may be lost when converting wikitext to plain text.
+
+## How edits reach the collection
+
+Wikimedia's [monthly export](https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/)
+provides the starting point. Subsequent updates follow new articles and
+edits through Wikipedia's RecentChanges feed. Public logs track page moves,
+deletions and restorations. The live article may have changed since the
+last update.
 
 ## Attribution
 
-English Wikipedia contributors wrote the articles linked in search results.
-Eligible article text is available under
+Eligible article text by English Wikipedia contributors is available under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-Preserve article links and applicable notices, indicate changes and follow
-ShareAlike when distributing adaptations. Check individual pages for
-additional attribution requirements and exceptions.
+Individual articles may have additional attribution requirements or exceptions.

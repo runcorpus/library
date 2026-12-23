@@ -1,5 +1,7 @@
 const registry = "https://library.runcorpus.com/v1";
-const indexId = "_/index";
+const helloWorldId = "_/helloworld";
+const excluded = new Set(["_/index", helloWorldId]);
+export const helloWorldUrl = `${registry}/${helloWorldId}`;
 const segment = "[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?";
 const resourceName = new RegExp(`^(?:_|${segment})/${segment}$`);
 
@@ -94,10 +96,10 @@ export async function loadCatalogBatch(after: string, limit: number) {
     }
   }
 
-  // Allow for the index itself and one lookahead ID, even on an exact-size final batch.
+  // Keep one eligible lookahead ID even if all excluded IDs are on this page.
   async function catalogIds(cursor: string) {
-    const ids = await list("/", "corpus", (item) => record(item)?.id, validResource, cursor, limit + 2);
-    return ids.filter((id) => id !== indexId);
+    const ids = await list("/", "corpus", (item) => record(item)?.id, validResource, cursor, limit + excluded.size + 1);
+    return ids.filter((id) => !excluded.has(id));
   }
 
   let ids = await catalogIds(after);

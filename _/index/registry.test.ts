@@ -8,7 +8,7 @@ function snapshot(labels: Record<string, string> = {}) {
 }
 
 test("a full final batch wraps even when the saved ID has disappeared", async () => {
-  const ids = ["_/index", "example/a", "example/b", "example/d", "example/e"];
+  const ids = ["_/helloworld", "_/index", "example/a", "example/b", "example/d", "example/e"];
   const { manifest, pointer } = snapshot();
   const respond = async (input: Parameters<typeof fetch>[0]) => {
     const { pathname, searchParams } = new URL(String(input));

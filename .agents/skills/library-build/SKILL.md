@@ -1,6 +1,6 @@
 ---
 name: library-build
-description: Create, review, run or resume a Library collection build. Use for Corpusfile and stream.ts changes, static Markdown ingestion, document metadata and build verification.
+description: Create, review, run or resume a Library collection build. Use for Corpusfile and stream.ts changes, static Markdown ingestion, document metadata, collection README writing and review, and build verification.
 ---
 
 # Library builds
@@ -38,6 +38,45 @@ records, including sparse records.
 4. Report native, derived and missing counts separately for each field. If a
    gap remains, stop and report the affected records and sources checked.
    Never skip a record or advance a checkpoint past it to make a build pass.
+
+## Write or review the collection README
+
+Read the [English Wikipedia README](../../../wikimedia/enwiki/README.md)
+as the reference. Write a concise GitHub-style overview for someone deciding
+whether the collection covers their subject. Use the collection name as the
+heading. Lead with what makes the material distinctive. Omit the collection
+identifier and the link to its own repository directory. Link directly to
+the original source where it helps readers.
+
+Choose headings and paragraph lengths that suit the subject. A short
+collection may need only a few paragraphs. Cover these points where useful.
+
+- **Coverage** describes the subject matter, geographic or time boundaries
+  where relevant, the unit of each record and meaningful exclusions.
+  Explain what is searchable in plain language where useful. Omit separate
+  records or metadata sections, field tables and lists of schema keys.
+- **Source and updates** links to the publisher or dataset and explains how
+  changes reach the collection. Only state an update frequency if verified.
+- **Attribution** preserves applicable credits and approved licensing notices.
+
+For collections included in [Corpus Index](../../../_/index/Corpusfile),
+review the entire published README as searchable text. Remove sample queries,
+incidental names and unrelated terms that could attract irrelevant matches.
+Keep subjects, places and organizations that genuinely define coverage.
+Leave commands, parser versions and checkpoint mechanics in the build files.
+
+### READMEs outside discovery
+
+The [catalog filter](../../../_/index/registry.ts) excludes two collections
+by exact ID. Both remain available by direct reference. Other collections
+under `_/` still participate in discovery.
+
+- [Corpus Index](../../../_/index/README.md) skips itself to avoid sending
+  readers or agents back to the catalog. Explain how to choose a collection,
+  search its documents for evidence and write a discoverable README.
+- [Hello, World!](../../../_/helloworld/README.md) is a teaching example.
+  Explain its purpose, how Markdown becomes searchable and how CorpusQA
+  checks retrieval and answer quality.
 
 ## Resume safely
 

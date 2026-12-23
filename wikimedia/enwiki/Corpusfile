@@ -1,3 +1,7 @@
+META store=true
+BODY store=false
+LEXICAL body=true meta=all positions=none
+
 LABEL name="English Wikipedia" language=en \
   description="Search English Wikipedia by article title and text to find background information and references." \
   license="CC BY-SA 4.0" \
@@ -5,16 +9,18 @@ LABEL name="English Wikipedia" language=en \
 
 # Source: https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/
 #
-# WIKI_SNAPSHOT selects a monthly dump (YYYY-MM-01). source.ts verifies each
-# bzip2 archive against the pinned manifest. stream.ts checkpoints between
-# archives and stops after the dump.
+# WIKI_SNAPSHOT selects a monthly dump (YYYY-MM-01). Resume partial downloads,
+# verify archives against the pinned manifest and parse articles in page order.
+# Only complete archives advance the enwiki/4 dump cursor.
 #
-# Later runs use RecentChanges and move and deletion logs from
-# source.updated_through. changes.ts deduplicates titles across the window
-# and checkpoints completed hours. Expired history requires a fresh dump.
+# A completed workspace enwiki/4 or Library enwiki/3 snapshot needs no dump
+# files. Resume RecentChanges and move and deletion logs from source.updated_through
+# with a one-minute overlap and hourly checkpoints. Unchanged articles retain
+# their metadata. Expired history requires a fresh dump.
 #
-# articles.ts skips redirects and empty pages. It keeps the introduction in
-# the body and omits missing, blank, "none" or title-only short descriptions.
+# Skip redirects and empty pages. Keep the full title in the URL and the
+# extracted article in the body. Use the short description or fall back to
+# the opening text. Limit both metadata fields to 255 Unicode code points.
 #
 # Example document (body shortened)
 # {

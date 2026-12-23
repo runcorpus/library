@@ -1,26 +1,21 @@
 # GDELT News
 
-GDELT News (`gdelt/news:today`) is a trial covering the most recent 24 hours of
-[GDELT 2.0](https://www.gdeltproject.org/) Global Knowledge Graph (GKG) 15-minute
-updates across worldwide web publishers.
+People and places mentioned deep in a news article can be hard to find
+by headline alone. The [GDELT Project](https://www.gdeltproject.org/)
+identifies people, organizations, locations and themes in reporting from
+around the world. This trial collection makes them searchable alongside
+the headlines.
 
-## What you can do
+Each result links to the publisher's article. Full articles and quotations
+are outside the collection's scope.
 
-- **Search global news coverage by headline, person, organization, place, or theme.**
-  Query in everyday language—for example, "semiconductor export controls",
-  "ECB president", "Bangkok refinery", or "Rheinmetall"—using extracted people,
-  organizations, locations, and themes alongside article titles.
-- **Route to original publisher articles.** Each match returns its canonical
-  article URL, title, description, `date`, `source`, and
-  optional `authors`. Descriptions use extracted names, places and themes or
-  source details when those are unavailable.
-- **Select the trial explicitly.** Use `gdelt/news:today` as the corpus
-  reference. The window follows GDELT observation times, so an article's
-  publication date can be older than 24 hours.
+## Which stories count as today's news?
 
-## Attribution and coverage
+The 24-hour window follows the time GDELT observed a story. An older
+article can appear alongside newly published reporting if GDELT picked
+it up during the same period.
 
-Article metadata, entity extractions, locations, and themes originate from
-[The GDELT Project](https://www.gdeltproject.org/). Full publisher article
-bodies and extracted quotations are omitted. Open `url` to read the article
-at its source.
+GDELT's [Global Knowledge Graph](https://www.gdeltproject.org/data.html)
+supplies observations in 15-minute intervals. Repeated observations of the
+same article URL share one entry, which stays in the collection until the
+last observation falls outside the window.
