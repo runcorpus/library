@@ -62,7 +62,17 @@ jobs:
             exit 1
           fi
           published=$(bun run push --json | jq -er .sha256)
-          [[ $(digest) == "$published" ]]
-          curl -fsS --retry 3 "$registry/readme" | cmp - README.md
+          echo "Published $published"
+          # Public tag and README reads can still return the prior cached version.
+          for attempt in {1..10}; do
+            if [[ $(digest) == "$published" ]] && curl -fsS --retry 3 "$registry/readme" | cmp -s - README.md; then
+              break
+            fi
+            if [[ $attempt == 10 ]]; then
+              echo "::error::Public tag or README does not match the published snapshot."
+              exit 1
+            fi
+            sleep 10
+          done
           curl -fsS --retry 3 "$registry/manifests/$published" |
             jq -er '.labels["source.updated_through"]'
