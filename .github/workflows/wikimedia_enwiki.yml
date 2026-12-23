@@ -40,9 +40,6 @@ jobs:
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
         with:
           corpus-version: '1.0.0-beta.4'
-      - name: Sign in with GitHub OIDC
-        run: corpus auth login --github-oidc
-
       - name: Attach published baseline
         run: |
           base=$(corpus add wikimedia/enwiki:latest --json | jq -er .sha256)
@@ -52,6 +49,11 @@ jobs:
         env:
           WIKI_CHANGE_MINUTES: ${{ github.event.inputs.minutes || '360' }}
         run: bun run build
+
+      # The baseline is public. Keep lazy reads during long builds independent
+      # of the short-lived publishing credentials.
+      - name: Sign in with GitHub OIDC
+        run: corpus auth login --github-oidc
 
       - name: Publish and verify the updated snapshot
         run: |
