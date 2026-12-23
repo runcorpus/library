@@ -40,41 +40,44 @@ jobs:
       - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
         with:
           corpus-version: '1.0.0-beta.4'
-      - name: Attach published baseline
-        run: |
-          base=$(corpus add wikimedia/enwiki:latest --json | jq -er .sha256)
-          echo "BASE=$base" >> "$GITHUB_ENV"
-
-      - name: Apply Wikipedia changes
-        env:
-          WIKI_CHANGE_MINUTES: ${{ github.event.inputs.minutes || '360' }}
-        run: bun run build
-
-      # The baseline is public. Keep lazy reads during long builds independent
-      # of the short-lived publishing credentials.
       - name: Sign in with GitHub OIDC
         run: corpus auth login --github-oidc
 
-      - name: Publish and verify the updated snapshot
+      - name: Apply and publish at most one hour per build
+        env:
+          MINUTES: ${{ github.event.inputs.minutes || '360' }}
         run: |
+          [[ $MINUTES =~ ^[1-9][0-9]{0,5}$ ]] || exit 1
           registry=https://library.runcorpus.com/v1/wikimedia/enwiki
           digest() { curl -fsS --retry 3 "$registry/tags/latest" | jq -er .digest; }
-          if [[ $(digest) != "$BASE" ]]; then
-            echo "::error::The published baseline changed during the build."
-            exit 1
-          fi
-          published=$(bun run push --json | jq -er .sha256)
-          echo "Published $published"
-          # Public tag and README reads can still return the prior cached version.
-          for attempt in {1..10}; do
-            if [[ $(digest) == "$published" ]] && curl -fsS --retry 3 "$registry/readme" | cmp -s - README.md; then
-              break
-            fi
-            if [[ $attempt == 10 ]]; then
-              echo "::error::Public tag or README does not match the published snapshot."
+          base=$(corpus add wikimedia/enwiki:latest --json | jq -er .sha256)
+          # Separate builds get fresh request credentials. Publish each completed
+          # hour so a later failure on an ephemeral runner preserves progress.
+          while (( MINUTES > 0 )); do
+            step=$(( MINUTES < 60 ? MINUTES : 60 ))
+            WIKI_CHANGE_MINUTES=$step bun run build
+            if [[ $(digest) != "$base" ]]; then
+              echo "::error::The published baseline changed during the build."
               exit 1
             fi
-            sleep 10
+            published=$(bun run push --json | jq -er .sha256)
+            echo "Published $published"
+            # Public tag and README reads can still return the prior cached version.
+            for attempt in {1..10}; do
+              if [[ $(digest) == "$published" ]] && curl -fsS --retry 3 "$registry/readme" | cmp -s - README.md; then
+                break
+              fi
+              if [[ $attempt == 10 ]]; then
+                echo "::error::Public tag or README does not match the published snapshot."
+                exit 1
+              fi
+              sleep 10
+            done
+            through=$(curl -fsS --retry 3 "$registry/manifests/$published" | jq -er '.labels["source.updated_through"]')
+            echo "Wikipedia through $through"
+            if [[ $base == "$published" ]] || (( $(date -u -d "$through" +%s) >= $(date -u +%s) - 300 )); then
+              break
+            fi
+            base=$published
+            MINUTES=$(( MINUTES - step ))
           done
-          curl -fsS --retry 3 "$registry/manifests/$published" |
-            jq -er '.labels["source.updated_through"]'
