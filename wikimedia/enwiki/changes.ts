@@ -188,7 +188,7 @@ function timestamp(value?: string) {
   return ms;
 }
 
-export async function* catchUp(baseline: string, through: string, request: Query = query, maxMinutes?: number) {
+export async function discover(baseline: string, through: string, request: Query = query, maxMinutes?: number) {
   const cutoff = timestamp(baseline);
   const cursor = timestamp(through);
   if (maxMinutes !== undefined && (!Number.isSafeInteger(maxMinutes) || maxMinutes < 1)) {
@@ -203,18 +203,32 @@ export async function* catchUp(baseline: string, through: string, request: Query
   // Freeze the upper bound using server time. Allow for replication lag and
   // replay one minute on restart. The cursor tracks discovery, not revision age.
   const target = Math.min(now - 120_000, maxMinutes ? cursor + maxMinutes * 60_000 : Infinity);
-  if (cursor >= target) return;
+  if (cursor >= target) return [];
   console.error(`Wikipedia change window: ${through} to ${iso(target)}`);
   const start = Math.max(cutoff, oldest, cursor - 60_000);
   // Resolve each title once, in its first affected hour. A checkpoint can
   // only cover an hour after every title touched by then has been handled.
   const groups = await changedTitles(request, start, cursor, target);
-  for (const [index, titles] of groups.entries()) {
-    const end = Math.min(cursor + (index + 1) * hour, target);
-    yield* reconcile(request, titles.sort());
-    console.error(`Wikipedia through ${iso(end)}: ${titles.length} distinct titles`);
-    titles.length = 0;
-    yield { op: "label", labels: { "source.updated_through": iso(end) } };
-    if (end < target) yield { op: "flush" };
+  return groups.map((titles, index) => ({
+    from: iso(cursor + index * hour),
+    through: iso(Math.min(cursor + (index + 1) * hour, target)),
+    titles,
+  }));
+}
+
+type Window = Awaited<ReturnType<typeof discover>>[number];
+
+export async function* applyWindow(window: Window, request: Query = query) {
+  yield* reconcile(request, window.titles.sort());
+  console.error(`Wikipedia through ${window.through}: ${window.titles.length} distinct titles`);
+  yield { op: "label", labels: { "source.updated_through": window.through } };
+}
+
+export async function* catchUp(baseline: string, through: string, request: Query = query, maxMinutes?: number) {
+  const windows = await discover(baseline, through, request, maxMinutes);
+  for (const [index, window] of windows.entries()) {
+    yield* applyWindow(window, request);
+    window.titles.length = 0;
+    if (index + 1 < windows.length) yield { op: "flush" };
   }
 }

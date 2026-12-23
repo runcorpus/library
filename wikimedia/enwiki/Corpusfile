@@ -19,6 +19,9 @@ LABEL name="English Wikipedia" language=en \
 # their metadata. Expired history requires a fresh dump.
 # WIKI_CHANGE_MINUTES limits one update to that many minutes after the
 # saved cursor and requires a completed baseline. Repeat to drain a backlog.
+# Alternatively, plan.ts deduplicates titles over up to 24 hours. Each
+# WIKI_CHANGE_PLAN file covers up to three hours from the saved cursor.
+# A failed build can rediscover the remaining changes from the last push.
 #
 # Skip redirects and empty pages. Keep the full title in the URL and the
 # extracted article in the body. Use the short description or fall back to
