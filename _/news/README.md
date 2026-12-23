@@ -12,9 +12,8 @@ sports, gaming, entertainment, travel, automotive, education, and lifestyle.
   such as `source`, `publisher`, `category`, `authors`, `date`, and
   `first_seen_at` to inspect results.
 - **Route to original publisher articles.** Each match returns its canonical
-  article URL along with retained feed metadata (`title`, optional
-  `description`, `date`, `updated_at`, `first_seen_at`, `source`, optional
-  `publisher`, `category`, and optional `authors`).
+  article URL, title and description. When feeds lack a summary, descriptions
+  can use article text, captions, topics or publication details.
 - **Choose a rolling time window.** Run `corpus add _/news:today` for
   the last 24 hours, `corpus add _/news:thisweek` for the last 7 days,
   or `corpus add _/news:thismonth` for the last 30 days.

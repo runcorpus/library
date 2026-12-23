@@ -18,6 +18,21 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function preview(value: unknown, id: string) {
+  const text = typeof value === "string" ? value
+    .replace(/!?\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/<\/?[a-z][^>]*>|[`*]/gi, "")
+    .replace(/\s+/gu, " ").trim() : "";
+  if (text.toLowerCase() === id) return "";
+  if (!/[\p{L}\p{N}]/u.test(text) || /^(?:\d+|https?:\/\/\S+)$/i.test(text)) return "";
+  if (/^(?:n\/?a|none|null|unknown|untitled|no (?:title|description)(?: available)?)$/i.test(text)) return "";
+  if (text.length <= 255) return text;
+  const chars = Array.from(text.slice(0, 512));
+  if (chars.length <= 255) return text;
+  const boundary = chars.lastIndexOf(" ", 254);
+  return chars.slice(0, boundary > 0 ? boundary : 254).join("") + "…";
+}
+
 export async function loadCatalogBatch(after: string, limit: number) {
   if (after && !validResource(after)) throw new Error("Invalid catalog cursor");
   if (!Number.isSafeInteger(limit) || limit < 1) {
@@ -91,6 +106,10 @@ export async function loadCatalogBatch(after: string, limit: number) {
   const selected = ids.slice(0, limit);
   const nextCursor = ids.length > selected.length ? selected.at(-1)! : "";
   const documents = [];
+  const counts = {
+    title: { native: 0, derived: 0, missing: 0 },
+    description: { native: 0, derived: 0, missing: 0 },
+  };
   for (const id of selected) {
     const tags = await list(`/${id}/tags`, "tags", (tag) => tag, (tag) => tagName.test(tag));
     const tag = tags.includes("latest") ? "latest" : tags.length === 1 ? tags[0] : undefined;
@@ -105,13 +124,30 @@ export async function loadCatalogBatch(after: string, limit: number) {
     ]);
     if (!metadata) throw new Error(`Invalid Library metadata for ${id}`);
     const labels = record(manifest.labels);
-    const description = text(metadata.description) || text(labels?.description);
+    const nativeTitle = preview(labels?.name, id) || preview(metadata.name, id);
+    const title = nativeTitle || preview(readme.match(/^#\s+(.+)$/m)?.[1], id);
+    const distinct = (value: unknown) => {
+      const candidate = preview(value, id);
+      return candidate.toLowerCase() === title.toLowerCase() ? "" : candidate;
+    };
+    const nativeDescription = distinct(metadata.description) || distinct(labels?.description);
+    const description = nativeDescription || readme
+      .replace(/^# +.+$/gm, "")
+      .split(/\r?\n\s*\r?\n/)
+      .filter(block => /^[\p{L}\p{N}*\[]/u.test(block.trim()))
+      .map(distinct).find(Boolean);
+    counts.title[!title ? "missing" : nativeTitle ? "native" : "derived"]++;
+    counts.description[!description ? "missing" : nativeDescription ? "native" : "derived"]++;
+    if (!title || !description) {
+      console.error(JSON.stringify({ metadata: counts }));
+      throw new Error("Missing catalog metadata for " + id + " after checking registry, labels and README");
+    }
     const region = text(labels?.region);
     const language = text(labels?.language);
     documents.push({
       url: `${registry}/${id}`,
       meta: {
-        title: text(labels?.name) || id,
+        title,
         description,
         corpus: id,
         ...(region && { region }),
@@ -121,5 +157,5 @@ export async function loadCatalogBatch(after: string, limit: number) {
     });
   }
   if (!documents.length) throw new Error("The Library catalog contains no routing targets");
-  return { documents, nextCursor };
+  return { documents, nextCursor, counts };
 }

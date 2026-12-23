@@ -75,7 +75,7 @@ export async function stagingList(base: Archive, target: Archive) {
 
 // A citation may belong to multiple days. Recompute its complete merged
 // document, even when the edit only removed one of its occurrences.
-export async function reconcile(base: Day[], target: Day[], read = readDay) {
+export async function reconcile(base: Day[], target: Day[], read = readDay, refreshAll = false) {
   const old = new Map(base.map(day => [day.date, day.revision]));
   const next = new Map(target.map(day => [day.date, day.revision]));
   const affected = new Set<string>();
@@ -88,18 +88,18 @@ export async function reconcile(base: Day[], target: Day[], read = readDay) {
       if (old.get(day.date) === day.revision) continue;
       for (const item of await read(day)) affected.add(item.url);
     }
-    if (!affected.size) return { deleted: [], documents: [] };
+    if (!refreshAll && !affected.size) return { deleted: [], documents: [] };
   }
 
   const live = new Map<string, CurrentEventItem>();
   for (const day of target) {
     for (const item of await read(day)) {
-      if (base.length && !affected.has(item.url)) continue;
+      if (base.length && !refreshAll && !affected.has(item.url)) continue;
       const prior = live.get(item.url);
       live.set(item.url, prior ? mergeEventItems(prior, item) : item);
     }
   }
-  if (!base.length && !live.size) throw new Error("No cited events found in the archive");
+  if ((!base.length || refreshAll) && !live.size) throw new Error("No cited events found in the archive");
   const deleted = [...affected].filter(url => !live.has(url)).sort();
   // Map insertion order is first citation day, then source order within the day.
   return { deleted, documents: [...live.values()] };

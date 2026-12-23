@@ -15,9 +15,9 @@ if (values["dry-run"]) {
   const slices = Number(values.slices ?? (values.hours ? Number(values.hours) * 4 : DAY_SLICES));
   const concurrency = Number(values.concurrency ?? 4);
   const end = process.env.GDELT_END || await fetchLatestGkgTimestamp();
-  const { items, downloaded } = await prepareWindow(end, undefined, slices, concurrency);
+  const { items, downloaded } = await prepareWindow(end, undefined, { count: slices, concurrency });
   console.log(JSON.stringify({
-    end, slices, downloaded, documents: items.length, sampleDocuments: items.slice(0, 3).map(toDocument),
+    end, slices, downloaded, documents: items.length, sampleDocuments: items.slice(0, 3).map(item => toDocument(item)),
   }, null, 2));
 } else {
   if (values.slices || values.hours || values.concurrency) throw new Error("Use --dry-run for custom slice options");

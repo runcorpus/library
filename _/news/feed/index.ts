@@ -249,7 +249,7 @@ function extractRssItems(source: FeedSource, feed: RssFeed.Feed<string>, seenAt:
     const rawLink = item.link ?? (item.guid?.isPermaLink !== false ? item.guid?.value : undefined);
     const url = rawLink ? canonicalizeUrl(rawLink) : null;
     const title = stripHtml(item.title);
-    if (!url || !title) continue;
+    if (!url) continue;
     const summary = stripHtml(item.description);
     const content = stripHtml(item.content?.encoded);
     const caption = stripHtml(item.media?.description?.value);
@@ -291,7 +291,7 @@ function extractAtomItems(source: FeedSource, feed: AtomFeed.Feed<string>, seenA
     const alt = entry.links?.find((link) => !link.rel || link.rel === "alternate") ?? entry.links?.[0];
     const url = alt?.href ? canonicalizeUrl(alt.href) : null;
     const title = stripHtml(entry.title?.value);
-    if (!url || !title) continue;
+    if (!url) continue;
     const summary = stripHtml(entry.summary?.value);
     const content = stripHtml(entry.content?.value);
     const caption = stripHtml(entry.media?.description?.value);
@@ -385,7 +385,6 @@ export function extractNewsSitemapItems(source: FeedSource, xml: string, seenAt:
     if (language && !language.startsWith("en")) continue;
 
     const title = stripHtml(unwrapXmlText(readPrefixedXmlTag(newsBlock, "title")));
-    if (!title) continue;
 
     const publishedAt = toRfc3339(unwrapXmlText(readPrefixedXmlTag(newsBlock, "publication_date")));
     const lastmod = toRfc3339(unwrapXmlText(readXmlTag(urlXml, "lastmod")));
@@ -410,6 +409,7 @@ export function extractNewsSitemapItems(source: FeedSource, xml: string, seenAt:
 
     const existing = byUrl.get(url);
     if (existing) {
+      if (!existing.title) existing.title = title;
       existing.tags = uniqueStrings([...existing.tags, ...tags]);
       if (!existing.caption && caption) existing.caption = caption;
       if (!existing.updatedAt && updatedAt) existing.updatedAt = updatedAt;
@@ -459,7 +459,7 @@ export function extractGoogleTrendsItems(source: FeedSource, xml: string, seenAt
       const rawUrl = unwrapXmlText(readXmlTag(newsXml, "ht:news_item_url"));
       const url = rawUrl ? canonicalizeUrl(rawUrl) : null;
       const title = stripHtml(unwrapXmlText(readXmlTag(newsXml, "ht:news_item_title")));
-      if (!url || !title) continue;
+      if (!url) continue;
 
       const summary = stripHtml(unwrapXmlText(readXmlTag(newsXml, "ht:news_item_snippet")));
       const rawPublisher = stripHtml(unwrapXmlText(readXmlTag(newsXml, "ht:news_item_source")));
@@ -468,6 +468,7 @@ export function extractGoogleTrendsItems(source: FeedSource, xml: string, seenAt
 
       const existing = byUrl.get(url);
       if (existing) {
+        if (!existing.title) existing.title = title;
         existing.tags = uniqueStrings([...existing.tags, topic]);
         if (!existing.summary && summary) existing.summary = summary;
         continue;
@@ -495,8 +496,6 @@ export function extractGoogleTrendsItems(source: FeedSource, xml: string, seenAt
   return [...byUrl.values()];
 }
 
-export const MAX_DESCRIPTION_CHARS = 500;
-
 const BOILERPLATE_SUMMARY_PATTERNS = [
   /^comments$/i,
   /^Article URL:\s*https?:\/\/\S+\s+Comments URL:\s*https?:\/\//i,
@@ -512,28 +511,54 @@ export function usableSummary(raw: string): string {
   return trimmed;
 }
 
-/**
- * Truncate retained summary metadata to at most maxChars on a word boundary.
- */
-export function truncateDescription(text: string, maxChars = MAX_DESCRIPTION_CHARS): string {
-  const trimmed = text.trim();
-  if (trimmed.length <= maxChars) return trimmed;
-  let cut = trimmed.slice(0, maxChars - 1);
-  const boundary = cut.lastIndexOf(" ");
-  if (boundary >= Math.floor(maxChars / 2)) {
-    cut = cut.slice(0, boundary);
-  }
-  return `${cut.replace(/[\s,.;:!?-]+$/, "")}…`;
+function preview(value: string) {
+  const text = value.replace(/<\/?[a-z][^>]*>/gi, " ").replace(/\s+/gu, " ").trim();
+  if (!/[\p{L}\p{N}]/u.test(text) || /^(?:\d+|https?:\/\/\S+)$/i.test(text)) return "";
+  if (/^(?:n\/?a|none|null|unknown|untitled|no (?:title|description)(?: available)?)$/i.test(text)) return "";
+  if (text.length <= 255) return text;
+  const chars = Array.from(text.slice(0, 512));
+  if (chars.length <= 255) return text;
+  const boundary = chars.lastIndexOf(" ", 254);
+  return chars.slice(0, boundary > 0 ? boundary : 254).join("") + "…";
 }
 
-export function toDocument(item: FeedItem) {
+export function metadataCounts() {
+  return {
+    title: { native: 0, derived: 0, missing: 0 },
+    description: { native: 0, derived: 0, missing: 0 },
+  };
+}
+
+export function toDocument(item: FeedItem, counts = metadataCounts()) {
   const summary = usableSummary(item.summary);
   const content = usableSummary(item.content);
-  const rawDescription = summary || content;
-  const description = rawDescription ? truncateDescription(rawDescription) : "";
+  const nativeTitle = preview(item.title);
+  const title = nativeTitle || preview(summary) || preview(content)
+    || preview(item.caption) || preview(item.tags.join(", "));
+  const distinct = (value: string) => {
+    const candidate = preview(value);
+    return candidate.toLowerCase() === title.toLowerCase() ? "" : candidate;
+  };
+  const nativeDescription = distinct(summary);
+  let description = nativeDescription || distinct(content) || distinct(item.caption);
+  if (!description) {
+    const outlet = item.publisher || item.source;
+    const topics = item.tags.filter(tag => distinct(tag)).slice(0, 5);
+    const section = item.category === "general" ? "News" : item.category[0]!.toUpperCase() + item.category.slice(1);
+    const key = (name: string) => name.replace(/\s+/gu, "").toLowerCase();
+    const authors = item.authors.filter(name => key(name) !== key(outlet));
+    const context = [topics.join(", ") || section, outlet, authors.join(", "), item.publishedAt?.slice(0, 10)];
+    description = distinct(context.filter(Boolean).join(" · "));
+  }
+  counts.title[!title ? "missing" : nativeTitle ? "native" : "derived"]++;
+  counts.description[!description ? "missing" : nativeDescription ? "native" : "derived"]++;
+  if (!title || !description) {
+    console.error(JSON.stringify({ metadata: counts }));
+    throw new Error("Missing News metadata for " + item.url + " after checking headline, summary, content, caption and feed details");
+  }
   const meta = {
-    title: item.title,
-    ...(description && { description }),
+    title,
+    description,
     ...(item.publishedAt && { date: item.publishedAt }),
     ...(item.updatedAt && { updated_at: item.updatedAt }),
     first_seen_at: item.firstSeenAt,
@@ -544,13 +569,10 @@ export function toDocument(item: FeedItem) {
   };
 
   const sections: string[] = [];
-  // Preserve the original summary when its retained metadata description was
-  // truncated. Other body sections are independent source content.
-  if (description !== rawDescription) {
-    sections.push(rawDescription);
-  }
-  if (content && content !== description && content !== rawDescription) sections.push(content);
-  if (item.caption && !sections.some((section) => section.includes(item.caption))) {
+  if (item.title && title !== item.title) sections.push(item.title);
+  if (summary && summary !== description && summary !== title && !content.includes(summary)) sections.push(summary);
+  if (content && content !== description) sections.push(content);
+  if (item.caption && item.caption !== description && !sections.some((section) => section.includes(item.caption))) {
     sections.push(item.caption);
   }
   if (item.tags.length) sections.push(item.tags.join(", "));

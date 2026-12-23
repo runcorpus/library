@@ -8,8 +8,9 @@ LABEL name="News" language=en \
 # Source: RSS, Atom and Google News sitemaps listed in feeds.yaml.
 #
 # feed/poll.ts saves daily feed history. stream.ts merges items by canonical
-# URL within each 24-hour, 7-day or 30-day window. It uses the feed summary
-# or content for the description and indexes additional text in the body.
+# URL within each 24-hour, 7-day or 30-day window. A missing headline can
+# come from the summary, content, caption or tags. Descriptions prefer the
+# summary, then content, caption or feed details. Longer text stays searchable.
 #
 # Resume needs the matching feed history. stream.ts checks the previous URL
 # set against source.urls_sha256, deletes expired URLs and emits the current

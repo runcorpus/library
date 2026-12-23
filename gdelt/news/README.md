@@ -11,8 +11,9 @@ updates across worldwide web publishers.
   "ECB president", "Bangkok refinery", or "Rheinmetall"—using extracted people,
   organizations, locations, and themes alongside article titles.
 - **Route to original publisher articles.** Each match returns its canonical
-  article `url` along with retained metadata (`title`, `date`, `source`, and
-  optional `authors`).
+  article URL, title, description, `date`, `source`, and
+  optional `authors`. Descriptions use extracted names, places and themes or
+  source details when those are unavailable.
 - **Select the trial explicitly.** Use `gdelt/news:today` as the corpus
   reference. The window follows GDELT observation times, so an article's
   publication date can be older than 24 hours.

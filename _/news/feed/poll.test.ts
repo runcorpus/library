@@ -115,10 +115,11 @@ describe("feeds mapping", () => {
     expect(doc.body?.data).not.toContain("Jane Doe");
     expect(doc.body?.data).not.toContain("The New York Times");
 
-    const longSummary = Array.from({ length: 100 }, (_, i) => `word${i}`).join(" ");
+    const longSummary = "🌍 news ".repeat(40).trim();
     const truncated = toDocument(makeItem({ summary: longSummary, content: "" }));
     const desc = String(truncated.meta.description);
-    expect(desc.length).toBeLessThanOrEqual(500);
+    expect([...desc].length).toBeLessThanOrEqual(255);
+    expect(desc.length).toBeGreaterThan(255);
     expect(desc.endsWith("…")).toBe(true);
     expect(desc).not.toMatch(/\s…$/);
     expect(truncated.body?.data).toContain(longSummary);
@@ -126,14 +127,14 @@ describe("feeds mapping", () => {
 
     const fallbackDoc = toDocument(
       makeItem({
-        summary: "",
-        content: "Content paragraph used when feed summary is empty.",
+        summary: "Headline",
+        content: "An independent summary from the article.",
       }),
     );
-    expect(fallbackDoc.meta.description).toBe("Content paragraph used when feed summary is empty.");
+    expect(fallbackDoc.meta.description).toBe("An independent summary from the article.");
 
     const lobstersDoc = toDocument(makeItem({ summary: "Comments", content: "" }));
-    expect(lobstersDoc.meta.description).toBeUndefined();
+    expect(lobstersDoc.meta.description).toContain("Economy, Markets");
     expect(lobstersDoc.body?.data).toBe("Economy, Markets");
 
     const hnDoc = toDocument(
@@ -142,7 +143,7 @@ describe("feeds mapping", () => {
         content: "",
       }),
     );
-    expect(hnDoc.meta.description).toBeUndefined();
+    expect(hnDoc.meta.description).toContain("The New York Times");
     expect(hnDoc.body?.data).toBe("Economy, Markets");
   });
 

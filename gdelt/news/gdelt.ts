@@ -281,7 +281,7 @@ export function mergeGdeltItems(prior: GdeltArticleItem, incoming: GdeltArticleI
  * Parse one GDELT 2.0 GKG 2.1 TSV payload into deduplicated web-article items.
  * Intentionally ignores Quotations (col 21) so publisher article excerpts are not stored.
  */
-export function parseGkgTsv(tsv: string): GdeltArticleItem[] {
+export function parseGkgTsv(tsv: string, legacy = false): GdeltArticleItem[] {
   const byUrl = new Map<string, GdeltArticleItem>();
 
   for (const line of tsv.split("\n")) {
@@ -294,7 +294,8 @@ export function parseGkgTsv(tsv: string): GdeltArticleItem[] {
 
     const extras = cols[26]!;
     const title = readExtraTag(extras, "PAGE_TITLE");
-    if (!title) continue;
+    // Reproduce the original slice checksum only when verifying an old checkpoint.
+    if (legacy && !title) continue;
 
     const gkgDate = parseGdeltTimestamp(cols[1]!);
     if (!gkgDate) continue;
@@ -361,7 +362,7 @@ export async function fetchLatestGkgTimestamp(): Promise<string> {
   return match[1]!;
 }
 
-export async function fetchSlice(url: string): Promise<GdeltArticleItem[]> {
+export async function fetchSlice(url: string, legacy = false): Promise<GdeltArticleItem[]> {
   const response = await fetch(url, {
     headers: { "user-agent": USER_AGENT },
     signal: AbortSignal.timeout(30_000),
@@ -371,20 +372,62 @@ export async function fetchSlice(url: string): Promise<GdeltArticleItem[]> {
     throw new Error(`GDELT HTTP ${response.status} for ${url}`);
   }
   const zip = new Uint8Array(await response.arrayBuffer());
-  const items = parseGkgTsv(new TextDecoder().decode(unzipSingleFile(zip)));
+  const items = parseGkgTsv(new TextDecoder().decode(unzipSingleFile(zip)), legacy);
   if (!items.length) throw new Error(`No usable web articles in ${url}`);
   return items;
 }
 
-export function toDocument(item: GdeltArticleItem) {
+function preview(value: string) {
+  const text = value.replace(/<\/?[a-z][^>]*>/gi, " ").replace(/\s+/gu, " ").trim();
+  if (!/[\p{L}\p{N}]/u.test(text) || /^(?:\d+|https?:\/\/\S+)$/i.test(text)) return "";
+  if (/^(?:n\/?a|none|null|unknown|untitled|no (?:title|description)(?: available)?)$/i.test(text)) return "";
+  if (text.length <= 255) return text;
+  const chars = Array.from(text.slice(0, 512));
+  if (chars.length <= 255) return text;
+  const boundary = chars.lastIndexOf(" ", 254);
+  return chars.slice(0, boundary > 0 ? boundary : 254).join("") + "…";
+}
+
+export function metadataCounts() {
+  return {
+    title: { native: 0, derived: 0, missing: 0 },
+    description: { native: 0, derived: 0, missing: 0 },
+  };
+}
+
+export function toDocument(item: GdeltArticleItem, counts = metadataCounts()) {
+  const nativeTitle = preview(item.title);
+  const mentions = uniqueLimited([
+    ...item.persons.slice(0, 2), ...item.organizations.slice(0, 2), ...item.locations.slice(0, 2),
+  ], 6);
+  const themes = item.themes.slice(0, 3);
+  const byline = item.authors.length ? " by " + item.authors.join(", ") : "";
+  const date = item.hasPreciseDate ? "published" : "observed by GDELT";
+  const origin = item.source + byline + ", " + date + " on " + item.date.slice(0, 10);
+  const title = nativeTitle || preview([...mentions, ...themes].join(", ")) || preview(item.authors.join(", "));
+  const details = [
+    mentions.length && "Mentions " + mentions.join(", "),
+    themes.length && "Themes include " + themes.join(", "),
+  ].filter(Boolean).join(". ");
+  const candidate = nativeTitle ? preview(details) : "";
+  const description = candidate && candidate.toLowerCase() !== title.toLowerCase() ? candidate : preview(origin);
+  const duplicate = description.toLowerCase() === title.toLowerCase();
+  counts.title[!title ? "missing" : nativeTitle ? "native" : "derived"]++;
+  counts.description[!description || duplicate ? "missing" : "derived"]++;
+  if (!title || !description || duplicate) {
+    console.error(JSON.stringify({ metadata: counts }));
+    throw new Error("Missing GDELT metadata for " + item.url + " after checking headline, entities, themes and source");
+  }
   const meta = {
-    title: item.title,
+    title,
+    description,
     date: item.date,
     source: item.source,
     ...(item.authors.length && { authors: item.authors }),
   };
 
   const sections: string[] = [];
+  if (item.title && title !== item.title) sections.push(item.title);
   if (item.persons.length) sections.push(item.persons.join(", "));
   if (item.organizations.length) sections.push(item.organizations.join(", "));
   if (item.locations.length) sections.push(item.locations.join(", "));

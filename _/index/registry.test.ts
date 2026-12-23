@@ -23,7 +23,7 @@ test("a full final batch wraps even when the saved ID has disappeared", async ()
     if (pathname.endsWith("/tags")) return Response.json({ tags: ["latest"] });
     if (pathname.endsWith("/tags/latest")) return Response.json(pointer);
     if (pathname.endsWith(`/manifests/${pointer.digest}`)) return Response.json(manifest);
-    if (pathname.endsWith("/readme")) return new Response(null, { status: 404 });
+    if (pathname.endsWith("/readme")) return new Response("# Regional surveys\n\nAnnual surveys of local employment.");
     return Response.json({});
   };
   const mock = spyOn(globalThis, "fetch").mockImplementation(
@@ -32,6 +32,7 @@ test("a full final batch wraps even when the saved ID has disappeared", async ()
   try {
     const first = await loadCatalogBatch("", 2);
     expect(first.documents.map((doc) => doc.meta.corpus)).toEqual(["example/a", "example/b"]);
+    expect(first.documents[0]?.meta).toMatchObject({ title: "Regional surveys", description: "Annual surveys of local employment." });
     expect(first.nextCursor).toBe("example/b");
     ids.splice(ids.indexOf("example/b"), 1);
     const last = await loadCatalogBatch(first.nextCursor, 2);
@@ -87,6 +88,8 @@ test("catalog results include region and language from the selected manifest", a
       corpus: "example/older",
     });
     expect(older?.body).toBeUndefined();
+    responses.set("/v1/example/older", { description: "Older" });
+    await expect(loadCatalogBatch("", 2)).rejects.toThrow("example/older");
     responses.set(`/v1/example/current/manifests/${latest.pointer.digest}`, first.manifest);
     await expect(loadCatalogBatch("", 2)).rejects.toThrow("Manifest digest mismatch");
   } finally {

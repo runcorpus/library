@@ -116,7 +116,7 @@ describe("gdelt/news helpers", () => {
     ]);
   });
 
-  test("parseGkgTsv parses web rows, filters invalid rows, ignores quotations, and merges duplicates", () => {
+  test("parseGkgTsv merges web rows and keeps untitled articles with source facts", () => {
     const tsv = [
       makeGkgRow(),
       makeGkgRow({
@@ -125,11 +125,15 @@ describe("gdelt/news helpers", () => {
         26: "<PAGE_TITLE>Duplicate title</PAGE_TITLE>",
       }),
       makeGkgRow({ 2: "2", 4: "https://example.com/non-web" }),
-      makeGkgRow({ 4: "https://example.com/no-title", 26: "<PAGE_PRECISEPUBTIMESTAMP>20261127120000</PAGE_PRECISEPUBTIMESTAMP>" }),
+      makeGkgRow({ 4: "https://example.com/no-title", 26: "" }),
     ].join("\n");
 
     const items = parseGkgTsv(tsv);
-    expect(items).toHaveLength(1);
+    expect(items).toHaveLength(2);
+    expect(parseGkgTsv(tsv, true)).toEqual([items[0]!]);
+    const untitled = toDocument(items[1]!);
+    expect(untitled.meta.title).toContain("Marsascala");
+    expect(untitled.meta.description).toContain("observed by GDELT");
     expect(items[0]).toMatchObject({
       url: "https://timesofmalta.com/article/story-1",
       title: "Two accused & charged in Malta",
@@ -155,7 +159,8 @@ describe("gdelt/news helpers", () => {
 
   test("toDocument keeps lean meta allowlist and indexes entities without quotations", () => {
     const doc = toDocument(makeItem());
-    expect(Object.keys(doc.meta).sort()).toEqual(["authors", "date", "source", "title"]);
+    expect(Object.keys(doc.meta).sort()).toEqual(["authors", "date", "description", "source", "title"]);
+    expect(doc.meta.description).toContain("Marsascala, Malta");
     expect(doc.body?.filetype).toBe("txt");
     expect(doc.body?.data_type).toBe("text/plain");
     expect(doc.body?.data).toContain("Clara Farrugia, Mario Rossi");
@@ -164,7 +169,9 @@ describe("gdelt/news helpers", () => {
     expect(doc.body?.data).toContain("public health, minister, safety");
     expect(doc.body?.data).not.toContain("Quote text");
     expect(doc.body?.data).not.toContain("timesofmalta.com");
-    expect(toDocument(makeItem({ persons: [], organizations: [], locations: [], themes: [] })).body).toBeUndefined();
+    const sparse = toDocument(makeItem({ persons: [], organizations: [], locations: [], themes: [] }));
+    expect(sparse.body).toBeUndefined();
+    expect(sparse.meta.description).toContain("timesofmalta.com");
   });
 
   test("the window covers 96 quarter hours in chronological order across midnight", () => {

@@ -120,7 +120,7 @@ describe("wikimedia/current-events parser", () => {
 });
 
 describe("wikimedia/current-events documents and revisions", () => {
-  test("toDocument keeps allowlisted meta and truncates long descriptions to 500 chars", () => {
+  test("toDocument keeps allowlisted meta and preserves the full summary when shortening descriptions", () => {
     const longSummary = Array.from({ length: 100 }, (_, i) => `word${i}`).join(" ");
     const doc = toDocument(makeItem({ summary: longSummary }));
 
@@ -134,16 +134,13 @@ describe("wikimedia/current-events documents and revisions", () => {
       "updated_at",
       "wikipedia_path",
     ]);
-    expect(String(doc.meta.description).length).toBeLessThanOrEqual(500);
+    expect([...doc.meta.description].length).toBeLessThanOrEqual(255);
     expect(String(doc.meta.description).endsWith("…")).toBe(true);
     expect(doc.body?.filetype).toBe("txt");
     expect(doc.body?.data_type).toBe("text/plain");
     expect(doc.body?.data).toBeTruthy();
     expect(doc.body?.data).toContain(longSummary);
     expect(doc.body?.data).not.toContain("Wikipedia Current Events");
-    const titleMatchesDescription = toDocument(makeItem({ summary: longSummary, title: String(doc.meta.description) }));
-    expect(titleMatchesDescription.meta.description).toBeUndefined();
-    expect(titleMatchesDescription.body?.data).toBe(longSummary);
 
     const shortTopLevel = toDocument(
       makeItem({
@@ -152,7 +149,8 @@ describe("wikimedia/current-events documents and revisions", () => {
         topics: [],
       }),
     );
-    expect(shortTopLevel.meta.description).toBeUndefined();
+    expect(shortTopLevel.meta.description).toContain("2026-11-26");
+    expect(shortTopLevel.meta.description).toContain("Reuters");
 
     const shortWithTopic = toDocument(
       makeItem({
@@ -192,6 +190,9 @@ describe("wikimedia/current-events documents and revisions", () => {
     const delta = await reconcile([a, b], [edited, b], read);
     expect(delta.deleted).toEqual([removed.url]);
     expect(delta.documents).toEqual([revised, later]);
+    const refresh = await reconcile([a, b], [edited, b], read, true);
+    expect(refresh.deleted).toEqual([removed.url]);
+    expect(refresh.documents).toEqual([revised, later, untouched]);
     expect(await reconcile([edited, b], [b], read)).toEqual({ deleted: [revised.url], documents: [] });
     expect(await reconcile([a, b], [a, b], async () => { throw new Error("Unexpected page read"); }))
       .toEqual({ deleted: [], documents: [] });

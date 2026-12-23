@@ -55,7 +55,6 @@ const NAMED_ENTITIES: Record<string, string> = {
 };
 
 export const MAX_TITLE_CHARS = 120;
-export const MAX_DESCRIPTION_CHARS = 500;
 const API_ENDPOINT = "https://en.wikipedia.org/w/api.php";
 const USER_AGENT = "Corpus/0.1 (+https://runcorpus.com/library/wikimedia/current-events)";
 const QUERY_BATCH_SIZE = 50;
@@ -124,29 +123,27 @@ export function cleanWikitext(raw: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-export function truncateText(text: string, maxChars: number): string {
-  const trimmed = text.trim();
-  if (trimmed.length <= maxChars) return trimmed;
-  let cut = trimmed.slice(0, maxChars - 1);
-  const boundary = cut.lastIndexOf(" ");
-  if (boundary >= Math.floor(maxChars / 2)) {
-    cut = cut.slice(0, boundary);
-  }
-  return `${cut.replace(/[\s,.;:!?-]+$/, "")}…`;
+function plainText(value: string) {
+  return value.replace(/<sup>(.*?)<\/sup>/gi, "^$1").replace(/<\/?[a-z][^>]*>/gi, "")
+    .replace(/\s+/gu, " ").trim();
+}
+
+function preview(value: string, limit = 255) {
+  const text = plainText(value);
+  if (!/[\p{L}\p{N}]/u.test(text) || /^(?:\d+|https?:\/\/\S+)$/i.test(text)) return "";
+  if (/^(?:n\/?a|none|null|unknown|untitled|no (?:title|description)(?: available)?)$/i.test(text)) return "";
+  const chars = Array.from(text);
+  if (chars.length <= limit) return text;
+  const boundary = chars.lastIndexOf(" ", limit - 1);
+  return chars.slice(0, boundary > 0 ? boundary : limit - 1).join("") + "…";
 }
 
 function deriveTitle(summary: string, topics: readonly string[] = []): string {
-  const leafTopic = topics.length ? topics[topics.length - 1]!.trim() : "";
-  if (leafTopic) {
-    return truncateText(leafTopic, MAX_TITLE_CHARS);
-  }
-  const trimmed = summary.trim();
-  if (trimmed.length <= MAX_TITLE_CHARS) return trimmed;
-  const sentenceEnd = trimmed.search(/[.!?](?:\s|$)/);
-  if (sentenceEnd >= 25 && sentenceEnd < MAX_TITLE_CHARS) {
-    return trimmed.slice(0, sentenceEnd + 1).trim();
-  }
-  return truncateText(trimmed, MAX_TITLE_CHARS);
+  const topic = preview(topics.at(-1) ?? "", MAX_TITLE_CHARS);
+  if (topic) return topic;
+  const text = plainText(summary);
+  const sentence = text.match(/^.{25,119}?[.!?](?=\s|$)/u)?.[0];
+  return preview(Array.from(text).length > MAX_TITLE_CHARS && sentence ? sentence : text, MAX_TITLE_CHARS);
 }
 
 function mergeStringLists(primary: readonly string[], secondary: readonly string[]): string[] {
@@ -317,12 +314,33 @@ export function parseDayWikitext(
   return [...byUrl.values()];
 }
 
-export function toDocument(item: CurrentEventItem) {
-  const candidateDescription = truncateText(item.summary, MAX_DESCRIPTION_CHARS);
-  const description = candidateDescription && candidateDescription !== item.title ? candidateDescription : "";
+export function metadataCounts() {
+  return {
+    title: { native: 0, derived: 0, missing: 0 },
+    description: { native: 0, derived: 0, missing: 0 },
+  };
+}
+
+export function toDocument(item: CurrentEventItem, counts = metadataCounts()) {
+  // Recompute from the source, including days cached with older title rules.
+  const topic = preview(item.topics.at(-1) ?? "", MAX_TITLE_CHARS);
+  const title = topic || deriveTitle(item.summary) || preview(item.title);
+  const summary = preview(item.summary);
+  const nativeDescription = summary && summary.toLowerCase() !== title.toLowerCase();
+  const description = nativeDescription ? summary : preview([
+    item.category === "General" ? "Current events" : item.category,
+    item.date, new URL(item.url).hostname, ...item.sources,
+  ].join(" · "));
+  counts.title[!title ? "missing" : topic ? "native" : "derived"]++;
+  const duplicate = description.toLowerCase() === title.toLowerCase();
+  counts.description[!description || duplicate ? "missing" : nativeDescription ? "native" : "derived"]++;
+  if (!title || !description || duplicate) {
+    console.error(JSON.stringify({ metadata: counts }));
+    throw new Error("Missing event metadata for " + item.url + " after checking topics, summary, category, date and sources");
+  }
   const meta = {
-    title: item.title,
-    ...(description && { description }),
+    title,
+    description,
     date: item.date,
     ...(item.updatedAt && { updated_at: item.updatedAt }),
     category: item.category,
@@ -331,14 +349,12 @@ export function toDocument(item: CurrentEventItem) {
     wikipedia_path: item.wikipediaPath,
   };
 
-  // The summary and structured descriptors are already indexed from meta.
-  // Preserve the complete source summary when its retained description is truncated.
-  const fullTruncatedSummary = candidateDescription !== item.summary.trim() ? item.summary : "";
+  const keepSummary = item.summary !== description && item.summary !== title;
 
   return {
     url: item.url,
     meta,
-    ...(fullTruncatedSummary && { body: { filetype: "txt", data_type: "text/plain", data: fullTruncatedSummary } }),
+    ...(keepSummary && { body: { filetype: "txt", data_type: "text/plain", data: item.summary } }),
   };
 }
 

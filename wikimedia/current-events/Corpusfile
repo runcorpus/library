@@ -8,12 +8,14 @@ LABEL name="Wikimedia Current Events" language=en \
 # Source: https://en.wikipedia.org/wiki/Portal:Current_events
 #
 # Each event uses its first external citation as the document URL.
-# wikipedia.ts keeps the full summary in the body only when the description
-# is truncated. A URL disappears when no day still cites it as a primary source.
+# The topic or opening text supplies the title. If the summary repeats the
+# title, the description uses the category, day and citation. The full summary
+# stays searchable. A URL expires when its last primary citation disappears.
 #
 # stream.ts compares daily revisions in .archive/ and merges affected URLs
 # across days. Keep the cache for resume. The producer finishes the inventory
 # in source.pending from the last checkpointed day before taking new edits.
+# The first resume from older metadata also refreshes unchanged days.
 #
 # Example document
 # {

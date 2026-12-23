@@ -164,6 +164,7 @@ export function mergeFeedItems(prior: FeedItem, incoming: FeedItem): FeedItem {
 
   return {
     ...winner,
+    title: winner.title || other.title,
     summary,
     content: winner.content || other.content,
     caption: winner.caption || other.caption,

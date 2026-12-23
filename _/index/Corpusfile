@@ -10,7 +10,9 @@ LABEL name="Corpus Index" \
 # Source: https://library.runcorpus.com/v1/
 #
 # registry.ts selects each collection's latest or sole tag, verifies the
-# manifest and skips _/index itself. A nonempty README supplies the body.
+# manifest and skips _/index itself. The README supplies the body. Its heading
+# and introduction can fill gaps in the registry and manifest metadata.
+# An unresolved title or description stops the batch before the cursor moves.
 #
 # stream.ts reads source.cursor from stdin and emits up to 10,000 documents
 # per run. It saves the last visited ID and clears it at the end of the catalog.
