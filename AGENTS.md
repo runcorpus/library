@@ -1,5 +1,8 @@
 # AGENTS
 
+Use [library-build](.agents/skills/library-build/SKILL.md) when creating,
+changing, reviewing or resuming a collection build.
+
 ## Package layout
 
 Each V1 collection lives in `<org>/<name>/` as a Bun workspace with a
@@ -21,6 +24,15 @@ Document the source, document mapping and any resume behavior in short
 - Use a stable canonical `url` as document identity, a lean allowlisted
   `meta` object, a `body` for independent source text, and clean discovery
   `labels` (`name`, `description`, and optional `region` / `language`).
+- Every document, including metadata-only records, must have a meaningful
+  `meta.title` and `meta.description`. Each must be nonblank plain text of
+  at most 255 Unicode code points. The title identifies the record. The
+  description explains what it covers without repeating the title.
+- Prefer publisher-provided values. Derive missing values deterministically
+  from verified source facts. Each collection's `stream.ts` owns its mapping
+  and validation. For static Markdown, supply both fields in frontmatter.
+  Report unresolved gaps before proceeding. Never silently omit a field or
+  drop a document.
 - In the Corpusfile, use `LEXICAL` to select searchable fields. Keep
   `BODY store=false` for transient text. Use `BODY store=true` when readers
   need the original body through `corpus get-body`. Omit the body when
