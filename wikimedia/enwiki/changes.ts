@@ -144,8 +144,21 @@ async function currentPages(request: Query, batch: string[]): Promise<Page[]> {
 }
 
 async function* reconcile(request: Query, titles: string[]) {
-  for (const batch of batches(titles)) {
-    const pages = await currentPages(request, batch);
+  // One request at a time. Start the next while parsing and ingesting
+  // this batch, and surface its failure before advancing the checkpoint.
+  const queue = batches(titles);
+  function load() {
+    const next = queue.next();
+    if (next.done) return;
+    const batch = next.value;
+    return currentPages(request, batch).then(pages => ({ batch, pages }), error => ({ error }));
+  }
+  let pending = load();
+  while (pending) {
+    const result = await pending;
+    if ("error" in result) throw result.error;
+    pending = load();
+    const { batch, pages } = result;
     const byTitle = new Map(pages.map(page => [page.title, page]));
     for (const title of batch) {
       const page = byTitle.get(title);
@@ -159,6 +172,9 @@ async function* reconcile(request: Query, titles: string[]) {
       if (typeof text !== "string") throw new Error(`Missing revision text for ${title}`);
       yield article(title, text) ?? remove;
     }
+    // STREAM sends pending documents before a label. Bound daemon input
+    // to one API batch without committing data or moving the cursor.
+    if (pending) yield { op: "label", labels: {} };
   }
 }
 
