@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: Maximum minutes of Wikipedia history to process (1–2400)
+        description: Maximum minutes of Wikipedia history to process (1–2880)
         type: number
-        default: 2400
+        default: 2880
       reconcile:
         description: Check the monthly article inventory instead of collecting edits
         type: boolean
@@ -51,7 +51,7 @@ jobs:
 
       - name: Plan Wikipedia changes
         env:
-          MINUTES: ${{ github.event.inputs.minutes || '2400' }}
+          MINUTES: ${{ github.event.inputs.minutes || '2880' }}
           WIKI_RECONCILE: ${{ github.event.schedule == '17 4 * * *' || inputs.reconcile == true }}
         run: |
           registry=https://library.runcorpus.com/v1/wikimedia/enwiki

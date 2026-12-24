@@ -7,8 +7,8 @@ import { completedBaseline } from "./source";
 if (import.meta.main) {
   const [dir, limit, base] = Bun.argv.slice(2);
   const minutes = Number(limit);
-  if (!dir || !Number.isSafeInteger(minutes) || minutes < 1 || minutes > 2400) {
-    throw new Error("Expected a plan directory and 1–2400 minutes");
+  if (!dir || !Number.isSafeInteger(minutes) || minutes < 1 || minutes > 2880) {
+    throw new Error("Expected a plan directory and 1–2880 minutes");
   }
   const { labels } = await Bun.stdin.json();
   const baseline = completedBaseline(labels, labels["source.snapshot"]);
