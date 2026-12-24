@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bun build.ts",
-    "push": "corpus push gdelt/news:today --readme",
+    "push": "corpus push gdelt/news:today && corpus push gdelt/news:today gdelt/news:latest --readme",
     "typecheck": "bun check",
     "test": "bun test"
   },

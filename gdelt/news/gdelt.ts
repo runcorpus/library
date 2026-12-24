@@ -1,8 +1,9 @@
 import { inflateRawSync } from "node:zlib";
 
 export const USER_AGENT = "Corpus/0.1 (+https://runcorpus.com/library/gdelt/news)";
-const LASTUPDATE_URL = "http://data.gdeltproject.org/gdeltv2/lastupdate.txt";
-const GDELT_V2_BASE = "http://data.gdeltproject.org/gdeltv2";
+// The public cache can retain a 404 for a slice already listed in lastupdate.txt.
+const GDELT_V2_BASE = "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2";
+const LASTUPDATE_URL = `${GDELT_V2_BASE}/lastupdate.txt`;
 
 export const MAX_PERSONS = 25;
 export const MAX_ORGANIZATIONS = 25;

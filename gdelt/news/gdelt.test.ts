@@ -110,9 +110,9 @@ describe("gdelt/news helpers", () => {
       "https://www.bbc.com/news/world-1",
     );
     expect(buildSliceUrls("20261127001500", 3)).toEqual([
-      "http://data.gdeltproject.org/gdeltv2/20261127001500.gkg.csv.zip",
-      "http://data.gdeltproject.org/gdeltv2/20261127000000.gkg.csv.zip",
-      "http://data.gdeltproject.org/gdeltv2/20261126234500.gkg.csv.zip",
+      "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261127001500.gkg.csv.zip",
+      "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261127000000.gkg.csv.zip",
+      "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261126234500.gkg.csv.zip",
     ]);
   });
 

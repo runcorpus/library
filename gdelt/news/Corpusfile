@@ -5,7 +5,7 @@ LEXICAL body=true meta=all positions=none
 LABEL name="GDELT News" language=en window=24h \
   description="Search recent global web news articles from GDELT 2.0 GKG by headline, people, organizations, locations, themes, and publisher."
 
-# Source: http://data.gdeltproject.org/gdeltv2/lastupdate.txt
+# Source: https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/lastupdate.txt
 #
 # Each window covers 96 consecutive 15-minute GKG slices. gdelt.ts merges
 # web articles by canonical URL and indexes people, organizations, places
