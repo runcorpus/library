@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { metadataCounts, toDocument, type FeedItem } from "./feed";
+import { metadataCounts, MissingNewsMetadata, toDocument, type FeedItem } from "./feed";
 import { readWindow, resolveStoreDir } from "./feed/poll";
 
 export const windows = {
@@ -94,15 +94,25 @@ if (import.meta.main) {
   const batch = await prepareWindow(tag, resolveStoreDir(), now, labels, process.env.NEWS_STORE_COMMIT);
   const emit = (op: unknown) => Bun.stdout.write(JSON.stringify(op) + "\n");
 
-  // Validate the entire window before changing its membership checkpoint.
+  // Keep skipped URLs in the source digest so corrections can be replayed.
   const metadata = metadataCounts();
-  const documents = batch.items.map(item => toDocument(item, metadata));
-  console.error(JSON.stringify({ metadata }));
+  const documents = [];
+  for (const item of batch.items) {
+    try {
+      documents.push(toDocument(item, metadata));
+    } catch (error) {
+      if (!(error instanceof MissingNewsMetadata)) throw error;
+      console.warn(JSON.stringify({ tag, feedId: item.feedId, url: item.url, skipped: error.message }));
+    }
+  }
+  const skipped = batch.items.length - documents.length;
+  console.error(JSON.stringify({ tag, metadata, skipped }));
+  if (!documents.length) throw new Error(`Refusing to publish ${tag} without any valid News documents`);
 
   // At any automatic checkpoint, the saved window must cover every live URL.
   // Finish deletions under the old label, then switch before the first insert.
   for (const url of batch.expired) await emit({ op: "delete", url });
   await emit({ op: "label", labels: batch.labels });
   for (const document of documents) await emit(document);
-  console.error(JSON.stringify({ tag, asOf: now, deleted: batch.expired.length, items: batch.items.length }));
+  console.error(JSON.stringify({ tag, asOf: now, deleted: batch.expired.length, items: documents.length, skipped }));
 }

@@ -11,6 +11,8 @@ LABEL name="News" language=en \
 # URL within each 24-hour, 7-day or 30-day window. A missing headline can
 # come from the summary, content, caption or tags. Descriptions prefer the
 # summary, then content, caption or feed details. Longer text stays searchable.
+# If either field is still missing, log the URL and skip that update. Retry
+# from feed history on each build and retain any prior copy until expiry.
 #
 # Resume needs the matching feed history. stream.ts checks the previous URL
 # set against source.urls_sha256, deletes expired URLs and emits the current

@@ -529,6 +529,8 @@ export function metadataCounts() {
   };
 }
 
+export class MissingNewsMetadata extends Error {}
+
 export function toDocument(item: FeedItem, counts = metadataCounts()) {
   const summary = usableSummary(item.summary);
   const content = usableSummary(item.content);
@@ -553,8 +555,8 @@ export function toDocument(item: FeedItem, counts = metadataCounts()) {
   counts.title[!title ? "missing" : nativeTitle ? "native" : "derived"]++;
   counts.description[!description ? "missing" : nativeDescription ? "native" : "derived"]++;
   if (!title || !description) {
-    console.error(JSON.stringify({ metadata: counts }));
-    throw new Error("Missing News metadata for " + item.url + " after checking headline, summary, content, caption and feed details");
+    const missing = [!title && "title", !description && "description"].filter(Boolean);
+    throw new MissingNewsMetadata(`Missing ${missing.join(" and ")} after checking headline, summary, content, caption and feed details`);
   }
   const meta = {
     title,
