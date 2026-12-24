@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: Maximum minutes of Wikipedia history to process (1–1440)
+        description: Maximum minutes of Wikipedia history to process (1–2400)
         type: number
-        default: 1440
+        default: 2400
 
 permissions:
   contents: read
@@ -43,44 +43,32 @@ jobs:
       - name: Sign in with GitHub OIDC
         run: corpus auth login --github-oidc
 
-      - name: Collect up to a day of Wikipedia changes
+      - name: Collect up to 40 hours of Wikipedia changes
         env:
-          MINUTES: ${{ github.event.inputs.minutes || '1440' }}
+          MINUTES: ${{ github.event.inputs.minutes || '2400' }}
         run: |
           registry=https://library.runcorpus.com/v1/wikimedia/enwiki
           base=$(corpus add wikimedia/enwiki:latest --json | jq -er .sha256)
-          plans=$(mktemp -d "$RUNNER_TEMP/enwiki.XXXXXXXX")
-          curl -fsS --retry 3 "$registry/manifests/$base" | bun plan.ts "$plans" "$MINUTES"
+          dir=$(mktemp -d "$RUNNER_TEMP/enwiki.XXXXXXXX")
+          plan=$(curl -fsS --retry 3 "$registry/manifests/$base" | bun plan.ts "$dir" "$MINUTES")
           echo "BASE=$base" >> "$GITHUB_ENV"
-          echo "PLANS=$plans" >> "$GITHUB_ENV"
+          echo "WIKI_CHANGE_PLAN=$plan" >> "$GITHUB_ENV"
 
-      - name: Apply and publish up to three hours per build
+      - name: Build and publish the collected changes
+        if: env.WIKI_CHANGE_PLAN != ''
         run: |
+          built=$(bun run build --json | jq -er .sha256)
+          if [[ $built == "$BASE" ]]; then
+            echo "No new Wikipedia changes."
+            exit 0
+          fi
+
           registry=https://library.runcorpus.com/v1/wikimedia/enwiki
-          digest() { curl -fsS --retry 3 "$registry/tags/latest" | jq -er .digest; }
-          base=$BASE
-          shopt -s nullglob
-          for plan in "$PLANS"/*.json; do
-            WIKI_CHANGE_PLAN=$plan bun run build
-            if [[ $(digest) != "$base" ]]; then
-              echo "::error::The published baseline changed during the build."
-              exit 1
-            fi
-            published=$(bun run push --json | jq -er .sha256)
-            echo "Published $published"
-            # Public tag and README reads can still return the prior cached version.
-            for attempt in {1..10}; do
-              if [[ $(digest) == "$published" ]] && curl -fsS --retry 3 "$registry/readme" | cmp -s - README.md; then
-                break
-              fi
-              if [[ $attempt == 10 ]]; then
-                echo "::error::Public tag or README does not match the published snapshot."
-                exit 1
-              fi
-              sleep 10
-            done
-            through=$(curl -fsS --retry 3 "$registry/manifests/$published" | jq -er '.labels["source.updated_through"]')
-            echo "Wikipedia through $through"
-            [[ $through == "$(jq -er .through "$plan")" ]]
-            base=$published
-          done
+          current=$(curl -fsS --retry 3 "$registry/tags/latest" | jq -er .digest)
+          if [[ $current != "$BASE" ]]; then
+            echo "::error::The published baseline changed during the build."
+            exit 1
+          fi
+          published=$(bun run push --json | jq -er .sha256)
+          [[ $published == "$built" ]]
+          echo "Published $published"

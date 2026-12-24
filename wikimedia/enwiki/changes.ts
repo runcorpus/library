@@ -24,11 +24,18 @@ type Result = {
 };
 type Query = (params: Params) => Promise<Result>;
 
+// All Action API calls are serial. Count response time toward the start interval.
+let nextRequestAt = 0;
+
 const query: Query = async params => {
   const search = new URLSearchParams({ action: "query", format: "json", formatversion: "2", maxlag: "5", ...params });
   for (let attempt = 0; ; attempt++) {
-    await Bun.sleep(350); // Keep serial requests below 200/minute even during long catch-ups.
-    const started = performance.now();
+    let started = performance.now();
+    while (started < nextRequestAt) {
+      await Bun.sleep(Math.ceil(nextRequestAt - started));
+      started = performance.now();
+    }
+    nextRequestAt = started + 350;
     const response = await fetch(`https://en.wikipedia.org/w/api.php?${search}`, {
       headers: { "User-Agent": "CorpusLibrary/1.0 (+https://github.com/runcorpus/library)", "Accept-Encoding": "gzip" },
       signal: AbortSignal.timeout(60_000),

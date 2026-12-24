@@ -15,13 +15,11 @@ LABEL name="English Wikipedia" language=en \
 #
 # A completed workspace enwiki/4 or Library enwiki/3 snapshot needs no dump
 # files. Resume RecentChanges and move and deletion logs from source.updated_through
-# with a one-minute overlap and hourly checkpoints. Unchanged articles retain
-# their metadata. Expired history requires a fresh dump.
-# WIKI_CHANGE_MINUTES limits one update to that many minutes after the
-# saved cursor and requires a completed baseline. Repeat to drain a backlog.
-# Alternatively, plan.ts deduplicates titles over up to 24 hours. Each
-# WIKI_CHANGE_PLAN file covers up to three hours from the saved cursor.
-# A failed build can rediscover the remaining changes from the last push.
+# with a one-minute overlap. Expired history requires a fresh dump.
+# WIKI_CHANGE_PLAN applies one deduplicated plan from plan.ts covering up to
+# 40 hours. The cursor advances once after all titles have been processed.
+# Without a plan, updates checkpoint hourly. WIKI_CHANGE_MINUTES limits
+# those updates to the specified number of minutes after the saved cursor.
 #
 # Skip redirects and empty pages. Keep the full title in the URL and the
 # extracted article in the body. Use the short description or fall back to
