@@ -76,7 +76,7 @@ async function build() {
   if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error("Invalid STREAM context");
   const snapshot = sha256 === "0".repeat(64) ? undefined : sha256;
   const pending = snapshot && labels["source.pending"];
-  // Until the first publication, CI waits for a release after the last pin.
+  // Before the first publication only scheduled runs wait for a newer release.
   const initial = process.env.USC_WAIT_FOR_NEW === "1" ? `usc/1@${Object.keys(pins).at(-1)}` : undefined;
   const previous = snapshot ? pending || labels["source.snapshot"] : initial;
   if (snapshot && !previous) throw new Error("Missing USC baseline");

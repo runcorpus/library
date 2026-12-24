@@ -57,7 +57,7 @@ jobs:
 
           const base = await remote("tags/latest");
           if (base) await $`corpus add usagov/usc:latest --sha256 ${base}`;
-          else process.env.USC_WAIT_FOR_NEW = "1";
+          else if (process.env.GITHUB_EVENT_NAME === "schedule") process.env.USC_WAIT_FOR_NEW = "1";
 
           const { sha256, progress } = await $`bun run build --json`.json();
           if (!isDigest(sha256) || !Number.isInteger(progress.accepted)) throw new Error("Invalid USC build");
