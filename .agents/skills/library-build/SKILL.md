@@ -5,8 +5,7 @@ description: Create, review, run or resume a Library collection build. Use for C
 
 # Library builds
 
-Follow [AGENTS.md](../../../AGENTS.md) for package layout, document requirements
-and testing. Start with the collection's `Corpusfile` and representative source
+Start with the collection's `Corpusfile` and representative source
 records, including sparse records.
 
 ## Map the source

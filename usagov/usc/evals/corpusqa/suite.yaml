@@ -1,0 +1,183 @@
+name: CorpusQA
+evals:
+  - question: >-
+      An airline cancels a scheduled domestic US flight. A passenger bought
+      a nonrefundable ticket directly from the airline by credit card. The
+      airline offers a travel voucher instead of a refund. How long must
+      the voucher remain usable, and if the passenger immediately rejects
+      it and all rebooking options, when must the airline issue the refund?
+    answer: >-
+      The voucher must be redeemable for at least five years from issuance.
+      Rejection counts as a refund request, so the airline must issue the
+      refund within seven business days of rejection.
+    urls:
+      - https://uscode.house.gov/us/usc/t49/s42305/
+    provenance:
+      sources:
+        - https://apnews.com/article/c4a93f9ee9a2bf7d9ee07394183a0374
+      note: >-
+        AP's reporting on travel credits after cancellations prompted a
+        comparison of the voucher's lifetime and the refund deadline.
+
+  - question: >-
+      A family loses its apartment and has to share a relative's home.
+      They lack a fixed, regular and adequate place to sleep. Does the
+      federal law on education for homeless children cover this arrangement?
+      If the district disputes eligibility, where should the child attend
+      school while the family appeals?
+    answer: >-
+      Yes. Sharing housing because of housing loss is covered. The child
+      must be enrolled immediately in the school where enrollment is sought
+      until the dispute and all available appeals are resolved.
+    urls:
+      - https://uscode.house.gov/us/usc/t42/s11434a/
+      - https://uscode.house.gov/us/usc/t42/s11432/
+    provenance:
+      sources:
+        - https://www.chalkbeat.org/philadelphia/2023/8/29/23844399/pennsylvania-homeless-students-schools-disenrolled/
+      note: >-
+        Reporting published by Chalkbeat on Pennsylvania enrollment disputes
+        prompted a question about families staying with relatives during an appeal.
+
+  - question: >-
+      A first-time homebuyer wants a nationwide credit bureau to lift a
+      security freeze for just two days. The buyer supplies proper ID with
+      the request. How soon must the bureau act if it receives the request
+      through its secure website versus by mail, and who sets the length
+      of the lift?
+    answer: >-
+      Within one hour of receiving the online request or three business days
+      of receiving the mailed request. The buyer sets the period, here two days.
+    urls:
+      - https://uscode.house.gov/us/usc/t15/s1681c-1/
+    provenance:
+      sources:
+        - https://consumer.ftc.gov/articles/understanding-your-credit
+      note: >-
+        The FTC explains why a lender may need a freeze lifted. This case
+        compares two ways to request a temporary lift before a credit check.
+
+  - question: >-
+      A voter who is blind needs help marking a ballot. Under the Voting
+      Rights Act, can the voter choose an unrelated neighbor to help?
+      Which people connected to the voter's employer or union are excluded?
+    answer: >-
+      Yes, the voter may choose the neighbor. The voter cannot choose their
+      employer, an agent of that employer, or an officer or agent of their union.
+    urls:
+      - https://uscode.house.gov/us/usc/t52/s10508/
+    provenance:
+      sources:
+        - https://apnews.com/article/52a0e94251be6bce17d6b1492c5997c8
+      note: >-
+        AP's coverage of an Ohio ballot assistance dispute prompted a question
+        about the federal rule for choosing a helper when marking a ballot.
+
+  - question: >-
+      A retail worker covered by the federal pumping break law returns
+      eight months after giving birth. The store offers a lockable
+      single-user bathroom and requires her to answer customer calls while
+      pumping. Does the room qualify, and how does the phone duty affect
+      whether the break counts as time worked?
+    answer: >-
+      A bathroom cannot qualify even if it locks. The break counts as hours
+      worked because the worker is not completely relieved of duty throughout it.
+    urls:
+      - https://uscode.house.gov/us/usc/t29/s218d/
+    provenance:
+      sources:
+        - https://www.dol.gov/agencies/whd/pump-at-work/faqs-retail-restaurants
+      note: >-
+        The Labor Department's retail examples prompted a scenario that
+        tests both the choice of pumping space and continued work duties.
+
+  - question: >-
+      A federal district court trial juror spends 12 days hearing one case.
+      A grand juror serves 47 actual days. Excluding travel and expenses,
+      how much extra attendance pay above the base rate could each receive
+      in total for extended service? Is the increase automatic?
+    answer: >-
+      Up to $20 extra each. Only the two days beyond 10 trial days or
+      45 grand jury days qualify, at up to $10 extra per day at the
+      judge's discretion.
+    urls:
+      - https://uscode.house.gov/us/usc/t28/s1871/
+    provenance:
+      sources:
+        - https://www.uscourts.gov/court-programs/jury-service/juror-pay
+      note: >-
+        The federal courts' juror pay guide prompted a calculation comparing
+        extended service on a trial jury and a grand jury.
+
+  - question: >-
+      A reservist finishes exactly 180 days of uniformed service and can
+      apply immediately to return to a civilian job. Under USERRA, what
+      is the usual deadline to apply for reemployment? Once reemployed,
+      how long does the protection against discharge without cause last?
+    answer: >-
+      Apply within 14 days after completing service. Discharge requires
+      cause for 180 days from the date of reemployment.
+    urls:
+      - https://uscode.house.gov/us/usc/t38/s4312/
+      - https://uscode.house.gov/us/usc/t38/s4316/
+    provenance:
+      sources:
+        - https://www.dol.gov/agencies/vets/programs/userra/userra-pocket-guide
+      note: >-
+        The Labor Department's guide groups returning workers by length of
+        service. The last day of one group tests which two deadlines apply.
+
+  - question: >-
+      A reporter qualifies as a news media representative and makes a
+      noncommercial federal FOIA request. The agency spends five hours
+      searching, reviews the records and makes 160 pages of paper copies.
+      Assuming a timely response, no fee waiver and collection costs below
+      the fee, which work and how many pages may the agency charge for?
+    answer: >-
+      Only duplication of the last 60 pages. The first 100 pages are free
+      and the agency cannot charge this requester for search or review.
+    urls:
+      - https://uscode.house.gov/us/usc/t5/s552/
+    provenance:
+      sources:
+        - https://www.foia.gov/faq.html
+      note: >-
+        FOIA.gov describes free search time and copies for typical requesters.
+        This example asks how the fee calculation changes for a reporter.
+
+  - question: >-
+      A US citizen has bought an America the Beautiful Senior Annual Pass
+      for each of the past four years and can document every purchase.
+      Under federal law, what lifetime pass can the visitor now obtain,
+      what additional payment is due, and how much did the four annual
+      passes cost in total at the statutory rate before processing fees?
+    answer: >-
+      A lifetime National Parks and Federal Recreational Lands Pass at no
+      additional cost on proof of the four qualifying purchases. The four
+      annual senior passes cost $80 in total at $20 each.
+    urls:
+      - https://uscode.house.gov/us/usc/t16/s6804/
+    provenance:
+      sources:
+        - https://www.nps.gov/planyourvisit/senior-pass-changes.htm
+      note: >-
+        The National Park Service's comparison of senior pass options
+        prompted a question about credit for earlier annual purchases.
+
+  - question: >-
+      A parent asks a FERPA-covered elementary school to inspect a report
+      in their child's education records that also describes other students.
+      Under federal law, what information must the school make available
+      to the parent, and how long may it take to provide access?
+    answer: >-
+      The parent may inspect just the portion about their child or be
+      informed of that specific information. Access must be provided within
+      a reasonable time, at most 45 days after the request.
+    urls:
+      - https://uscode.house.gov/us/usc/t20/s1232g/
+    provenance:
+      sources:
+        - https://studentprivacy.ed.gov/faq/how-long-does-educational-agency-or-institution-have-comply-request-view-records
+      note: >-
+        The Education Department's FAQ on response time prompted a follow-up
+        about access when a single record concerns several students.

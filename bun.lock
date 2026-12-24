@@ -35,6 +35,14 @@
         "typescript": "^7.0.2",
       },
     },
+    "usagov/usc": {
+      "name": "@library/usagov-usc",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "wikimedia/current-events": {
       "name": "@library/wikimedia-current-events",
       "devDependencies": {
@@ -64,6 +72,8 @@
     "@library/index": ["@library/index@workspace:_/index"],
 
     "@library/news": ["@library/news@workspace:_/news"],
+
+    "@library/usagov-usc": ["@library/usagov-usc@workspace:usagov/usc"],
 
     "@library/wikimedia-current-events": ["@library/wikimedia-current-events@workspace:wikimedia/current-events"],
 

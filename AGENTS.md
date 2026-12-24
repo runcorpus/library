@@ -3,6 +3,8 @@
 Use [library-build](.agents/skills/library-build/SKILL.md) when creating,
 changing, reviewing or resuming a collection build, and when writing or
 reviewing a collection README.
+Use [library-corpusqa](.agents/skills/library-corpusqa/SKILL.md) to create,
+review, run or report a collection's CorpusQA evaluations.
 
 ## Package layout
 

@@ -1,0 +1,35 @@
+META store=true
+BODY store=true
+# Favor the citation and heading without penalizing long section names.
+# Store repeal notices separately so dates do not rank as section numbers.
+LEXICAL body=true meta=title,description,heading,hierarchy,citation positions=none weights=12,2,1 b=0,0.65,0.75
+
+LABEL name="United States Code" region=US language=en \
+  description="Search federal statutes by U.S. Code citation, section heading, subject or statutory wording."
+
+# Source: https://uscode.house.gov/download.html (Office of the Law Revision Counsel)
+# Skip the current release. Read each new ZIP one title at a time, starting
+# with Title 17. Delete vanished URLs and let Corpus skip unchanged documents.
+# Resume after the last completed title in the same pinned ZIP. A newer
+# release restarts the scan because the House can omit changes from its list.
+#
+# Index both U.S.C. and USC citations with the heading. Describe the subject with
+# the Code hierarchy. Keep the full heading or hierarchy if a preview is cut.
+# Skip notes, appendices and source credits. Preserve grouped notices and
+# combine colliding citations in source order. Heading-only entries have no body.
+#
+# Example document (body shortened)
+# {
+#   "url": "https://uscode.house.gov/us/usc/t17/s107/",
+#   "meta": {
+#     "title": "17 U.S.C. § 107 — Limitations on exclusive rights: Fair use",
+#     "description": "Title 17—COPYRIGHTS / CHAPTER 1—SUBJECT MATTER AND SCOPE OF COPYRIGHT",
+#     "citation": "17 USC 107"
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "Notwithstanding the provisions of sections 106 and 106A, the fair use of a copyrighted work, …"
+#   }
+# }
+STREAM bun stream.ts

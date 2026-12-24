@@ -1,0 +1,17 @@
+{
+  "name": "@library/usagov-usc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t usagov/usc:latest",
+    "rebuild": "corpus build -t usagov/usc:latest",
+    "push": "corpus push usagov/usc:latest --readme",
+    "evals": "corpusevals corpusqa -t usagov/usc:latest",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

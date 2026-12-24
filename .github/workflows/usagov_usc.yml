@@ -1,0 +1,78 @@
+name: usagov/usc
+
+on:
+  schedule:
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-usagov-usc
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: usagov/usc
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+
+      - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
+        with:
+          corpus-version: '1.0.0-beta.6'
+
+      - name: Update USC or repair its README
+        shell: bun {0}
+        run: |
+          import { $ } from "bun";
+
+          const readme = await Bun.file("README.md").text();
+          const isDigest = value => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+
+          async function remote(path) {
+            const response = await fetch(`https://library.runcorpus.com/v1/usagov/usc/${path}`, { redirect: "error" });
+            if (response.status === 404) {
+              if (path === "readme" || (await response.json()).error === "not_found") return null;
+            }
+            if (response.status !== 200) throw new Error(`${path} returned HTTP ${response.status}`);
+            if (path === "readme") return response.text();
+            const { digest } = await response.json();
+            if (!isDigest(digest)) throw new Error("Invalid USC tag");
+            return digest;
+          }
+
+          const base = await remote("tags/latest");
+          if (base) await $`corpus add usagov/usc:latest --sha256 ${base}`;
+          else process.env.USC_WAIT_FOR_NEW = "1";
+
+          const { sha256, progress } = await $`bun run build --json`.json();
+          if (!isDigest(sha256) || !Number.isInteger(progress.accepted)) throw new Error("Invalid USC build");
+          if (!base && progress.accepted === 0) process.exit(0);
+
+          // Corpus updates the tag before the README. A rerun can finish a partial push.
+          const complete = async tag => tag === sha256 && await remote("readme") === readme;
+          if (await complete(base)) process.exit(0);
+          if (await remote("tags/latest") !== base) throw new Error("USC changed during the build");
+
+          console.log(sha256 === base ? "Repairing USC README" : "Publishing new USC snapshot");
+          await $`corpus auth login --github-oidc`;
+          await $`bun run push`;
+          for (let attempt = 0; attempt < 10; attempt++) {
+            if (attempt) await Bun.sleep(10_000);
+            if (await remote("tags/latest").then(complete).catch(console.warn)) process.exit(0);
+          }
+          throw new Error("Published USC tag or README does not match the build");
