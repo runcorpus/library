@@ -21,6 +21,11 @@ LABEL name="English Wikipedia" language=en \
 # Without a plan, updates checkpoint hourly. WIKI_CHANGE_MINUTES limits
 # those updates to the specified number of minutes after the saved cursor.
 #
+# Explicitly suppressed moves leave source.last_suppressed_move pending until
+# a later source.reconciled_snapshot. WIKI_RECONCILE=true makes plan.ts compare
+# the pinned corpus with the monthly page table from https://dumps.wikimedia.org/enwiki/
+# and recheck differing titles live without advancing the change cursor.
+#
 # Skip redirects and empty pages. Keep the full title in the URL and the
 # extracted article in the body. Use the short description or fall back to
 # the opening text. Limit both metadata fields to 255 Unicode code points.

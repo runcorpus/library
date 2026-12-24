@@ -2,10 +2,11 @@ import { article, articleUrl } from "./articles";
 
 type Params = Record<string, string>;
 type Entry = {
-  ns: number;
-  title: string;
+  ns?: number;
+  title?: string;
   timestamp: string;
   actionhidden?: boolean;
+  suppressed?: boolean;
   params?: { target_ns: number; target_title: string };
 };
 type Page = {
@@ -86,13 +87,18 @@ async function changedTitles(request: Query, from: number, cursor: number, targe
   // The three lists are individually chronological, but a move or deletion
   // can predate an edit already seen in RecentChanges.
   const earliest = new Map<string, number>();
-  function add(ns: number, title: string, at: string) {
+  const groups = Array.from({ length: Math.ceil((target - cursor) / hour) },
+    (): { titles: string[]; lastSuppressedMove?: string } => ({ titles: [] }));
+  function hourIndex(at: string) {
+    const time = timestamp(at);
+    if (time < from || time > target) throw new Error("Change outside the requested window");
+    // Boundaries are inclusive. The first hour also owns the overlap.
+    return Math.max(0, Math.ceil((time - cursor) / hour) - 1);
+  }
+  function add(ns: number | undefined, title: string | undefined, at: string) {
     if (!Number.isInteger(ns) || !title || typeof title !== "string") throw new Error("Missing Wikipedia title");
     if (ns !== 0) return;
-    const time = timestamp(at);
-    if (time < from || time > target) throw new Error(`Change outside the requested window for ${title}`);
-    // Boundaries are inclusive. The first hour also owns the overlap.
-    const index = Math.max(0, Math.ceil((time - cursor) / hour) - 1);
+    const index = hourIndex(at);
     const previous = earliest.get(title);
     if (previous === undefined || index < previous) earliest.set(title, index);
   }
@@ -104,6 +110,11 @@ async function changedTitles(request: Query, from: number, cursor: number, targe
   // includes restorations. Always resolve current titles before deleting.
   const logs = { list: "logevents", lestart: start, leend: end, ledir: "newer", lelimit: "500" };
   for await (const row of entries(request, { ...logs, letype: "move", leprop: "title|details|type|timestamp" })) {
+    if (row.actionhidden === true && row.suppressed === true && row.title === undefined && row.params === undefined) {
+      groups[hourIndex(row.timestamp)].lastSuppressedMove = row.timestamp;
+      console.error(`Suppressed Wikipedia move at ${row.timestamp}. Pending monthly title reconciliation.`);
+      continue;
+    }
     if (row.actionhidden && !row.params) throw new Error("Hidden Wikipedia move. Cannot verify both titles.");
     add(row.ns, row.title, row.timestamp);
     if (!row.params) throw new Error(`Move without a destination: ${row.title}`);
@@ -113,8 +124,7 @@ async function changedTitles(request: Query, from: number, cursor: number, targe
     if (row.actionhidden && !row.title) throw new Error("Hidden Wikipedia deletion. Cannot verify the title.");
     add(row.ns, row.title, row.timestamp);
   }
-  const groups = Array.from({ length: Math.ceil((target - cursor) / hour) }, (): string[] => []);
-  for (const [title, index] of earliest) groups[index].push(title);
+  for (const [title, index] of earliest) groups[index].titles.push(title);
   return groups;
 }
 
@@ -150,7 +160,7 @@ async function currentPages(request: Query, batch: string[]): Promise<Page[]> {
   return pages;
 }
 
-async function* reconcile(request: Query, titles: string[]) {
+export async function* reconcile(titles: string[], request: Query = query) {
   // One request at a time. Start the next while parsing and ingesting
   // this batch, and surface its failure before advancing the checkpoint.
   const queue = batches(titles);
@@ -216,19 +226,21 @@ export async function discover(baseline: string, through: string, request: Query
   // Resolve each title once, in its first affected hour. A checkpoint can
   // only cover an hour after every title touched by then has been handled.
   const groups = await changedTitles(request, start, cursor, target);
-  return groups.map((titles, index) => ({
+  return groups.map((group, index) => ({
     from: iso(cursor + index * hour),
     through: iso(Math.min(cursor + (index + 1) * hour, target)),
-    titles,
+    ...group,
   }));
 }
 
 type Window = Awaited<ReturnType<typeof discover>>[number];
 
 export async function* applyWindow(window: Window, request: Query = query) {
-  yield* reconcile(request, window.titles.sort());
+  yield* reconcile(window.titles.sort(), request);
   console.error(`Wikipedia through ${window.through}: ${window.titles.length} distinct titles`);
-  yield { op: "label", labels: { "source.updated_through": window.through } };
+  const labels: Record<string, string> = { "source.updated_through": window.through };
+  if (window.lastSuppressedMove) labels["source.last_suppressed_move"] = window.lastSuppressedMove;
+  yield { op: "label", labels };
 }
 
 export async function* catchUp(baseline: string, through: string, request: Query = query, maxMinutes?: number) {

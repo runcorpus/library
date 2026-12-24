@@ -1,10 +1,11 @@
 import { join } from "node:path";
-import { applyWindow, discover } from "./changes";
+import { applyWindow, discover, reconcile } from "./changes";
+import { monthlyInventory } from "./inventory";
 import { completedBaseline } from "./source";
 
 // Print a single plan path for the build, or nothing when the cursor is current.
 if (import.meta.main) {
-  const [dir, limit] = Bun.argv.slice(2);
+  const [dir, limit, base] = Bun.argv.slice(2);
   const minutes = Number(limit);
   if (!dir || !Number.isSafeInteger(minutes) || minutes < 1 || minutes > 2400) {
     throw new Error("Expected a plan directory and 1–2400 minutes");
@@ -12,25 +13,42 @@ if (import.meta.main) {
   const { labels } = await Bun.stdin.json();
   const baseline = completedBaseline(labels, labels["source.snapshot"]);
   const from = labels["source.updated_through"] ?? baseline;
-  const windows = await discover(baseline, from, undefined, minutes);
-  const through = windows.at(-1)?.through;
-  if (through) {
-    const titles = windows.flatMap(window => window.titles);
-    const data = JSON.stringify({ baseline, from, through, titles });
+  if (process.env.WIKI_RECONCILE === "true") {
+    const previous = labels["source.reconciled_snapshot"] ?? labels["source.snapshot"];
+    const inventory = await monthlyInventory(dir, base, previous, from);
+    if (inventory) await save({ baseline, from, base, ...inventory });
+  } else {
+    const windows = await discover(baseline, from, undefined, minutes);
+    const through = windows.at(-1)?.through;
+    if (through) {
+      const titles = windows.flatMap(window => window.titles);
+      const lastSuppressedMove = windows.findLast(window => window.lastSuppressedMove)?.lastSuppressedMove;
+      console.error(`Planned ${from} to ${through}: ${titles.length} distinct titles`);
+      await save({ baseline, from, through, titles, lastSuppressedMove });
+    }
+  }
+
+  async function save(plan: object) {
+    const data = JSON.stringify(plan);
     const digest = Bun.SHA256.hash(data, "hex");
     const path = join(dir, `${from}-${digest}.json`);
     await Bun.write(path, data);
-    console.error(`Planned ${from} to ${through}: ${titles.length} distinct titles`);
     console.log(path);
   }
 }
 
-export async function* applyPlan(path: string, baseline: string, cursor: string) {
+export async function* applyPlan(path: string, baseline: string, cursor: string, sha256: string) {
   const data = await Bun.file(path).text();
   if (!path.endsWith(`-${Bun.SHA256.hash(data, "hex")}.json`)) throw new Error("Damaged Wikipedia plan");
   const window = JSON.parse(data);
   if (window.baseline !== baseline || window.from !== cursor) {
     throw new Error("Wikipedia plan does not match the saved cursor");
   }
-  yield* applyWindow(window);
+  if (window.snapshot) {
+    if (window.base !== sha256) throw new Error("Wikipedia inventory does not match the saved corpus");
+    yield* reconcile(window.titles);
+    yield { op: "label", labels: { "source.reconciled_snapshot": window.snapshot } };
+  } else {
+    yield* applyWindow(window);
+  }
 }

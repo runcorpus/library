@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { importDump } from "./dump";
 import { spool } from "./inflate";
+import { differences } from "./inventory";
 import { openExport, resumeIndex } from "./source";
 
 const date = "2026-12-01";
@@ -17,6 +18,27 @@ async function fixture<T>(run: (dir: string) => Promise<T>) {
     await rm(dir, { recursive: true });
   }
 }
+
+test("monthly repair checks both sides of the article inventory and rejects a partial table", () => fixture(async dir => {
+  const path = join(dir, "page.sql.gz");
+  const sql = [
+    "CREATE TABLE `page` (", "  `page_id` int,", "  `page_namespace` int,",
+    "  `page_title` varbinary(255),", "  `page_is_redirect` tinyint", ");",
+    "INSERT INTO `page` VALUES",
+    "(1,0,'All_Souls\\'_Day',0,0),",
+    "(2,0,'Old_title',1,0),",
+    "(3,1,'Talk_page',0,0),",
+    "(4,0,'New_title',0,0);",
+  ].join("\n") + "\n";
+  async function* urls() {
+    yield "https://en.wikipedia.org/wiki/All_Souls%27_Day";
+    yield "https://en.wikipedia.org/wiki/Old_title";
+  }
+  await writeFile(path, Bun.gzipSync(sql));
+  expect(await differences(path, urls())).toEqual(["New title", "Old title"]);
+  await writeFile(path, Bun.gzipSync(sql.slice(0, -2) + ",\n"));
+  await expect(differences(path, urls())).rejects.toThrow("Incomplete");
+}));
 
 test("a growing XML file waits for the trailer and reports late decompression failures", () => fixture(async dir => {
   const file = await open(join(dir, "test"), "wx+");

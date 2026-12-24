@@ -22,6 +22,7 @@ test("catch-up reads each changed title once and uses its current state after mo
     if (p.letype === "move") return { query: { logevents: [
       { ...edit("Old name"), params: { target_ns: 0, target_title: "Tea" } },
       { ...edit("Draft:Cocoa"), ns: 118, params: { target_ns: 0, target_title: "Cocoa" } },
+      { actionhidden: true, suppressed: true, timestamp: late },
     ] } };
     if (p.letype === "delete") return { query: { logevents: [edit("Gone"), edit("Restored")] } };
 
@@ -39,7 +40,10 @@ test("catch-up reads each changed title once and uses its current state after mo
   expect(articles.sort()).toEqual(["Cocoa", "Coffee", "Restored", "Tea"]);
   expect(ops).toContainEqual({ op: "delete", url: "https://en.wikipedia.org/wiki/Gone" });
   expect(ops).toContainEqual({ op: "delete", url: "https://en.wikipedia.org/wiki/Old_name" });
-  expect(ops.at(-1)).toEqual({ op: "label", labels: { "source.updated_through": end } });
+  expect(ops).toContainEqual({ op: "label", labels: { "source.updated_through": firstHour } });
+  expect(ops.at(-1)).toEqual({ op: "label", labels: {
+    "source.updated_through": end, "source.last_suppressed_move": late,
+  } });
 });
 
 test("missing revision data stops the update at the last complete hour", async () => {

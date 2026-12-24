@@ -3,12 +3,18 @@ name: wikimedia/enwiki
 on:
   schedule:
     - cron: '47 * * * *'
+    # Retry until Wikimedia finishes the monthly page table and the cursor catches up.
+    - cron: '17 4 * * *'
   workflow_dispatch:
     inputs:
       minutes:
         description: Maximum minutes of Wikipedia history to process (1–2400)
         type: number
         default: 2400
+      reconcile:
+        description: Check the monthly article inventory instead of collecting edits
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,14 +49,15 @@ jobs:
       - name: Sign in with GitHub OIDC
         run: corpus auth login --github-oidc
 
-      - name: Collect up to 40 hours of Wikipedia changes
+      - name: Plan Wikipedia changes
         env:
           MINUTES: ${{ github.event.inputs.minutes || '2400' }}
+          WIKI_RECONCILE: ${{ github.event.schedule == '17 4 * * *' || inputs.reconcile == true }}
         run: |
           registry=https://library.runcorpus.com/v1/wikimedia/enwiki
           base=$(corpus add wikimedia/enwiki:latest --json | jq -er .sha256)
           dir=$(mktemp -d "$RUNNER_TEMP/enwiki.XXXXXXXX")
-          plan=$(curl -fsS --retry 3 "$registry/manifests/$base" | bun plan.ts "$dir" "$MINUTES")
+          plan=$(curl -fsS --retry 3 "$registry/manifests/$base" | bun plan.ts "$dir" "$MINUTES" "$base")
           echo "BASE=$base" >> "$GITHUB_ENV"
           echo "WIKI_CHANGE_PLAN=$plan" >> "$GITHUB_ENV"
 

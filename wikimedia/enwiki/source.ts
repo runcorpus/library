@@ -25,10 +25,10 @@ export function parseManifest(text: string, date: string): Archive[] {
   return files;
 }
 
-async function download(url: string, path: string, signal: AbortSignal) {
+export async function download(url: string, path: string, signal: AbortSignal) {
   console.error(`Downloading ${url}`);
   const partial = Bun.file(path);
-  const offset = path.endsWith(".bz2.part") && await partial.exists() ? partial.size : 0;
+  const offset = /\.(bz2|gz)\.part$/.test(path) && await partial.exists() ? partial.size : 0;
   const response = await fetch(url, {
     headers: { "User-Agent": "CorpusLibrary/1.0 (+https://github.com/runcorpus/library)",
       ...(offset && { Range: "bytes=" + offset + "-" }) },

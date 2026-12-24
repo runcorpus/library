@@ -21,7 +21,7 @@ if (saved?.["source.complete"] === "true") {
   const baseline = completedBaseline(saved, date);
   const through = saved["source.updated_through"] ?? baseline;
   if (plan !== undefined && minutes !== undefined) throw new Error("Choose either a plan or a minute limit");
-  const changes = plan !== undefined ? applyPlan(plan, baseline, through)
+  const changes = plan !== undefined ? applyPlan(plan, baseline, through, sha256)
     : catchUp(baseline, through, undefined, minutes === undefined ? undefined : Number(minutes));
   for await (const op of changes) await emit(op);
 } else {
