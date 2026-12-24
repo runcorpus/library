@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "build": "corpus build --resume -t _/index:latest",
-    "build:beta": "bun run build",
     "push": "corpus push _/index:latest --readme",
     "typecheck": "bun check",
     "test": "bun test"

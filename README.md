@@ -8,8 +8,9 @@ Each collection lives in `<org>/<name>/`. Its README explains what you can
 search for and how to read a result. Its `Corpusfile` shows how source data
 becomes searchable documents. See `package.json` for build and push scripts.
 
-Use the same Corpus release for the CLI and daemon. Check their versions
-with `corpus --version` and `corpus status`.
+Use the same stable Corpus V1 release for the CLI and daemon. To upgrade
+from a beta, run `corpus update --channel stable`. Check both versions with
+`corpus --version` and `corpus status`.
 
 ## Open Source
 
