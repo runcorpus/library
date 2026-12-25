@@ -63,7 +63,7 @@ export type FetchFeedResult =
   | {
       status: "ok";
       source: FeedSource;
-      format: "rss" | "atom" | "sitemap";
+      format: "rss" | "atom" | "sitemap" | "json";
       etag: string | null;
       lastModified: string | null;
       ms: number;
@@ -614,6 +614,49 @@ function parseRetryAfter(header: string | null): number | null {
   return Math.max(0, Math.ceil((ms - Date.now()) / 1000));
 }
 
+// Normalize JSON feeds before applying the same mapping as native RSS.
+function extractJsonFeed(source: FeedSource, raw: string, seenAt: string): FeedItem[] {
+  const host = new URL(source.url).hostname;
+  const data = JSON.parse(raw);
+  let items: RssFeed.Item<string>[];
+  if (host === "api.rss2json.com") {
+    type Entry = {
+      link: string;
+      title: string;
+      pubDate: string;
+      description?: string;
+      content?: string;
+      author?: string;
+      categories?: string[];
+    };
+    if (data.status !== "ok" || !Array.isArray(data.items)) throw new Error("Invalid rss2json response");
+    items = data.items.map((entry: Entry) => ({
+      link: entry.link,
+      title: entry.title,
+      // rss2json returns UTC timestamps without the offset.
+      pubDate: entry.pubDate?.replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/, "$1T$2Z"),
+      description: entry.description,
+      content: entry.content ? { encoded: entry.content } : undefined,
+      authors: entry.author ? [{ name: entry.author }] : [],
+      categories: entry.categories?.map(name => ({ name })),
+    }));
+  } else if (host === "public-api.wordpress.com") {
+    type Post = { URL: string; title: string; date: string; excerpt: string };
+    if (!Array.isArray(data.posts)) throw new Error("Invalid WordPress posts response");
+    items = data.posts.map((post: Post) => ({
+      link: post.URL,
+      title: post.title,
+      pubDate: post.date,
+      description: post.excerpt,
+    }));
+  } else {
+    throw new Error(`Unsupported JSON feed: ${source.id}`);
+  }
+  const articles = extractRssItems(source, { items }, seenAt);
+  if (articles.length !== items.length) throw new Error(`Invalid article URL in ${source.id}`);
+  return articles;
+}
+
 export async function fetchFeed(source: FeedSource, options: FetchFeedOptions = {}): Promise<FetchFeedResult> {
   const started = performance.now();
   const seenAt = (options.now ?? new Date()).toISOString();
@@ -646,8 +689,12 @@ export async function fetchFeed(source: FeedSource, options: FetchFeedOptions = 
   }
   const rawBytes = new Uint8Array(await response.arrayBuffer());
   const isGzip = rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b;
-  const xml = new TextDecoder().decode(isGzip ? Bun.gunzipSync(rawBytes) : rawBytes);
-  if (isNewsSitemap(xml)) {
+  const text = new TextDecoder().decode(isGzip ? Bun.gunzipSync(rawBytes) : rawBytes);
+  if (text.trimStart().startsWith("{")) {
+    const items = extractJsonFeed(source, text, seenAt);
+    return { status: "ok", source, format: "json", etag, lastModified, ms, items };
+  }
+  if (isNewsSitemap(text)) {
     return {
       status: "ok",
       source,
@@ -655,14 +702,14 @@ export async function fetchFeed(source: FeedSource, options: FetchFeedOptions = 
       etag,
       lastModified,
       ms,
-      items: extractNewsSitemapItems(source, xml, seenAt),
+      items: extractNewsSitemapItems(source, text, seenAt),
     };
   }
-  const parsed = parseFeed(xml);
+  const parsed = parseFeed(text);
   let items: FeedItem[];
   if (parsed.format === "rss") {
-    items = isGoogleTrendsFeed(xml)
-      ? extractGoogleTrendsItems(source, xml, seenAt)
+    items = isGoogleTrendsFeed(text)
+      ? extractGoogleTrendsItems(source, text, seenAt)
       : extractRssItems(source, parsed.feed, seenAt);
   } else if (parsed.format === "atom") {
     items = extractAtomItems(source, parsed.feed, seenAt);

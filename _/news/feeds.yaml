@@ -195,6 +195,66 @@
   category: local
   url: https://www.washingtoncitypaper.com/feed/
 
+- id: local10
+  name: Local 10 (WPLG)
+  category: local
+  url: https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.local10.com%2Farc%2Foutboundfeeds%2Frss%2F
+
+- id: local10-local
+  name: Local 10 (WPLG)
+  category: local
+  url: https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.local10.com%2Farc%2Foutboundfeeds%2Frss%2Fcategory%2Fnews%2Flocal%2F%3FoutputType%3Dxml%26size%3D10
+
+- id: seattle-times
+  name: The Seattle Times
+  category: local
+  url: https://flipboard.com/@TheSeattleTimes.rss
+
+- id: chicago-sun-times
+  name: Chicago Sun-Times
+  category: local
+  url: https://flipboard.com/@chicagosuntimes.rss
+
+- id: gothamist
+  name: Gothamist
+  category: local
+  url: https://flipboard.com/@gothamist.rss
+
+- id: block-club-chicago
+  name: Block Club Chicago
+  category: local
+  url: https://flipboard.com/@BlockClubCh.rss
+
+- id: mission-local
+  name: Mission Local
+  category: local
+  url: https://flipboard.com/@MissionLocal.rss
+
+- id: nbc-miami
+  name: NBC 6 South Florida
+  category: local
+  url: https://flipboard.com/@nbc6southfl/south-florida-news-caksu7nfz.rss
+
+- id: the-city
+  name: The City Reporter
+  category: local
+  url: https://flipboard.com/@TheCityNY.rss
+
+- id: wbez
+  name: WBEZ Chicago
+  category: local
+  url: https://flipboard.com/@WBEZChicago.rss
+
+- id: texas-tribune
+  name: The Texas Tribune
+  category: local
+  url: https://public-api.wordpress.com/rest/v1.1/sites/www.texastribune.org/posts/?number=30&fields=URL,title,date,excerpt
+
+- id: minnpost
+  name: MinnPost
+  category: local
+  url: https://flipboard.com/@MinnPost.rss
+
 # Business
 - id: cnbc
   name: CNBC
@@ -260,6 +320,16 @@
   name: Inc.
   category: business
   url: https://www.inc.com/rss/
+
+- id: yahoo-finance
+  name: Yahoo Finance
+  category: business
+  url: https://flipboard.com/@yahoofinance.rss
+
+- id: nerdwallet
+  name: NerdWallet
+  category: business
+  url: https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.nerdwallet.com%2Fblog%2Ffeed%2F
 
 # Tech
 - id: techcrunch
@@ -387,6 +457,21 @@
   category: tech
   url: https://dev.to/feed
 
+- id: gizmodo
+  name: Gizmodo
+  category: tech
+  url: https://flipboard.com/@gizmodo.rss
+
+- id: the-next-web
+  name: The Next Web
+  category: tech
+  url: https://flipboard.com/@thenextweb.rss
+
+- id: stackoverflow
+  name: Stack Overflow
+  category: tech
+  url: https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fstackoverflow.com%2Ffeeds
+
 # Science
 - id: phys-org
   name: Phys.org
@@ -453,6 +538,11 @@
   name: KFF Health News
   category: health
   url: https://kffhealthnews.org/feed/
+
+- id: endpoints-news
+  name: Endpoints News
+  category: health
+  url: https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.endpts.com%2Ffeed%2F
 
 # Sports
 - id: yahoo-sports
@@ -556,6 +646,16 @@
   category: gaming
   url: https://www.gamespot.com/feeds/mashup/
 
+- id: kotaku
+  name: Kotaku
+  category: gaming
+  url: https://flipboard.com/@kotaku.rss
+
+- id: destructoid
+  name: Destructoid
+  category: gaming
+  url: https://public-api.wordpress.com/rest/v1.1/sites/www.destructoid.com/posts/?number=30&fields=URL,title,date,excerpt
+
 # Entertainment
 - id: variety
   name: Variety
@@ -622,6 +722,11 @@
   category: entertainment
   url: https://tvline.com/feed/
 
+- id: consequence
+  name: Consequence
+  category: entertainment
+  url: https://consequence.net/feed/
+
 # Travel
 - id: view-from-the-wing
   name: View from the Wing
@@ -685,6 +790,11 @@
   name: The Kitchn
   category: lifestyle
   url: https://www.thekitchn.com/main.rss
+
+- id: wirecutter
+  name: Wirecutter
+  category: lifestyle
+  url: https://www.nytimes.com/wirecutter/feed/
 
 # News Sitemaps
 - id: nyt-sitemap

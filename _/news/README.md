@@ -3,7 +3,8 @@
 Local reporting sits alongside national and international headlines in
 this collection of recent English-language news. Specialist publications
 cover business, technology, science, health and education, as well as
-sports, gaming, entertainment, travel, cars and lifestyle.
+sports, gaming, entertainment, travel, cars and lifestyle. Technology
+coverage also includes recent programming questions from Stack Overflow.
 
 ## A day, a week or a month
 
@@ -16,8 +17,12 @@ the feed date refers to the trending topic. The article may be older.
 ## Where stories come from
 
 The [news sources](https://github.com/runcorpus/library/blob/main/_/news/feeds.yaml)
-include RSS and Atom feeds, publisher sitemaps and news links from Google
-Trends. Some feeds supply little more than a headline and a link. Others
+include RSS and Atom feeds, WordPress posts, publisher sitemaps and news
+links from Google Trends. Some feeds reach the collection through Flipboard
+or rss2json. They can lag behind the publisher or carry only a selection
+of its stories.
+
+Some feeds supply little more than a headline and a link. Others
 include summaries, bylines, topics or article text. Search covers those
 details when available, including passages beyond the opening summary.
 
