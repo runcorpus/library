@@ -4,11 +4,6 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
-    inputs:
-      rebuild:
-        description: Rebuild all News windows from feed history with stored bodies
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -58,22 +53,10 @@ jobs:
         run: corpus auth login --github-oidc
 
       - name: Restore published windows
-        if: ${{ !inputs.rebuild }}
         run: |
           corpus add _/news:today
           corpus add _/news:thisweek
           corpus add _/news:thismonth
-
-          # Storage is immutable on resume. Keep the existing setting until
-          # the first manual rebuild publishes the stored-body snapshots.
-          storage=$(corpus list --json | jq -er '
-            [.items[] | select(.ref | startswith("_/news:")) | .labels["source.body"] // "false"]
-            | unique
-            | if length == 1 then .[0] else error("Inconsistent News windows. Run a manual rebuild.") end
-          ')
-          if [[ "$storage" == "false" ]]; then
-            sed -i 's/^BODY store=true$/BODY store=false/' _/news/Corpusfile
-          fi
 
       - name: Poll feeds once
         working-directory: _/news
@@ -100,9 +83,9 @@ jobs:
           fi
           echo "NEWS_STORE_COMMIT=$COMMIT" >> "$GITHUB_ENV"
 
-      - name: Build daily, weekly and monthly windows
+      - name: Resume daily, weekly and monthly windows
         working-directory: _/news
-        run: bun run build --no-poll ${{ inputs.rebuild && '--rebuild' || '' }}
+        run: bun run build --no-poll
 
       - name: Push corpus
         working-directory: _/news
