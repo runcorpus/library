@@ -28,8 +28,9 @@ LABEL name="English Wikipedia" language=en \
 # titles live without advancing the change cursor.
 #
 # Skip redirects and empty pages. Keep the full title in the URL and the
-# extracted article in the body. Use the short description or fall back to
-# the opening text. Limit both metadata fields to 255 Unicode code points.
+# extracted article in the body. Prefer the short description, then opening
+# text. If the lead repeats the title, use the table's row count and named
+# columns. Limit both metadata fields to 255 Unicode code points.
 #
 # Example document (body shortened)
 # {

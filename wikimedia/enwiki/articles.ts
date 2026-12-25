@@ -59,6 +59,35 @@ function shortDescription(document: ReturnType<typeof wtf>) {
   }
 }
 
+// wtf_wikipedia separates tables from prose. Some lists have only their
+// title above the table, and unnamed columns get synthetic keys like col1.
+function tableDescription(document: ReturnType<typeof wtf>) {
+  for (const table of document.tables()) {
+    const rows = table.json();
+    if (!Array.isArray(rows) || !rows.length) continue;
+    const headings = Object.keys(rows[0]).filter(key =>
+      !/^col\d+$/i.test(key) && /\p{L}/u.test(key) && !/[<>[\]{}|]/.test(key));
+    if (headings.length < 2) continue;
+    const columns = new Intl.ListFormat("en").format(headings);
+    return preview(`${rows.length} ${rows.length === 1 ? "entry" : "entries"} with columns for ${columns}.`);
+  }
+}
+
+function articleDescription(document: ReturnType<typeof wtf>, name: string, data: string) {
+  const repeatsTitle = (value: string) => value === name || value === `${name}.`;
+  const native = preview(shortDescription(document));
+  if (native && !repeatsTitle(native)) return native;
+
+  // Later sections (such as See also) can make a title-only lead look distinct.
+  const opening = preview(data);
+  if (opening && repeatsTitle(opening)) return tableDescription(document);
+  if (data.startsWith(name + "\n") || data.startsWith(name + ".\n")) {
+    const lead = preview(document.section(0)?.text({}));
+    if (lead && repeatsTitle(lead)) return tableDescription(document) ?? opening;
+  }
+  return opening;
+}
+
 export function article(title: string, text: string) {
   if (!text.trim() || /^\s*#redirect(?=\s|\[|$)/i.test(text)) return;
   const url = articleUrl(title);
@@ -67,8 +96,7 @@ export function article(title: string, text: string) {
     const data = document.text().trim();
     if (!data) return;
     const name = preview(title);
-    const native = preview(shortDescription(document));
-    const description = native && native !== name ? native : preview(data);
+    const description = name && articleDescription(document, name, data);
     if (!name || !description || description === name) {
       throw new Error("Expected a title and a distinct article description");
     }
