@@ -943,6 +943,201 @@
   category: sports
   url: https://rss.nytimes.com/services/xml/rss/nyt/Sports.xml
 
+- id: thehindu-business
+  name: The Hindu Business
+  category: business
+  url: https://www.thehindu.com/business/feeder/default.rss
+
+- id: thehindu-cities
+  name: The Hindu Cities
+  category: local
+  url: https://www.thehindu.com/news/cities/feeder/default.rss
+
+- id: thehindu-entertainment
+  name: The Hindu Entertainment
+  category: entertainment
+  url: https://www.thehindu.com/entertainment/feeder/default.rss
+
+- id: thehindu-international
+  name: The Hindu International
+  category: general
+  url: https://www.thehindu.com/news/international/feeder/default.rss
+
+- id: thehindu-national
+  name: The Hindu National
+  category: general
+  url: https://www.thehindu.com/news/national/feeder/default.rss
+
+- id: thehindu-sport
+  name: The Hindu Sport
+  category: sports
+  url: https://www.thehindu.com/sport/feeder/default.rss
+
+- id: straitstimes-asia
+  name: The Straits Times Asia
+  category: general
+  url: https://www.straitstimes.com/news/asia/rss.xml
+
+- id: straitstimes-business
+  name: The Straits Times Business
+  category: business
+  url: https://www.straitstimes.com/news/business/rss.xml
+
+- id: straitstimes-life
+  name: The Straits Times Life
+  category: lifestyle
+  url: https://www.straitstimes.com/news/life/rss.xml
+
+- id: straitstimes-singapore
+  name: The Straits Times Singapore
+  category: general
+  url: https://www.straitstimes.com/news/singapore/rss.xml
+
+- id: straitstimes-sport
+  name: The Straits Times Sport
+  category: sports
+  url: https://www.straitstimes.com/news/sport/rss.xml
+
+- id: straitstimes-world
+  name: The Straits Times World
+  category: general
+  url: https://www.straitstimes.com/news/world/rss.xml
+
+- id: abc-news-international
+  name: ABC News International
+  category: general
+  url: https://abcnews.go.com/abcnews/internationalheadlines
+
+- id: abc-news-money
+  name: ABC News Money
+  category: business
+  url: https://abcnews.go.com/abcnews/moneyheadlines
+
+- id: abc-news-sports
+  name: ABC News Sports
+  category: sports
+  url: https://abcnews.go.com/abcnews/sportsheadlines
+
+- id: abc-news-us
+  name: ABC News U.S.
+  category: general
+  url: https://abcnews.go.com/abcnews/usheadlines
+
+- id: nyt-arts
+  name: The New York Times Arts
+  category: entertainment
+  url: https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml
+
+- id: nyt-movies
+  name: The New York Times Movies
+  category: entertainment
+  url: https://rss.nytimes.com/services/xml/rss/nyt/Movies.xml
+
+- id: nyt-opinion
+  name: The New York Times Opinion
+  category: general
+  url: https://rss.nytimes.com/services/xml/rss/nyt/Opinion.xml
+
+- id: nyt-style
+  name: The New York Times Style
+  category: lifestyle
+  url: https://rss.nytimes.com/services/xml/rss/nyt/Style.xml
+
+- id: nyt-travel
+  name: The New York Times Travel
+  category: travel
+  url: https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml
+
+- id: nyt-us
+  name: The New York Times U.S.
+  category: general
+  url: https://rss.nytimes.com/services/xml/rss/nyt/US.xml
+
+- id: nypost-business
+  name: New York Post Business
+  category: business
+  url: https://nypost.com/business/feed/
+
+- id: nypost-entertainment
+  name: New York Post Entertainment
+  category: entertainment
+  url: https://nypost.com/entertainment/feed/
+
+- id: nypost-lifestyle
+  name: New York Post Lifestyle
+  category: lifestyle
+  url: https://nypost.com/lifestyle/feed/
+
+- id: nypost-news
+  name: New York Post News
+  category: general
+  url: https://nypost.com/news/feed/
+
+- id: nypost-opinion
+  name: New York Post Opinion
+  category: general
+  url: https://nypost.com/opinion/feed/
+
+- id: nypost-sports
+  name: New York Post Sports
+  category: sports
+  url: https://nypost.com/sports/feed/
+
+- id: forbes-arts
+  name: Forbes Arts
+  category: entertainment
+  url: https://www.forbes.com/arts/feed/
+
+- id: forbes-consumer-tech
+  name: Forbes Consumer Tech
+  category: tech
+  url: https://www.forbes.com/consumer-tech/feed/
+
+- id: forbes-hollywood-entertainment
+  name: Forbes Hollywood & Entertainment
+  category: entertainment
+  url: https://www.forbes.com/hollywood-entertainment/feed/
+
+- id: forbes-innovation
+  name: Forbes Innovation
+  category: tech
+  url: https://www.forbes.com/innovation/feed/
+
+- id: forbes-media
+  name: Forbes Media
+  category: business
+  url: https://www.forbes.com/media/feed/
+
+- id: bloomberg-business
+  name: Bloomberg Business
+  category: business
+  url: https://feeds.bloomberg.com/business/news.rss
+
+- id: bloomberg-economics
+  name: Bloomberg Economics
+  category: business
+  url: https://feeds.bloomberg.com/economics/news.rss
+
+- id: bloomberg-industries
+  name: Bloomberg Industries
+  category: business
+  url: https://feeds.bloomberg.com/industries/news.rss
+
+- id: bloomberg-markets
+  name: Bloomberg Markets
+  category: business
+  url: https://feeds.bloomberg.com/markets/news.rss
+
+- id: bloomberg-politics
+  name: Bloomberg Politics
+  category: general
+  url: https://feeds.bloomberg.com/politics/news.rss
+
+- id: bloomberg-technology
+  name: Bloomberg Technology
+  category: tech
+  url: https://feeds.bloomberg.com/technology/news.rss
+
 - id: bbc-world
   name: BBC World
   category: general
