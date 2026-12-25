@@ -106,11 +106,16 @@ describe("feeds mapping", () => {
       "date",
       "description",
       "first_seen_at",
+      "published_date",
       "publisher",
       "source",
       "tags",
       "title",
     ]);
+    expect(doc.meta.published_date).toBe("2026-11-24T12:00:00.000Z");
+    expect(toDocument(makeItem({ publishedAt: null, updatedAt: "2026-11-24T13:00:00.000Z" })).meta)
+      .not.toHaveProperty("published_date");
+    expect(toDocument(makeItem({ dateKind: "unspecified" })).meta).not.toHaveProperty("published_date");
     expect(doc.body?.filetype).toBe("txt");
     expect(doc.body?.data_type).toBe("text/plain");
     expect(doc.meta.tags).toEqual(["Economy", "Markets"]);
@@ -290,6 +295,11 @@ describe("feeds mapping", () => {
       "tags",
       "title",
     ]);
+    expect(doc.meta.date).toBe("2026-11-26T17:40:00.000Z");
+    const direct = makeItem({ url: doc.url, publishedAt: null });
+    // Archived Trends rows lack the explicit topic marker.
+    const merged = mergeFeedItems({ ...items[0]!, dateKind: undefined }, direct);
+    expect(toDocument(merged).meta).not.toHaveProperty("published_date");
     expect(doc.meta.tags).toEqual(items[0]!.tags);
     expect(doc.body).toBeUndefined();
   });
@@ -389,6 +399,7 @@ describe("feeds mapping", () => {
       updatedAt: "2026-11-27T09:15:00.000Z",
     });
     const doc = toDocument(items[0]!);
+    expect(doc.meta.published_date).toBe("2026-11-27T08:00:00.000Z");
     expect(doc.meta.description).toContain("NBA, Playoffs");
     expect(doc.meta.description).not.toContain("Arena warmups");
     expect(doc.body).toBeUndefined();
@@ -563,6 +574,8 @@ describe("per-feed JSONL store", () => {
         firstSeenAt: "2026-11-27T08:05:00.000Z",
         updatedAt: "2026-11-27T09:00:00.000Z",
       });
+
+      expect(toDocument(items[0]!).meta.published_date).toBe("2026-11-27T08:00:00.000Z");
 
       const merged = mergeFeedItems(
         makeItem({ summary: "Comments", content: "" }),

@@ -11,6 +11,8 @@ LABEL name="GDELT News" language=en window=24h \
 # web articles by canonical URL and indexes people, organizations, places
 # and themes in the optional body. These facts supply the description or a
 # missing headline. Sparse articles use the source, byline and date for context.
+# Only PAGE_PRECISEPUBTIMESTAMP supplies published_date. The general date
+# falls back to the time GDELT observed the article.
 #
 # stream.ts pins the incoming window in source.pending for retries and
 # advances source.cursor after emitting changes. A URL expires when its
@@ -24,6 +26,7 @@ LABEL name="GDELT News" language=en window=24h \
 #     "title": "Two accused of stealing car batteries from eCabs garage",
 #     "description": "Mentions Marion Camilleri, Clive Aquilina, Office Of The Attorney General, Marsascala, Malta. Themes include health promotion and disease prevention, public health",
 #     "date": "2026-11-27T13:17:00.000Z",
+#     "published_date": "2026-11-27T13:17:00.000Z",
 #     "source": "timesofmalta.com",
 #     "authors": ["Clara Farrugia"]
 #   },

@@ -5,6 +5,7 @@ import {
   canonicalizeUrl,
   fetchFeed,
   loadFeeds,
+  publicationDate,
   usableSummary,
   type FeedItem,
   type FeedSource,
@@ -145,6 +146,9 @@ export function mergeFeedItems(prior: FeedItem, incoming: FeedItem): FeedItem {
     other = winner === incoming ? prior : incoming;
   }
 
+  // Keep the window timestamp when no article date exists, even across feeds.
+  const published = publicationDate(winner) ?? publicationDate(other);
+  const dated = winner.publishedAt ? winner : other;
   const summary = usableSummary(winner.summary)
     ? winner.summary
     : usableSummary(other.summary)
@@ -169,7 +173,8 @@ export function mergeFeedItems(prior: FeedItem, incoming: FeedItem): FeedItem {
     content: winner.content || other.content,
     caption: winner.caption || other.caption,
     publisher,
-    publishedAt: winner.publishedAt ?? other.publishedAt,
+    publishedAt: published ?? dated.publishedAt,
+    dateKind: published || !dated.publishedAt ? undefined : dated.dateKind ?? "topic",
     updatedAt,
     authors: mergeStringLists(winner.authors, other.authors),
     tags: mergeStringLists(winner.tags, other.tags),

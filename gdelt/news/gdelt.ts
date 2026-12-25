@@ -423,6 +423,7 @@ export function toDocument(item: GdeltArticleItem, counts = metadataCounts()) {
     title,
     description,
     date: item.date,
+    ...(item.hasPreciseDate && { published_date: item.date }),
     source: item.source,
     ...(item.authors.length && { authors: item.authors }),
   };

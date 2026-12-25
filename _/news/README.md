@@ -9,8 +9,9 @@ sports, gaming, entertainment, travel, cars and lifestyle.
 
 The default edition covers the past seven days. Two other editions narrow
 the window to the last 24 hours or extend it to 30 days. Each window follows
-the publication time supplied by the feed. When that time is missing, the
-story's first appearance in the collection sets its date.
+the date supplied by the feed, or the first time the story appeared in
+the collection if the feed gives no date. For links from Google Trends,
+the feed date refers to the trending topic. The article may be older.
 
 ## Where stories come from
 

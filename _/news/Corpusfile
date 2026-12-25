@@ -12,8 +12,10 @@ LABEL name="News" language=en \
 # come from the summary, content or tags. Descriptions prefer the summary,
 # then content or feed details. Store longer summaries and article text for
 # snippets. Topics stay searchable in metadata. Omit image captions.
-# If either field is still missing, log the URL and skip that update. Retry
-# from feed history on each build and retain any prior copy until expiry.
+# Only article publication times supply published_date. The general date
+# can also come from a Trends topic or an unspecified feed timestamp.
+# Log updates missing a title or description and retry from feed history
+# on each build. Retain any prior copy until expiry.
 #
 # Resume needs the matching feed history. stream.ts checks the previous URL
 # set against source.urls_sha256, deletes expired URLs and emits the current
@@ -26,6 +28,7 @@ LABEL name="News" language=en \
 #     "title": "Headline",
 #     "description": "Lead summary from the feed",
 #     "date": "2026-11-24T12:00:00.000Z",
+#     "published_date": "2026-11-24T12:00:00.000Z",
 #     "updated_at": "2026-11-24T13:00:00.000Z",
 #     "first_seen_at": "2026-11-24T12:05:00.000Z",
 #     "source": "Associated Press",

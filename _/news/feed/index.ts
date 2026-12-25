@@ -40,6 +40,8 @@ export interface FeedItem {
   authors: string[];
   tags: string[];
   publishedAt: string | null;
+  // A feed timestamp can describe a topic or another event in the record's lifecycle.
+  dateKind?: "topic" | "unspecified";
   updatedAt: string | null;
   firstSeenAt: string;
 }
@@ -262,7 +264,8 @@ function extractRssItems(source: FeedSource, feed: RssFeed.Feed<string>, seenAt:
       (name) => name.toLowerCase() !== source.name.toLowerCase(),
     ) ?? null;
     const modified = Array.isArray(item.dcterms?.modified) ? item.dcterms.modified[0] : item.dcterms?.modified;
-    const publishedAt = toRfc3339(item.pubDate ?? item.dc?.dates?.[0] ?? item.atom?.published);
+    const publishedAt = toRfc3339(item.pubDate) ?? toRfc3339(item.atom?.published);
+    const feedDate = publishedAt ?? toRfc3339(item.dc?.dates?.[0]);
     const updatedAt = toRfc3339(item.atom?.updated ?? modified);
     out.push({
       url,
@@ -277,7 +280,8 @@ function extractRssItems(source: FeedSource, feed: RssFeed.Feed<string>, seenAt:
       caption,
       authors,
       tags,
-      publishedAt,
+      publishedAt: feedDate,
+      dateKind: !publishedAt && feedDate ? "unspecified" : undefined,
       updatedAt,
       firstSeenAt: seenAt,
     });
@@ -411,6 +415,7 @@ export function extractNewsSitemapItems(source: FeedSource, xml: string, seenAt:
     if (existing) {
       if (!existing.title) existing.title = title;
       existing.tags = uniqueStrings([...existing.tags, ...tags]);
+      if (!existing.publishedAt && publishedAt) existing.publishedAt = publishedAt;
       if (!existing.caption && caption) existing.caption = caption;
       if (!existing.updatedAt && updatedAt) existing.updatedAt = updatedAt;
       continue;
@@ -488,6 +493,7 @@ export function extractGoogleTrendsItems(source: FeedSource, xml: string, seenAt
         authors: [],
         tags: uniqueStrings([topic]),
         publishedAt,
+        dateKind: "topic",
         updatedAt: null,
         firstSeenAt: seenAt,
       });
@@ -529,11 +535,18 @@ export function metadataCounts() {
   };
 }
 
+export function publicationDate(item: FeedItem): string | null {
+  // Archived Google Trends rows predate dateKind.
+  if (item.dateKind || item.feedId.startsWith("google-trends-")) return null;
+  return item.publishedAt;
+}
+
 export class MissingNewsMetadata extends Error {}
 
 export function toDocument(item: FeedItem, counts = metadataCounts()) {
   const summary = usableSummary(item.summary);
   const content = usableSummary(item.content);
+  const published = publicationDate(item);
   const nativeTitle = preview(item.title);
   const title = nativeTitle || preview(summary) || preview(content)
     || preview(item.tags.join(", "));
@@ -562,6 +575,7 @@ export function toDocument(item: FeedItem, counts = metadataCounts()) {
     title,
     description,
     ...(item.publishedAt && { date: item.publishedAt }),
+    ...(published && { published_date: published }),
     ...(item.updatedAt && { updated_at: item.updatedAt }),
     first_seen_at: item.firstSeenAt,
     source: item.source,

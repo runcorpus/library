@@ -132,6 +132,7 @@ describe("gdelt/news helpers", () => {
     expect(items).toHaveLength(2);
     expect(parseGkgTsv(tsv, true)).toEqual([items[0]!]);
     const untitled = toDocument(items[1]!);
+    expect(untitled.meta).not.toHaveProperty("published_date");
     expect(untitled.meta.title).toContain("Marsascala");
     expect(untitled.meta.description).toContain("observed by GDELT");
     expect(items[0]).toMatchObject({
@@ -159,7 +160,8 @@ describe("gdelt/news helpers", () => {
 
   test("toDocument keeps lean meta allowlist and indexes entities without quotations", () => {
     const doc = toDocument(makeItem());
-    expect(Object.keys(doc.meta).sort()).toEqual(["authors", "date", "description", "source", "title"]);
+    expect(Object.keys(doc.meta).sort()).toEqual(["authors", "date", "description", "published_date", "source", "title"]);
+    expect(doc.meta.published_date).toBe("2026-11-27T13:17:00.000Z");
     expect(doc.meta.description).toContain("Marsascala, Malta");
     expect(doc.body?.filetype).toBe("txt");
     expect(doc.body?.data_type).toBe("text/plain");
