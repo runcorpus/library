@@ -6,6 +6,7 @@
     "build": "bun build.ts",
     "push": "bash push.sh",
     "poll": "bun feed/poll.ts",
+    "quality": "bun quality.ts",
     "typecheck": "bun check",
     "test": "bun test"
   },

@@ -552,10 +552,10 @@ export function publicationDate(item: FeedItem): string | null {
 
 export class MissingNewsMetadata extends Error {}
 
-export function toDocument(item: FeedItem, counts = metadataCounts()) {
+// The quality report uses this same selection without adding diagnostic fields to public metadata.
+export function selectDescription(item: FeedItem) {
   const summary = usableSummary(item.summary);
   const content = usableSummary(item.content);
-  const published = publicationDate(item);
   const nativeTitle = preview(item.title);
   const title = nativeTitle || preview(summary) || preview(content)
     || preview(item.tags.join(", "));
@@ -563,19 +563,28 @@ export function toDocument(item: FeedItem, counts = metadataCounts()) {
     const candidate = preview(value);
     return candidate.toLowerCase() === title.toLowerCase() ? "" : candidate;
   };
-  const nativeDescription = distinct(summary);
-  let description = nativeDescription || distinct(content);
+  const fromSummary = distinct(summary);
+  let description = fromSummary || distinct(content);
+  let usedTopics = false;
+  const origin = fromSummary ? "summary" : description ? "content" : "fallback";
   if (!description) {
     const outlet = item.publisher || item.source;
     const topics = item.tags.filter(tag => distinct(tag)).slice(0, 5);
+    usedTopics = topics.length > 0;
     const section = item.category === "general" ? "News" : item.category[0]!.toUpperCase() + item.category.slice(1);
     const key = (name: string) => name.replace(/\s+/gu, "").toLowerCase();
     const authors = item.authors.filter(name => key(name) !== key(outlet));
     const context = [topics.join(", ") || section, outlet, authors.join(", "), item.publishedAt?.slice(0, 10)];
     description = distinct(context.filter(Boolean).join(" · "));
   }
+  return { title, nativeTitle, description, origin, usedTopics, summary, content } as const;
+}
+
+export function toDocument(item: FeedItem, counts = metadataCounts()) {
+  const { title, nativeTitle, description, origin, summary, content } = selectDescription(item);
+  const published = publicationDate(item);
   counts.title[!title ? "missing" : nativeTitle ? "native" : "derived"]++;
-  counts.description[!description ? "missing" : nativeDescription ? "native" : "derived"]++;
+  counts.description[!description ? "missing" : origin === "summary" ? "native" : "derived"]++;
   if (!title || !description) {
     const missing = [!title && "title", !description && "description"].filter(Boolean);
     throw new MissingNewsMetadata(`Missing ${missing.join(" and ")} after checking headline, summary, content and feed details`);

@@ -90,3 +90,19 @@ jobs:
       - name: Push corpus
         working-directory: _/news
         run: bun run push
+
+      - name: Evaluate published News descriptions
+        id: quality
+        working-directory: _/news
+        continue-on-error: true
+        run: bun run quality --published --out "$RUNNER_TEMP/news-quality.json"
+
+      - name: Save description quality by publisher
+        if: steps.quality.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: news-quality-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/news-quality.json
+          retention-days: 14
+          if-no-files-found: error
