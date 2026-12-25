@@ -94,7 +94,10 @@ export async function issueMetadata(day: string) {
 }
 
 export function urlFor(day: string, id: string) {
-  if (!/^[A-Z\d]+(?:-[A-Z\d]+)+$/i.test(id)) throw new Error("Invalid GovInfo access ID: " + id);
+  // GovInfo also uses numeric granule IDs, e.g. granule293 on 2006-04-07.
+  if (!/^granule\d+$/.test(id) && !/^[A-Z\d]+(?:-[A-Z\d]+)+$/i.test(id)) {
+    throw new Error("Invalid GovInfo access ID: " + id);
+  }
   return `${origin}/content/pkg/FR-${day}/html/${id}.htm`;
 }
 
