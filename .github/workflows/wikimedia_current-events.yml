@@ -45,9 +45,7 @@ jobs:
       - name: Test
         run: bun run test
 
-      - uses: runcorpus/setup-corpus@56f06e855000c6927fa6c05314bb938788762d34 # v0
-        with:
-          corpus-version: '1.0.0'
+      - uses: runcorpus/setup-corpus@main
 
       - name: Login
         run: corpus auth login --github-oidc
