@@ -21,6 +21,9 @@ Document the source, document mapping and any resume behavior in short
 - For source processing, use TypeScript and Bun. Include `tsconfig.json` and
   `typecheck` (`bun check`). Add `test` (`bun test`) only if the package has tests. See
   [Corpus Index](_/index/Corpusfile) for a resumable `STREAM` producer.
+- Keep temporary build working directories, source caches, and isolated test
+  stores under `.scratch/` (gitignored). Never place temporary files, stores,
+  or credentials inside `.git/`.
 
 ## Documents
 
