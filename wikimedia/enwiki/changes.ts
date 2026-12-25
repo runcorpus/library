@@ -27,6 +27,7 @@ type Query = (params: Params) => Promise<Result>;
 
 // All Action API calls are serial. Count response time toward the start interval.
 let nextRequestAt = 0;
+const maxRetries = 3;
 
 const query: Query = async params => {
   const search = new URLSearchParams({ action: "query", format: "json", formatversion: "2", maxlag: "5", ...params });
@@ -37,17 +38,37 @@ const query: Query = async params => {
       started = performance.now();
     }
     nextRequestAt = started + 350;
-    const response = await fetch(`https://en.wikipedia.org/w/api.php?${search}`, {
-      headers: { "User-Agent": "CorpusLibrary/1.0 (+https://github.com/runcorpus/library)", "Accept-Encoding": "gzip" },
-      signal: AbortSignal.timeout(60_000),
-    });
-    const data: Result = response.ok ? await response.json() : {};
-    if (!response.ok) await response.body?.cancel();
-    if (attempt < 3 && (response.status === 429 || response.status >= 500 ||
+    const backoff = 5000 * 2 ** attempt;
+    const signal = AbortSignal.timeout(60_000);
+    let response: Response | undefined;
+    let data: Result;
+    try {
+      response = await fetch(`https://en.wikipedia.org/w/api.php?${search}`, {
+        headers: { "User-Agent": "CorpusLibrary/1.0 (+https://github.com/runcorpus/library)", "Accept-Encoding": "gzip" },
+        signal,
+      });
+      // The deadline also covers reading the body after headers arrive.
+      data = response.ok ? await response.json() : {};
+      if (!response.ok) await response.body?.cancel();
+    } catch (cause) {
+      const timedOut = signal.aborted || (cause instanceof Error &&
+        (cause.name === "TimeoutError" || ("code" in cause && cause.code === "ETIMEDOUT")));
+      if (!timedOut) throw cause;
+      const operation = params.titles
+        ? `revisions (batch of ${params.titles.split("|").length})`
+        : params.letype ?? params.list;
+      const phase = response ? "reading the body" : "waiting for headers";
+      const message = `Wikipedia API ${operation} timed out ${phase} on attempt ${attempt + 1}`;
+      if (attempt >= maxRetries) throw new Error(message, { cause });
+      console.error(`${message}. Retrying in ${backoff / 1000}s.`);
+      await Bun.sleep(backoff);
+      continue;
+    }
+    if (attempt < maxRetries && (response.status === 429 || response.status >= 500 ||
       data.error?.code === "maxlag" || data.error?.code === "ratelimited")) {
       const retry = response.headers.get("retry-after") ?? "";
       const delay = /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now();
-      await Bun.sleep(Math.max(5000 * 2 ** attempt, delay || 0));
+      await Bun.sleep(Math.max(backoff, delay || 0));
       continue;
     }
     if (!response.ok) throw new Error(`Wikipedia API HTTP ${response.status}`);
