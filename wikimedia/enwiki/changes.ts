@@ -110,9 +110,11 @@ async function changedTitles(request: Query, from: number, cursor: number, targe
   // includes restorations. Always resolve current titles before deleting.
   const logs = { list: "logevents", lestart: start, leend: end, ledir: "newer", lelimit: "500" };
   for await (const row of entries(request, { ...logs, letype: "move", leprop: "title|details|type|timestamp" })) {
-    if (row.actionhidden === true && row.suppressed === true && row.title === undefined && row.params === undefined) {
+    // Wikipedia can withhold both titles with or without the suppression flag.
+    if (row.actionhidden === true && row.title === undefined && row.params === undefined) {
       groups[hourIndex(row.timestamp)].lastSuppressedMove = row.timestamp;
-      console.error(`Suppressed Wikipedia move at ${row.timestamp}. Pending monthly title reconciliation.`);
+      const visibility = row.suppressed ? "Suppressed" : "Hidden";
+      console.error(`${visibility} Wikipedia move at ${row.timestamp}. Pending monthly title reconciliation.`);
       continue;
     }
     if (row.actionhidden && !row.params) throw new Error("Hidden Wikipedia move. Cannot verify both titles.");

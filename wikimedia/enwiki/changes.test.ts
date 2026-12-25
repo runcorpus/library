@@ -22,7 +22,8 @@ test("catch-up reads each changed title once and uses its current state after mo
     if (p.letype === "move") return { query: { logevents: [
       { ...edit("Old name"), params: { target_ns: 0, target_title: "Tea" } },
       { ...edit("Draft:Cocoa"), ns: 118, params: { target_ns: 0, target_title: "Cocoa" } },
-      { actionhidden: true, suppressed: true, timestamp: late },
+      { actionhidden: true, suppressed: true, timestamp: firstHour },
+      { actionhidden: true, timestamp: late },
     ] } };
     if (p.letype === "delete") return { query: { logevents: [edit("Gone"), edit("Restored")] } };
 
@@ -40,7 +41,9 @@ test("catch-up reads each changed title once and uses its current state after mo
   expect(articles.sort()).toEqual(["Cocoa", "Coffee", "Restored", "Tea"]);
   expect(ops).toContainEqual({ op: "delete", url: "https://en.wikipedia.org/wiki/Gone" });
   expect(ops).toContainEqual({ op: "delete", url: "https://en.wikipedia.org/wiki/Old_name" });
-  expect(ops).toContainEqual({ op: "label", labels: { "source.updated_through": firstHour } });
+  expect(ops).toContainEqual({ op: "label", labels: {
+    "source.updated_through": firstHour, "source.last_suppressed_move": firstHour,
+  } });
   expect(ops.at(-1)).toEqual({ op: "label", labels: {
     "source.updated_through": end, "source.last_suppressed_move": late,
   } });
@@ -78,12 +81,12 @@ test("a bounded update advances from the saved cursor and stops at the replicati
   ]);
 });
 
-test("unresolvable hidden moves and deletions stop the window", async () => {
+test("partially hidden moves and hidden deletions stop the window", async () => {
   for (const type of ["move", "delete"]) {
     const run = catchUp(cutoff, cutoff, async p => {
       if (p.curtimestamp) return probe;
       if (!p.letype) return { query: { recentchanges: [] } };
-      const hidden = { ...edit(""), actionhidden: true };
+      const hidden = { ...edit(type === "move" ? "Old name" : ""), actionhidden: true };
       return { query: { logevents: p.letype === type ? [hidden] : [] } };
     });
     await expect(run.next()).rejects.toThrow("Hidden Wikipedia");
