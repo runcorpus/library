@@ -1,0 +1,41 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=all positions=none
+
+LABEL name="Federal Register" region=US language=en \
+  description="Find U.S. agency rules, proposals, notices, presidential documents and corrections by publication date, agency, docket, CFR citation or text."
+
+# Import GovInfo's daily XML from 2000-01-18 through today in Washington, DC.
+# https://www.govinfo.gov/bulkdata/FR lists dated issues and revisions.
+# On resume, check each issue's modification minute across the full archive
+# and backfill missing dates.
+# Commit complete issues and remove superseded URLs on revised dates.
+#
+# Map one document per publication. Resolve conflicting numbers with GovInfo
+# package metadata and use HTML when no unique XML record matches. Use the
+# subject, heading or contents entry, then agency, action and number. Prefer
+# summaries or introductory text, then publication facts. Keep image-only
+# notices as metadata. Corrections have their own URLs.
+#
+# Example document (body shortened)
+# {
+#   "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-12/html/C1-2026-21030.htm",
+#   "meta": {
+#     "title": "AP1000 Design Certification Renewal",
+#     "description": "In rule document 2026-21030 beginning on page 65091 in the issue of Wednesday, October 14, 2026, make the following correction:",
+#     "number": "C1-2026-21030",
+#     "date": "2026-11-12",
+#     "type": "Rule",
+#     "agencies": ["NUCLEAR REGULATORY COMMISSION"],
+#     "cfr": ["10 CFR Part 52"],
+#     "docket": ["[NRC-2026-2377]"],
+#     "rin": ["RIN 3150-AL70"],
+#     "corrects": "2026-21030"
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "Correction\nIn rule document 2026-21030 beginning on page 65091 …"
+#   }
+# }
+STREAM bun stream.ts

@@ -1,0 +1,176 @@
+name: CorpusQA
+evals:
+  - question: >-
+      When the US Forest Service adopted its Roadless Rule in 2001, roughly
+      how many acres did it cover, and what did it generally restrict people
+      from doing there?
+    answer: >-
+      About 58.5 million acres. The rule generally prohibited building or
+      rebuilding roads and harvesting timber, with exceptions.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2001-01-12/html/01-726.htm
+    provenance:
+      sources:
+        - https://www.pew.org/en/research-and-analysis/articles/2026/10/05/us-department-of-agriculture-proposes-eliminating-the-roadless-rule
+      note: >-
+        Pew’s discussion of repealing the rule prompted a question about the
+        land and activities covered by the original protections.
+
+  - question: >-
+      When the US national Do Not Call registry launched in 2003, how long
+      could a seller rely on a past purchase to call me? What if I had only
+      asked for a quote, or had told that seller to stop calling?
+    answer: >-
+      The FTC allowed 18 months after a purchase and three months after an
+      inquiry. A direct request to stop calls overrode either exception.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2003-01-29/html/03-1811.htm
+    provenance:
+      sources:
+        - https://www.washingtonpost.com/archive/business/2003/06/27/questions-and-answers/00f477b8-60e8-43fd-bed9-ef76d43b3ccd/
+      note: >-
+        The Washington Post’s signup guide raised the question of why a
+        registered household might still hear from a seller.
+
+  - question: >-
+      In 2008, did the US give polar bears endangered or threatened status?
+      Was the decision limited to Alaska, and what loss of habitat drove it?
+    answer: >-
+      Threatened throughout their range. The agency found that sea ice was
+      declining across the range and expected that loss to continue.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2008-05-15/html/E8-11105.htm
+    provenance:
+      sources:
+        - https://www.theguardian.com/environment/2008/may/14/climatechange.scienceofclimatechange
+      note: >-
+        The Guardian reported on the dispute over melting Arctic ice. This
+        prompted a check of the scope of the protection.
+
+  - question: >-
+      Under the US passenger protections announced in December 2009, a
+      domestic flight pushes back and then sits on the tarmac. Assuming no
+      safety, security or air traffic exceptions, how long could passengers
+      wait for food and water, and how long could they be kept on board?
+    answer: >-
+      Food and drinking water were due within two hours of leaving the gate.
+      The airline had to offer an opportunity to get off by three hours.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2009-12-30/html/E9-30615.htm
+    provenance:
+      sources:
+        - https://abcnews.com/Travel/BusinessTraveler/dot-imposes-limits-airport-delays/story?id=9390492
+      note: >-
+        ABC News covered passengers stranded during winter travel. A traveler
+        might confuse the deadline for refreshments with the limit on
+        confinement.
+
+  - question: >-
+      Under the FAA’s 2016 rules, could a real estate agent without a remote
+      pilot certificate operate the controls to film a listing if a certified
+      pilot stood by? What weight limit applied with the camera attached?
+    answer: >-
+      Yes, if the qualified remote pilot in command directly supervised the
+      agent and could immediately take control. The drone had to weigh less
+      than 55 pounds at takeoff, including the camera and everything else on
+      board or attached.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2016-06-28/html/2016-15079.htm
+    provenance:
+      sources:
+        - https://www.nar.realtor/drones
+      note: >-
+        The National Association of Realtors discusses aerial photography for
+        property listings. That raises questions about who can fly and how
+        equipment counts.
+
+  - question: >-
+      When President Biden ordered a $15 minimum wage for covered federal
+      contract workers in 2021, how much cash per hour did the order
+      initially require for tipped workers in 2022? When was their cash
+      minimum scheduled to match the full rate?
+    answer: >-
+      At least $10.50 an hour starting January 30, 2022. The cash minimum was
+      to reach 100 percent of the applicable rate on January 1, 2024.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2021-04-30/html/2021-09263.htm
+    provenance:
+      sources:
+        - https://www.hrdive.com/news/biden-mandates-15-minimum-wage-for-federal-contractors/599195/
+      note: >-
+        HR Dive reported that the separate tipped minimum would be phased
+        out. That distinction matters to workers comparing their pay with the
+        headline figure.
+
+  - question: >-
+      A parent is shopping for hearing aids for a 17-year-old with mild
+      hearing loss and a grandparent with severe hearing loss. Under the
+      FDA’s 2022 rule, was the new over-the-counter option intended for
+      either of them?
+    answer: >-
+      Neither. The devices were for people aged 18 or older who perceived
+      mild to moderate hearing loss. The teenager was too young and severe
+      loss was outside the intended range.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2022-08-17/html/2022-17230.htm
+    provenance:
+      sources:
+        - https://www.aarp.org/health/conditions-treatments/otc-hearing-aids/
+      note: >-
+        AARP’s shopping guide prompted a comparison of two relatives who
+        might benefit from different types of hearing care.
+
+  - question: >-
+      On a federal survey following the March 2024 US standards, how could
+      someone who identifies as both Hispanic and Middle Eastern report both
+      backgrounds? Would they answer separate race and ethnicity questions?
+    answer: >-
+      They could select both Hispanic or Latino and Middle Eastern or North
+      African on one combined question. Respondents can select multiple
+      categories.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2024-03-29/html/2024-06469.htm
+    provenance:
+      sources:
+        - https://apnews.com/article/ea8d2cda1d63695d6a4b3029a0706af4
+      note: >-
+        AP described how Census Bureau research captured different ways of
+        identifying. This prompted a question about reporting overlapping
+        identities.
+
+  - question: >-
+      Under the US airline family seating proposal from August 2024, a parent
+      and one 13-year-old book basic economy together. If suitable
+      side-by-side seats are available, could the airline charge extra to put
+      them together or offer seats across the aisle instead?
+    answer: >-
+      No to both. The proposal covered children through age 13 and included
+      basic economy. It called for seats next to each other in the same row
+      with no aisle between them, at no extra cost.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2024-08-09/html/2024-17323.htm
+    provenance:
+      sources:
+        - https://thepointsguy.com/news/biden-administration-family-seating-rule/
+      note: >-
+        The Points Guy reported on parents facing seat selection charges. The
+        scenario tests what a family buying the cheapest fare could expect
+        under the proposal.
+
+  - question: >-
+      A hotel advertises a room for $180 a night, with a mandatory $30 resort
+      fee and a $20 government occupancy tax. Under the FTC rule published in
+      January 2025, what is the lowest total price it could advertise, and
+      what amount must it show before I agree to pay for one night?
+    answer: >-
+      The advertised total must be at least $210 including the resort fee.
+      The hotel may initially exclude the tax but must disclose it and show
+      the $230 final amount before consent to pay.
+    urls:
+      - https://www.govinfo.gov/content/pkg/FR-2025-01-10/html/2024-30293.htm
+    provenance:
+      sources:
+        - https://apnews.com/article/085606d99f137040e9a86e5b1ac04068
+      note: >-
+        AP reported that travelers were surprised by charges at checkout. The
+        hypothetical bill separates a hotel’s own fee from a government tax.

@@ -1,0 +1,17 @@
+{
+  "name": "@library/usagov-federal-register",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t usagov/federal-register:latest",
+    "rebuild": "corpus build -t usagov/federal-register:latest",
+    "push": "corpus push usagov/federal-register:latest --readme",
+    "evals": "corpusevals corpusqa -t usagov/federal-register:latest",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

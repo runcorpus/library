@@ -35,6 +35,14 @@
         "typescript": "^7.0.2",
       },
     },
+    "usagov/federal-register": {
+      "name": "@library/usagov-federal-register",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "usagov/usc": {
       "name": "@library/usagov-usc",
       "devDependencies": {
@@ -72,6 +80,8 @@
     "@library/index": ["@library/index@workspace:_/index"],
 
     "@library/news": ["@library/news@workspace:_/news"],
+
+    "@library/usagov-federal-register": ["@library/usagov-federal-register@workspace:usagov/federal-register"],
 
     "@library/usagov-usc": ["@library/usagov-usc@workspace:usagov/usc"],
 
