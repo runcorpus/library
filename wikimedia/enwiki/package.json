@@ -5,6 +5,7 @@
   "scripts": {
     "build": "corpus build --resume -t wikimedia/enwiki:latest",
     "push": "corpus push wikimedia/enwiki:latest --readme",
+    "evals": "corpusevals -t wikimedia/enwiki:latest",
     "typecheck": "bun check",
     "test": "bun test"
   },
