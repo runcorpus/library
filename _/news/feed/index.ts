@@ -252,8 +252,17 @@ function extractRssItems(source: FeedSource, feed: RssFeed.Feed<string>, seenAt:
     const url = rawLink ? canonicalizeUrl(rawLink) : null;
     const title = stripHtml(item.title);
     if (!url) continue;
-    const summary = stripHtml(item.description);
-    const content = stripHtml(item.content?.encoded);
+    let summary = stripHtml(item.description);
+    let contentHtml = item.content?.encoded;
+    if (source.id === "propublica") {
+      // The feed repeats its attribution footer as the description and opens with a photo.
+      contentHtml = contentHtml?.replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi, " ");
+      if (item.description && /^The post .+ appeared first on ProPublica\s*\.$/i.test(summary)) {
+        contentHtml = contentHtml?.replace(item.description, "");
+        summary = "";
+      }
+    }
+    const content = stripHtml(contentHtml);
     const caption = stripHtml(item.media?.description?.value);
     const authors = uniqueStrings([
       ...(item.authors?.map((author) => author.name) ?? []),
@@ -616,7 +625,7 @@ function parseRetryAfter(header: string | null): number | null {
 
 // Normalize JSON feeds before applying the same mapping as native RSS.
 function extractJsonFeed(source: FeedSource, raw: string, seenAt: string): FeedItem[] {
-  const host = new URL(source.url).hostname;
+  const { hostname: host, pathname } = new URL(source.url);
   const data = JSON.parse(raw);
   let items: RssFeed.Item<string>[];
   if (host === "api.rss2json.com") {
@@ -643,11 +652,31 @@ function extractJsonFeed(source: FeedSource, raw: string, seenAt: string): FeedI
   } else if (host === "public-api.wordpress.com") {
     type Post = { URL: string; title: string; date: string; excerpt: string };
     if (!Array.isArray(data.posts)) throw new Error("Invalid WordPress posts response");
-    items = data.posts.map((post: Post) => ({
+    const posts: Post[] = data.posts;
+    // CalMatters publishes its Spanish edition in the same feed.
+    const selected = source.id === "calmatters"
+      ? posts.filter(post => !new URL(post.URL).pathname.startsWith("/calmatters-en-espanol/"))
+      : posts;
+    items = selected.map(post => ({
       link: post.URL,
       title: post.title,
       pubDate: post.date,
       description: post.excerpt,
+    }));
+  } else if (pathname === "/wp-json/wp/v2/posts") {
+    type Post = {
+      link: string;
+      title: { rendered: string };
+      excerpt: { rendered: string };
+      date_gmt: string;
+    };
+    if (!Array.isArray(data)) throw new Error("Invalid WordPress REST posts response");
+    items = data.map((post: Post) => ({
+      link: post.link,
+      title: post.title.rendered,
+      description: post.excerpt.rendered,
+      // WordPress REST exposes date_gmt as a UTC timestamp without the suffix.
+      pubDate: post.date_gmt + "Z",
     }));
   } else {
     throw new Error(`Unsupported JSON feed: ${source.id}`);
@@ -690,7 +719,7 @@ export async function fetchFeed(source: FeedSource, options: FetchFeedOptions = 
   const rawBytes = new Uint8Array(await response.arrayBuffer());
   const isGzip = rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b;
   const text = new TextDecoder().decode(isGzip ? Bun.gunzipSync(rawBytes) : rawBytes);
-  if (text.trimStart().startsWith("{")) {
+  if (/^\s*(?:\{|\[)/.test(text)) {
     const items = extractJsonFeed(source, text, seenAt);
     return { status: "ok", source, format: "json", etag, lastModified, ms, items };
   }

@@ -74,6 +74,26 @@
   category: general
   url: https://feeds.npr.org/1014/rss.xml
 
+- id: propublica
+  name: ProPublica
+  category: general
+  url: https://www.propublica.org/feeds/propublica/main
+
+- id: time
+  name: TIME
+  category: general
+  url: https://time.com/feed/
+
+- id: the-atlantic
+  name: The Atlantic
+  category: general
+  url: https://www.theatlantic.com/feed/all/
+
+- id: the-economist
+  name: The Economist
+  category: general
+  url: https://www.economist.com/latest/rss.xml
+
 - id: google-trends-us
   name: Google Trends US
   category: general
@@ -254,6 +274,36 @@
   name: MinnPost
   category: local
   url: https://flipboard.com/@MinnPost.rss
+
+- id: calmatters
+  name: CalMatters
+  category: local
+  url: https://public-api.wordpress.com/rest/v1.1/sites/calmatters.org/posts/?number=30&fields=URL,title,date,excerpt
+
+- id: sf-chronicle
+  name: San Francisco Chronicle
+  category: local
+  url: https://flipboard.com/@sfchronicle.rss
+
+- id: sfgate
+  name: SFGATE
+  category: local
+  url: https://www.sfgate.com/rss/feed/Top-News-Stories-595.php
+
+- id: miami-herald
+  name: Miami Herald
+  category: local
+  url: https://flipboard.com/@MiamiHerald.rss
+
+- id: tampa-bay-times
+  name: Tampa Bay Times
+  category: local
+  url: https://www.tampabay.com/arc/outboundfeeds/rss/?outputType=xml
+
+- id: chicago-tribune
+  name: Chicago Tribune
+  category: local
+  url: https://www.chicagotribune.com/wp-json/wp/v2/posts?per_page=30&_fields=link,title,date_gmt,excerpt
 
 # Business
 - id: cnbc
@@ -797,6 +847,11 @@
   url: https://www.nytimes.com/wirecutter/feed/
 
 # News Sitemaps
+- id: tampa-bay-times-sitemap
+  name: Tampa Bay Times
+  category: local
+  url: https://www.tampabay.com/arc/outboundfeeds/news-sitemap/?outputType=xml
+
 - id: nyt-sitemap
   name: The New York Times
   category: general

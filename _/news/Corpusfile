@@ -7,8 +7,10 @@ LABEL name="News" language=en \
 
 # Source: RSS, Atom, WordPress posts, Google Trends and news sitemaps in
 # feeds.yaml. Read syndicated RSS from Flipboard and rss2json using the
-# original article links. rss2json dates are UTC. WordPress dates include
-# the publisher's offset.
+# original article links. rss2json and WordPress REST date_gmt use UTC.
+# WordPress.com dates include the publisher's offset.
+# Exclude the Spanish edition of CalMatters. For ProPublica, remove photo
+# captions and the repeated attribution footer before selecting the lead.
 #
 # feed/poll.ts saves daily feed history. stream.ts merges items by canonical
 # URL within each 24-hour, 7-day or 30-day window. A missing headline can
