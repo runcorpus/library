@@ -1,12 +1,21 @@
 name: wikimedia/enwiki
 
 on:
+  pull_request:
+    paths: [wikimedia/enwiki/**, bun.lock, package.json, .github/actions/prepare-collection/**, .github/workflows/wikimedia_enwiki.yml]
+  push:
+    branches: [main]
+    paths: [wikimedia/enwiki/**, bun.lock, package.json, .github/actions/prepare-collection/**, .github/workflows/wikimedia_enwiki.yml]
   schedule:
     - cron: '47 * * * *'
     # Retry until Wikimedia finishes the monthly page table and the cursor catches up.
     - cron: '17 4 * * *'
   workflow_dispatch:
     inputs:
+      dry_run:
+        description: Check the collection and CLI without building or publishing
+        type: boolean
+        default: false
       minutes:
         description: Maximum minutes of Wikipedia history to process (1–2880)
         type: number
@@ -18,15 +27,32 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-
-concurrency:
-  group: publish-wikimedia-enwiki
-  cancel-in-progress: false
 
 jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || inputs.dry_run
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-collection
+        with:
+          directory: wikimedia/enwiki
+      - if: inputs.dry_run
+        run: corpus --version
+
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.ENWIKI_SCHEDULE_ENABLED == 'true')
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.dry_run) ||
+       (github.event_name == 'schedule' && vars.ENWIKI_SCHEDULE_ENABLED == 'true'))
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: publish-wikimedia-enwiki
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     defaults:
@@ -37,13 +63,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: ./.github/actions/prepare-collection
         with:
-          bun-version: 1.5.0
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run typecheck
-      - run: bun run test
-      - uses: runcorpus/setup-corpus@main
+          directory: wikimedia/enwiki
       - name: Sign in with GitHub OIDC
         run: corpus auth login --github-oidc
 

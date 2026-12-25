@@ -1,21 +1,49 @@
 name: usagov/usc
 
 on:
+  pull_request:
+    paths: [usagov/usc/**, bun.lock, package.json, .github/actions/prepare-collection/**, .github/workflows/usagov_usc.yml]
+  push:
+    branches: [main]
+    paths: [usagov/usc/**, bun.lock, package.json, .github/actions/prepare-collection/**, .github/workflows/usagov_usc.yml]
   schedule:
     - cron: '23 10 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check the collection and CLI without building or publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  id-token: write
-
-concurrency:
-  group: publish-usagov-usc
-  cancel-in-progress: false
 
 jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || inputs.dry_run
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-collection
+        with:
+          directory: usagov/usc
+      - if: inputs.dry_run
+        run: corpus --version
+
   update:
-    if: github.ref == 'refs/heads/main'
+    # Preserve the existing daily refresh unless explicitly disabled.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.dry_run) ||
+       (github.event_name == 'schedule' && vars.USC_SCHEDULE_ENABLED != 'false'))
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: publish-usagov-usc
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -25,13 +53,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: ./.github/actions/prepare-collection
         with:
-          bun-version: 1.5.0
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run typecheck
-
-      - uses: runcorpus/setup-corpus@main
+          directory: usagov/usc
 
       - name: Update USC or repair its README
         shell: bun {0}
