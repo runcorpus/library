@@ -22,6 +22,8 @@ LABEL name="News" language=en \
 # Log updates missing a title or description and retry from feed history
 # on each build. Retain any prior copy until expiry.
 #
+# NEWS_STORE_DIR points to a private news-cache checkout in CI. Restore
+# source.commit there if the current files cannot reproduce a prior window.
 # Resume verifies source.urls_sha256 using the saved source.url_version
 # and feed history. Older snapshots retain RSS tracking keys until the first
 # refresh deletes those aliases and emits the merged articles. Each window

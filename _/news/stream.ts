@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,14 +32,15 @@ export function savedUrlVersion(labels: Labels): UrlVersion {
   return version;
 }
 
-async function archivedWindow(commit: string, hours: number, asOf: Date, version: UrlVersion) {
+async function archivedWindow(store: string, commit: string, hours: number, asOf: Date, version: UrlVersion) {
   if (!gitId.test(commit)) throw new Error("Invalid saved feed-store commit");
+  // Never fall back to the public Library checkout for a private checkpoint.
+  if (!existsSync(join(store, ".git"))) throw new Error("Restore the news-cache checkout to resume this window");
   const dir = await mkdtemp(join(tmpdir(), "news-history-"));
   try {
-    const root = (await Bun.$`git rev-parse --show-toplevel`.text()).trim();
-    const local = await Bun.$`git cat-file -e ${commit + "^{commit}"}`.quiet().nothrow();
-    if (local.exitCode !== 0) await Bun.$`git fetch --depth=1 origin ${commit}`.quiet();
-    await Bun.$`git -C ${root} archive ${commit} | tar -x -C ${dir}`.quiet();
+    const local = await Bun.$`git -C ${store} cat-file -e ${commit + "^{commit}"}`.quiet().nothrow();
+    if (local.exitCode !== 0) await Bun.$`git -C ${store} fetch --depth=1 origin ${commit}`.quiet();
+    await Bun.$`git -C ${store} archive ${commit} | tar -x -C ${dir}`.quiet();
     return await readWindow(dir, hours, asOf, version);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -69,7 +71,7 @@ export async function prepareWindow(
     const saved = labels["source.commit"];
     let matches = urlDigest(prior) === digest;
     if (!matches && saved) {
-      prior = await archivedWindow(saved, hours, then, priorVersion);
+      prior = await archivedWindow(store, saved, hours, then, priorVersion);
       matches = urlDigest(prior) === digest;
     }
     if (!matches) {
