@@ -17,8 +17,8 @@ story's first appearance in the collection sets its date.
 The [news sources](https://github.com/runcorpus/library/blob/main/_/news/feeds.yaml)
 include RSS and Atom feeds, publisher sitemaps and news links from Google
 Trends. Some feeds supply little more than a headline and a link. Others
-include summaries, bylines, captions or article text, all of which are
-searchable when available.
+include summaries, bylines, topics or article text. Search covers those
+details when available, including passages beyond the opening summary.
 
 Stories that share the same article URL appear once, with a link to the
 original reporting.

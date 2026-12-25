@@ -8,6 +8,7 @@ const { values } = parseArgs({
     store: { type: "string" },
     now: { type: "string" },
     "no-poll": { type: "boolean" },
+    rebuild: { type: "boolean" },
   },
 });
 
@@ -20,8 +21,9 @@ const asOf = now.toISOString();
 const store = resolveStoreDir(values.store);
 if (!values["no-poll"]) console.error(await pollIntoStore(store, undefined, now));
 
+const resume = values.rebuild ? [] : ["--resume"];
 for (const tag of tags) {
-  await Bun.$`corpus build --resume -t _/news:${tag}`.env({
+  await Bun.$`corpus build ${resume} -t _/news:${tag}`.env({
     ...process.env,
     NEWS_STORE_DIR: store,
     NEWS_WINDOW: tag,

@@ -84,7 +84,7 @@ export async function prepareWindow(
 }
 
 if (import.meta.main) {
-  const { sha256, labels } = JSON.parse(await Bun.stdin.text());
+  const { sha256, labels, config } = JSON.parse(await Bun.stdin.text());
   const tag = process.env.NEWS_WINDOW;
   if (!isWindowName(tag)) throw new Error(`Set NEWS_WINDOW to one of: ${Object.keys(windows).join(", ")}`);
   if (sha256 !== "0".repeat(64) && !labels["source.as_of"]) {
@@ -112,7 +112,7 @@ if (import.meta.main) {
   // At any automatic checkpoint, the saved window must cover every live URL.
   // Finish deletions under the old label, then switch before the first insert.
   for (const url of batch.expired) await emit({ op: "delete", url });
-  await emit({ op: "label", labels: batch.labels });
+  await emit({ op: "label", labels: { ...batch.labels, "source.body": String(config.body) } });
   for (const document of documents) await emit(document);
   console.error(JSON.stringify({ tag, asOf: now, deleted: batch.expired.length, items: documents.length, skipped }));
 }

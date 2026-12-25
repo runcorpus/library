@@ -536,13 +536,13 @@ export function toDocument(item: FeedItem, counts = metadataCounts()) {
   const content = usableSummary(item.content);
   const nativeTitle = preview(item.title);
   const title = nativeTitle || preview(summary) || preview(content)
-    || preview(item.caption) || preview(item.tags.join(", "));
+    || preview(item.tags.join(", "));
   const distinct = (value: string) => {
     const candidate = preview(value);
     return candidate.toLowerCase() === title.toLowerCase() ? "" : candidate;
   };
   const nativeDescription = distinct(summary);
-  let description = nativeDescription || distinct(content) || distinct(item.caption);
+  let description = nativeDescription || distinct(content);
   if (!description) {
     const outlet = item.publisher || item.source;
     const topics = item.tags.filter(tag => distinct(tag)).slice(0, 5);
@@ -556,7 +556,7 @@ export function toDocument(item: FeedItem, counts = metadataCounts()) {
   counts.description[!description ? "missing" : nativeDescription ? "native" : "derived"]++;
   if (!title || !description) {
     const missing = [!title && "title", !description && "description"].filter(Boolean);
-    throw new MissingNewsMetadata(`Missing ${missing.join(" and ")} after checking headline, summary, content, caption and feed details`);
+    throw new MissingNewsMetadata(`Missing ${missing.join(" and ")} after checking headline, summary, content and feed details`);
   }
   const meta = {
     title,
@@ -568,16 +568,12 @@ export function toDocument(item: FeedItem, counts = metadataCounts()) {
     ...(item.publisher && { publisher: item.publisher }),
     category: item.category,
     ...(item.authors.length && { authors: item.authors }),
+    ...(item.tags.length && { tags: item.tags }),
   };
 
   const sections: string[] = [];
-  if (item.title && title !== item.title) sections.push(item.title);
   if (summary && summary !== description && summary !== title && !content.includes(summary)) sections.push(summary);
-  if (content && content !== description) sections.push(content);
-  if (item.caption && item.caption !== description && !sections.some((section) => section.includes(item.caption))) {
-    sections.push(item.caption);
-  }
-  if (item.tags.length) sections.push(item.tags.join(", "));
+  if (content && content !== description && content !== title) sections.push(content);
 
   return {
     url: item.url,

@@ -96,6 +96,7 @@ describe("feeds mapping", () => {
       makeItem({
         summary: "Lead paragraph.",
         content: "Lead paragraph. Full article body continues here.",
+        caption: "Photo: Photographer",
         publisher: "Associated Press",
       }),
     );
@@ -107,11 +108,13 @@ describe("feeds mapping", () => {
       "first_seen_at",
       "publisher",
       "source",
+      "tags",
       "title",
     ]);
     expect(doc.body?.filetype).toBe("txt");
     expect(doc.body?.data_type).toBe("text/plain");
-    expect(doc.body?.data).toBe("Lead paragraph. Full article body continues here.\nEconomy, Markets");
+    expect(doc.meta.tags).toEqual(["Economy", "Markets"]);
+    expect(doc.body?.data).toBe("Lead paragraph. Full article body continues here.");
     expect(doc.body?.data).not.toContain("Jane Doe");
     expect(doc.body?.data).not.toContain("The New York Times");
 
@@ -122,7 +125,7 @@ describe("feeds mapping", () => {
     expect(desc.length).toBeGreaterThan(255);
     expect(desc.endsWith("…")).toBe(true);
     expect(desc).not.toMatch(/\s…$/);
-    expect(truncated.body?.data).toContain(longSummary);
+    expect(truncated.body?.data).toBe(longSummary);
     expect(toDocument(makeItem({ summary: "A developing story…", content: "", tags: [] })).body).toBeUndefined();
 
     const fallbackDoc = toDocument(
@@ -135,7 +138,7 @@ describe("feeds mapping", () => {
 
     const lobstersDoc = toDocument(makeItem({ summary: "Comments", content: "" }));
     expect(lobstersDoc.meta.description).toContain("Economy, Markets");
-    expect(lobstersDoc.body?.data).toBe("Economy, Markets");
+    expect(lobstersDoc.body).toBeUndefined();
 
     const hnDoc = toDocument(
       makeItem({
@@ -144,7 +147,7 @@ describe("feeds mapping", () => {
       }),
     );
     expect(hnDoc.meta.description).toContain("The New York Times");
-    expect(hnDoc.body?.data).toBe("Economy, Markets");
+    expect(hnDoc.body).toBeUndefined();
   });
 
   test("resuming expires by URL, keeps the cutoff, and treats late arrivals as new", async () => {
@@ -284,9 +287,11 @@ describe("feeds mapping", () => {
       "first_seen_at",
       "publisher",
       "source",
+      "tags",
       "title",
     ]);
-    expect(doc.body?.data).toContain("topic alpha & beta, topic gamma");
+    expect(doc.meta.tags).toEqual(items[0]!.tags);
+    expect(doc.body).toBeUndefined();
   });
 
   test("extractNewsSitemapItems handles standard and custom prefixes, filtering, and duplicate URLs", () => {
@@ -383,6 +388,10 @@ describe("feeds mapping", () => {
       publishedAt: "2026-11-27T08:00:00.000Z",
       updatedAt: "2026-11-27T09:15:00.000Z",
     });
+    const doc = toDocument(items[0]!);
+    expect(doc.meta.description).toContain("NBA, Playoffs");
+    expect(doc.meta.description).not.toContain("Arena warmups");
+    expect(doc.body).toBeUndefined();
   });
 });
 
