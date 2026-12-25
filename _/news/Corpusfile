@@ -22,9 +22,10 @@ LABEL name="News" language=en \
 # Log updates missing a title or description and retry from feed history
 # on each build. Retain any prior copy until expiry.
 #
-# Resume needs the matching feed history. stream.ts checks the previous URL
-# set against source.urls_sha256, deletes expired URLs and emits the current
-# window. Each window tracks its own source.as_of timestamp.
+# Resume verifies source.urls_sha256 using the saved source.url_version
+# and feed history. Older snapshots retain RSS tracking keys until the first
+# refresh deletes those aliases and emits the merged articles. Each window
+# tracks its own source.as_of timestamp.
 #
 # Example document
 # {

@@ -2,7 +2,7 @@ import { appendFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { selectDescription, type FeedItem } from "./feed";
 import { resolveStoreDir } from "./feed/poll";
-import { isWindowName, prepareWindow, windows } from "./stream";
+import { isWindowName, prepareWindow, savedUrlVersion, windows } from "./stream";
 
 function counts() {
   return {
@@ -131,7 +131,8 @@ if (import.meta.main) {
     const snapshot = snapshots.find(s => s.ref === "_/news:" + tag);
     if (values.published && !snapshot) throw new Error(`Missing published tag: ${tag}`);
     const asOf = snapshot ? new Date(snapshot.labels["source.as_of"]) : now;
-    const batch = await prepareWindow(tag, store, asOf, {}, process.env.NEWS_STORE_COMMIT);
+    const version = snapshot && savedUrlVersion(snapshot.labels);
+    const batch = await prepareWindow(tag, store, asOf, {}, process.env.NEWS_STORE_COMMIT, version);
     if (snapshot) {
       const keys = ["source.commit", "source.urls_sha256", "window"] as const;
       if (!batch.labels["source.commit"] || keys.some(key => batch.labels[key] !== snapshot.labels[key])) {

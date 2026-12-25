@@ -2,6 +2,7 @@ import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
   FeedHttpError,
+  URL_VERSION,
   canonicalizeUrl,
   fetchFeed,
   loadFeeds,
@@ -9,6 +10,7 @@ import {
   usableSummary,
   type FeedItem,
   type FeedSource,
+  type UrlVersion,
 } from "./index";
 
 export interface FeedCursor {
@@ -254,6 +256,7 @@ export async function readWindow(
   storeDir: string,
   windowHours: number,
   now = new Date(),
+  version: UrlVersion = URL_VERSION,
 ): Promise<FeedItem[]> {
   const cutoffMs = now.getTime() - windowHours * 3_600_000;
   const feedIds = await listFeedIds(storeDir);
@@ -268,7 +271,7 @@ export async function readWindow(
         if (!Number.isFinite(tsMs) || tsMs < cutoffMs || tsMs > now.getTime()) continue;
         // A late arrival must not appear when replaying an earlier window.
         if (Date.parse(rawItem.firstSeenAt) > now.getTime()) continue;
-        const url = canonicalizeUrl(rawItem.url) ?? rawItem.url;
+        const url = canonicalizeUrl(rawItem.url, version) ?? rawItem.url;
         const item = url === rawItem.url ? rawItem : { ...rawItem, url };
         const prior = deduped.get(item.url);
         if (!prior) {

@@ -182,7 +182,27 @@ export function isShoppingSitemapUrl(url: string): boolean {
   }
 }
 
-export function canonicalizeUrl(raw: string): string | null {
+export const URL_VERSION = "2";
+export type UrlVersion = "1" | typeof URL_VERSION;
+
+// Only these publisher-specific values identify the RSS copy of an article.
+function isRssTracking(host: string, key: string, value: string): boolean {
+  switch (host.replace(/^www\./, "")) {
+    case "bbc.com":
+    case "bbc.co.uk":
+      return (key === "at_medium" || key === "at_campaign") && value.toLowerCase() === "rss";
+    case "aljazeera.com":
+      return key === "traffic_source" && value === "rss";
+    case "ft.com":
+      return key === "syn-25a6b1a6" && value === "1";
+    case "marketwatch.com":
+      return key === "mod" && value === "mw_rss_topstories";
+    default:
+      return false;
+  }
+}
+
+export function canonicalizeUrl(raw: string, version: UrlVersion = URL_VERSION): string | null {
   try {
     const parsed = new URL(raw.trim());
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
@@ -199,10 +219,12 @@ export function canonicalizeUrl(raw: string): string | null {
       parsed.pathname = parsed.pathname.replace(/\/+$/, "") || "/";
     }
     parsed.hash = "";
-    for (const key of [...parsed.searchParams.keys()]) {
+    for (const [key, value] of [...parsed.searchParams]) {
       const lower = key.toLowerCase();
       if (lower.startsWith("utm_") || TRACKING_PARAMS.has(lower)) {
         parsed.searchParams.delete(key);
+      } else if (version === "2" && isRssTracking(host, key, value)) {
+        parsed.searchParams.delete(key, value);
       }
     }
     return parsed.href;

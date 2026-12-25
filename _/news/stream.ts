@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { metadataCounts, MissingNewsMetadata, toDocument, type FeedItem } from "./feed";
+import { metadataCounts, MissingNewsMetadata, toDocument, URL_VERSION, type FeedItem, type UrlVersion } from "./feed";
 import { readWindow, resolveStoreDir } from "./feed/poll";
 
 export const windows = {
@@ -24,7 +24,14 @@ function urlDigest(items: FeedItem[]): string {
   return Bun.SHA256.hash(JSON.stringify(urls), "hex");
 }
 
-async function archivedWindow(commit: string, hours: number, asOf: Date) {
+// Snapshots before version 2 still have separate RSS and sitemap URL keys.
+export function savedUrlVersion(labels: Labels): UrlVersion {
+  const version = labels["source.url_version"] ?? "1";
+  if (version !== "1" && version !== URL_VERSION) throw new Error(`Unknown News URL version: ${version}`);
+  return version;
+}
+
+async function archivedWindow(commit: string, hours: number, asOf: Date, version: UrlVersion) {
   if (!gitId.test(commit)) throw new Error("Invalid saved feed-store commit");
   const dir = await mkdtemp(join(tmpdir(), "news-history-"));
   try {
@@ -32,7 +39,7 @@ async function archivedWindow(commit: string, hours: number, asOf: Date) {
     const local = await Bun.$`git cat-file -e ${commit + "^{commit}"}`.quiet().nothrow();
     if (local.exitCode !== 0) await Bun.$`git fetch --depth=1 origin ${commit}`.quiet();
     await Bun.$`git -C ${root} archive ${commit} | tar -x -C ${dir}`.quiet();
-    return await readWindow(dir, hours, asOf);
+    return await readWindow(dir, hours, asOf, version);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -44,6 +51,7 @@ export async function prepareWindow(
   now: Date,
   labels: Labels,
   commit = "",
+  version: UrlVersion = URL_VERSION,
 ) {
   const { hours, label } = windows[tag];
   if (labels.window && labels.window !== label) throw new Error("Cannot resume a different news window");
@@ -56,11 +64,12 @@ export async function prepareWindow(
     if (!Number.isFinite(then.getTime()) || then > now || !digest) {
       throw new Error("Invalid news checkpoint or clock moved backwards");
     }
-    prior = await readWindow(store, hours, then);
+    const priorVersion = savedUrlVersion(labels);
+    prior = await readWindow(store, hours, then, priorVersion);
     const saved = labels["source.commit"];
     let matches = urlDigest(prior) === digest;
     if (!matches && saved) {
-      prior = await archivedWindow(saved, hours, then);
+      prior = await archivedWindow(saved, hours, then, priorVersion);
       matches = urlDigest(prior) === digest;
     }
     if (!matches) {
@@ -68,7 +77,7 @@ export async function prepareWindow(
     }
   }
 
-  const items = await readWindow(store, hours, now);
+  const items = await readWindow(store, hours, now, version);
   if (!items.length) throw new Error(`Refusing to publish an empty ${label} news window`);
   const urls = new Set(items.map(({ url }) => url));
   return {
@@ -77,6 +86,7 @@ export async function prepareWindow(
     labels: {
       window: label,
       "source.as_of": now.toISOString(),
+      "source.url_version": version,
       "source.urls_sha256": urlDigest(items),
       "source.commit": commit,
     },

@@ -89,6 +89,17 @@ describe("feeds mapping", () => {
     expect(canonicalizeUrl("https://abcnews.go.com/Politics/story/")).toBe(
       "https://abcnews.com/Politics/story",
     );
+    expect(canonicalizeUrl("https://www.aljazeera.com/story?traffic_source=rss&id=42"))
+      .toBe("https://www.aljazeera.com/story?id=42");
+    expect(canonicalizeUrl("https://www.ft.com/content/article?syn-25a6b1a6=1"))
+      .toBe("https://www.ft.com/content/article");
+    expect(canonicalizeUrl("https://www.marketwatch.com/story/a?mod=mw_rss_topstories"))
+      .toBe("https://www.marketwatch.com/story/a");
+    for (const url of [
+      "https://example.com/story?traffic_source=rss&mod=mw_rss_topstories",
+      "https://www.marketwatch.com/story/a?mod=other",
+      "https://www.bbc.com/news/story?at_medium=display_ad&at_campaign=other",
+    ]) expect(canonicalizeUrl(url)).toBe(url);
   });
 
   test("toDocument keeps allowlisted meta and avoids duplicating summary inside content", () => {
@@ -586,7 +597,7 @@ describe("per-feed JSONL store", () => {
       await upsertFeedItems(dir, "bbc-news", [
         makeItem({
           feedId: "bbc-news",
-          url: "https://www.bbc.co.uk/news/articles/c123/",
+          url: "https://www.bbc.co.uk/news/articles/c123/?at_medium=RSS&at_campaign=rss",
           source: "BBC News",
           summary: "BBC RSS summary.",
           tags: ["World"],
@@ -615,6 +626,19 @@ describe("per-feed JSONL store", () => {
         summary: "BBC RSS summary.",
         tags: ["UK", "World"],
       });
+
+      // An existing snapshot has both keys. Delete only the tracked one on first resume.
+      const tracked = "https://www.bbc.com/news/articles/c123?at_medium=RSS&at_campaign=rss";
+      const oldUrls = [items[0]!.url, bbcMerged[0]!.url, tracked].sort();
+      const migrated = await prepareWindow("today", dir, now, {
+        "source.as_of": now.toISOString(),
+        "source.urls_sha256": Bun.SHA256.hash(JSON.stringify(oldUrls), "hex"),
+      });
+      expect(migrated.expired).toEqual([tracked]);
+      expect(migrated.items).toHaveLength(2);
+      const replay = await prepareWindow("today", dir, now, migrated.labels);
+      expect(replay.expired).toEqual([]);
+      expect(replay.items).toEqual(migrated.items);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
