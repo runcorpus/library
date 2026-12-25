@@ -59,12 +59,22 @@ test("extreme percentage precision cannot abort extraction", () => {
   expect(doc?.body.data).toBe("Rate: 50%.");
 });
 
-test("missing or uninformative short descriptions use the article opening", () => {
+test("missing or uninformative short descriptions use the opening, then table headings", () => {
   for (const template of ["", "{{Short description|None}}", "{{Short description|Tea}}"]) {
     const doc = article("Tea", template + "\nTea is a drink.");
     expect(doc?.meta).toEqual({ title: "Tea", description: "Tea is a drink." });
     expect(doc?.body.data).toBe("Tea is a drink.");
   }
+  const table = "{| class=\"wikitable\"\n! Fellow !! Field of Study\n|-\n| A || Music\n|-\n| B || History\n|}";
+  for (const lead of ["Fellows", "Fellows."]) {
+    const doc = article("Fellows", `{{Short description|None}}\n'''${lead}'''\n\n${table}`);
+    expect(doc?.meta.description).toBe("2 entries with columns for Fellow and Field of Study.");
+    expect(doc?.body.data).toBe(lead);
+  }
+  const related = article("Fellows", `Fellows\n\n${table}\n\n==See also==\n* [[Fellowships]]`);
+  expect(related?.meta.description).toBe("2 entries with columns for Fellow and Field of Study.");
+  expect(related?.body.data).toContain("Fellowships");
+  expect(() => article("Tea", "Tea\n\n{|\n| A || B\n|}")).toThrow("distinct article description");
   expect(() => article("Tea", "Tea")).toThrow("https://en.wikipedia.org/wiki/Tea");
 });
 
