@@ -27,7 +27,7 @@ async function download(source: Source) {
         await Bun.sleep(30000);
       }
     }
-    const result = await Bun.spawn(["curl","-fsSL","--retry","4","-o",path+".part", source.url], {stderr:"inherit"}).exited;
+    const result = await Bun.spawn(["curl","--http1.1","-fsSL","--retry","3","--retry-all-errors","--retry-delay","60","-o",path+".part", source.url], {stderr:"inherit"}).exited;
     if (result !== 0) throw Error("Download failed: "+source.url);
     await rename(path+".part",path);
   }
@@ -140,7 +140,7 @@ export async function prepare(source: Source) {
       const [tx,award,date,modification,amount,agency,funding,purpose,detail,url,id,type,product,code,uri,face,subsidy] = indexes.map(i=>row[i]);
       if (contract && code==="IDV" && award.startsWith("CONT_IDV_")) { excluded++; continue; }
       if (!tx || !award.startsWith(contract?"CONT_AWD_":"ASST_") ||
-          url!=="https://www.usaspending.gov/award/"+award+"/" ||
+          decodeURIComponent(url)!=="https://www.usaspending.gov/award/"+award+"/" ||
           !/^\d{4}-\d\d-\d\d$/.test(date) || date<(source.year-1)+"-10-01" ||
           date>source.year+"-09-30" || date>through || /[\t\n\r]/.test(award+tx)) {
         throw Error("Unexpected award, URL or action date "+JSON.stringify({tx,award,date,url}));
@@ -148,7 +148,7 @@ export async function prepare(source: Source) {
       const value = amount ? cents(amount) : null;
       net+=BigInt(value??0);
       const loan = !contract && (code==="07" || code==="08");
-      const record = {award,tx,date,modification,amount:value,agency,funding,purpose,detail,
+      const record = {award,url,tx,date,modification,amount:value,agency,funding,purpose,detail,
         id:id||uri||"", type:type||(contract?"Federal contract":assistance[code]||"Financial assistance"),product,
         ...(loan && {face:face?cents(face):null,subsidy:subsidy?cents(subsidy):null})};
       const n=Bun.hash.crc32(award)%partitions;

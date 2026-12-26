@@ -4,7 +4,7 @@ import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 
 type Action = {
-  award: string; tx: string; id: string; date: string; modification: string;
+  award: string; url?: string; tx: string; id: string; date: string; modification: string;
   type: string; agency: string; funding: string; amount: number | null; face?: number | null; subsidy?: number | null;
   purpose: string; detail: string; product: string;
 };
@@ -72,7 +72,7 @@ export function document(rows: Action[]) {
   });
   if (base && base !== summary && !details.includes(base)) history.unshift(base);
   return {
-    url: "https://www.usaspending.gov/award/" + first.award + "/",
+    url: first.url ?? "https://www.usaspending.gov/award/" + first.award + "/",
     meta: {
       title: name, description: summary, award_id: id, award_type: type,
       awarding_agency: agency || undefined, funding_agencies: [...new Set(rows.map(r => plain(r.funding)).filter(Boolean))],
