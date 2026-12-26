@@ -1,0 +1,21 @@
+{
+  "name": "@library/usagov-sec-companyfacts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "download": "bun download.ts",
+    "resume": "corpus build --resume -t usagov/sec-companyfacts:latest",
+    "build": "bun run download && corpus build -t usagov/sec-companyfacts:latest",
+    "push": "corpus push usagov/sec-companyfacts:latest --readme",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "@types/yauzl": "^3.4.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "yauzl": "^3.4.0"
+  }
+}

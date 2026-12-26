@@ -1,0 +1,44 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=all positions=none
+
+LABEL name="SEC Company Facts" region=US language=en \
+  description="Search reported financial measures by company, ticker, filing, accounting concept, unit and reporting period."
+
+# Join the SEC nightly Company Facts and Submissions ZIPs by CIK.
+# Use the archive filename and Submissions profile when the inline CIK is missing.
+# https://www.sec.gov/search-filings/edgar-application-programming-interfaces
+# One EDGAR filing index per issuer and accession. Store distinct reported
+# observations as tab-separated text. Count and exclude issuers with no facts.
+# Fresh snapshots include corrections and withdrawals. Resume only against
+# identical archive hashes, after the last fully checkpointed issuer.
+# Exclude the orphaned SEC test filing 0001695562-26-200010.
+# Example document (body shortened)
+# {
+#   "url": "https://www.sec.gov/Archives/edgar/data/320193/000119312509153165/0001193125-09-153165-index.htm",
+#   "meta": {
+#     "title": "Apple Inc. · 10-Q · 2009-07-22",
+#     "description": "Filing with 174 reported financial facts for CIK 0000320193. SEC accession 0001193125-09-153165.",
+#     "cik": "0000320193",
+#     "company": "Apple Inc.",
+#     "tickers": [
+#       "AAPL"
+#     ],
+#     "otherNames": [
+#       "APPLE INC",
+#       "APPLE COMPUTER INC",
+#       "APPLE COMPUTER INC/ FA"
+#     ],
+#     "form": "10-Q",
+#     "filed": "2009-07-22",
+#     "accession": "0001193125-09-153165",
+#     "amended": false,
+#     "facts": 174
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "Concept\tLabel\tUnit\tValue\tStart\tEnd\tFiscal year\tFiscal period\tFrame\ndei:EntityCommonStockSharesOutstanding\tEntity Common Stock, Shares Outstanding\tshares\t895816758\t\t2009-06-27\t2009\tQ3\tCY2009Q2I\n…"
+#   }
+# }
+STREAM bun stream.ts
