@@ -3,7 +3,7 @@
  * Deterministic validator for Library collections (Corpusfile, emitted records
  * from INGEST or STREAM, and README.md discovery rules).
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -39,7 +39,7 @@ export type IssueSeverity = "error" | "warning";
 
 export type CheckIssue = {
   severity: IssueSeverity;
-  scope: "corpusfile" | "records" | "readme";
+  scope: "corpusfile" | "records" | "readme" | "stream";
   message: string;
   location?: string;
 };
@@ -664,6 +664,70 @@ export function loadIngestRecords(collectionDir: string, patterns: string[]): {
   return { records, parseIssues };
 }
 
+const STDIN_RESUME_PATTERN = /\b(?:Bun\.stdin|process\.stdin|readFileSync\s*\(\s*0\b|\/dev\/stdin|stdin\.text)\b/;
+
+export function checkStreamLayout(collectionDir: string, corpusfile: ParsedCorpusfile): CheckIssue[] {
+  if (!corpusfile.streamCommand) return [];
+  const issues: CheckIssue[] = [];
+
+  const downloadFile = join(collectionDir, "download.ts");
+  let hasDownloadScript = existsSync(downloadFile);
+  let downloadLocation = "download.ts";
+  const pkgPath = join(collectionDir, "package.json");
+  if (!hasDownloadScript && existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { scripts?: Record<string, unknown> };
+      if (pkg.scripts && typeof pkg.scripts.download === "string") {
+        hasDownloadScript = true;
+        downloadLocation = "package.json";
+      }
+    } catch {
+      // Ignore malformed package.json here; handled by package tooling.
+    }
+  }
+  if (hasDownloadScript) {
+    issues.push({
+      severity: "warning",
+      scope: "stream",
+      location: downloadLocation,
+      message:
+        "STREAM collection has a separate download script; prefer stream-through partition-by-partition ingestion inside stream.ts without pre-downloading the full dataset.",
+    });
+  }
+
+  const commandTokens = corpusfile.streamCommand.split(/\s+/);
+  const entryToken = commandTokens.find((t) => /\.(?:ts|mts|js|mjs)$/.test(t));
+  const entryFile = entryToken && existsSync(join(collectionDir, entryToken))
+    ? entryToken
+    : existsSync(join(collectionDir, "stream.ts"))
+      ? "stream.ts"
+      : undefined;
+
+  if (entryFile) {
+    const tsFiles = readdirSync(collectionDir, { withFileTypes: true })
+      .filter((e) => e.isFile() && /\.(?:ts|mts|js|mjs)$/.test(e.name) && !e.name.includes(".test."))
+      .map((e) => e.name);
+    const readsStdin = tsFiles.some((name) => {
+      try {
+        return STDIN_RESUME_PATTERN.test(readFileSync(join(collectionDir, name), "utf8"));
+      } catch {
+        return false;
+      }
+    });
+    if (!readsStdin) {
+      issues.push({
+        severity: "warning",
+        scope: "stream",
+        location: entryFile,
+        message:
+          "STREAM producer does not appear to read stdin resume context ({ sha256, labels }); STREAM collections should be resumable and incremental by default.",
+      });
+    }
+  }
+
+  return issues;
+}
+
 export function checkCollection(options: {
   collectionDir: string;
   collectionId?: string;
@@ -682,6 +746,7 @@ export function checkCollection(options: {
   } else {
     corpusfile = parseCorpusfile(readFileSync(corpusfilePath, "utf8"));
     issues.push(...checkCorpusfile(corpusfile));
+    issues.push(...checkStreamLayout(collectionDir, corpusfile));
   }
 
   const readmePath = join(collectionDir, "README.md");

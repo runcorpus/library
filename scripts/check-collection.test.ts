@@ -152,4 +152,43 @@ describe("check-collection", () => {
     const exemptRes = checkCollection({ collectionDir: dir, collectionId: "_/helloworld", ndjsonText: "" });
     expect(exemptRes.issues.filter((i) => i.scope === "readme")).toEqual([]);
   });
+
+  test("warns on separate download scripts or non-resuming STREAM producers and stays quiet for streaming resumable ones", () => {
+    const bad = makeCollection("acme", "download-first");
+    writeFileSync(
+      join(bad, "Corpusfile"),
+      [
+        'LABEL name="Download First" description="Example."',
+        "# Example document",
+        '# {"url":"https://example.invalid/1","meta":{"title":"One","description":"First item."}}',
+        "STREAM bun stream.ts",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(join(bad, "README.md"), "# Download First\n\nSummary.\n");
+    writeFileSync(join(bad, "download.ts"), "export {};\n");
+    writeFileSync(join(bad, "stream.ts"), 'console.log("{}");\n');
+
+    const badRes = checkCollection({ collectionDir: bad, ndjsonText: "" });
+    const streamWarnings = badRes.issues.filter((i) => i.scope === "stream" && i.severity === "warning");
+    expect(streamWarnings.some((i) => i.message.includes("separate download script"))).toBe(true);
+    expect(streamWarnings.some((i) => i.message.includes("read stdin resume context"))).toBe(true);
+
+    const good = makeCollection("acme", "streaming");
+    writeFileSync(
+      join(good, "Corpusfile"),
+      [
+        'LABEL name="Streaming Feed" description="Example."',
+        "# Example document",
+        '# {"url":"https://example.invalid/1","meta":{"title":"One","description":"First item."}}',
+        "STREAM bun stream.ts",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(join(good, "README.md"), "# Streaming Feed\n\nSummary.\n");
+    writeFileSync(join(good, "stream.ts"), "const ctx = JSON.parse(await Bun.stdin.text()); console.error(ctx.sha256);\n");
+
+    const goodRes = checkCollection({ collectionDir: good, ndjsonText: "" });
+    expect(goodRes.issues.filter((i) => i.scope === "stream")).toEqual([]);
+  });
 });

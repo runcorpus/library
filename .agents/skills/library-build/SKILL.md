@@ -20,6 +20,10 @@ source and report one concise **Scope & Sizing Brief** covering:
   content is equivalent.
 - **Collection boundary:** whether the source maps cleanly to one collection or
   should split into separate collections (and what stays excluded).
+- **Partitioning & incremental refresh:** what one upstream partition is (year,
+  file, title, day, or feed window), how `stream.ts` streams through one
+  partition at a time without retaining raw archives on disk, and how scheduled
+  refreshes update incrementally after the initial build.
 - **Blockers:** concrete missing inputs only (registration/API key, large
   storage/compute capacity, or an unresolved scope split).
 
@@ -36,9 +40,10 @@ pilot unless blocked on cost, credentials, or an unresolved scope decision.
   parallel collection builds, create a dedicated git worktree under
   `.scratch/wt-<org>-<name>` (standard `git worktree add`) so parallel sessions
   never collide on `main` or `bun.lock`.
-- Keep temporary source downloads, build caches, and any isolated test
-  `CORPUS_HOME` directories under `.scratch/` (never inside `.git/`). Stop any
-  temporary daemon and remove its `.scratch/` store before handoff.
+- Keep temporary source downloads, build caches, and isolated test
+  `CORPUS_HOME` directories under `.scratch/` — never inside `.git/` and never
+  as multi-GB dumps in `/tmp/`. Stop any temporary daemon and remove finished
+  `.scratch/` worktrees and stores before handoff.
 
 ## Map the source
 
@@ -49,8 +54,11 @@ pilot unless blocked on cost, credentials, or an unresolved scope decision.
   lowercase `#fragment` so ingestion does not overwrite one with another.
 - Exclude out-of-scope record classes explicitly (for example, correction
   notices, supplementary attachments, or unrelated award types) and strip any
-  restricted identifiers from both structured columns and free-text fields
-  while preserving verified facts such as signed amounts or dates.
+  restricted identifiers from structured columns and free text. Construct a
+  sanitized allowlisted record first. Build every output field, including
+  `body.data`, from that record. Never copy raw descriptions back into the
+  body after redaction. Check the serialized output for restricted keys and
+  values and preserve verified facts such as signed amounts or dates.
 - Keep independent searchable text in `body` (`{ filetype, data_type, data }`).
   Use `BODY store=false` unless readers need the original body via
   `corpus get-body`. Omit `body` when metadata already contains everything to
@@ -68,6 +76,33 @@ pilot unless blocked on cost, credentials, or an unresolved scope decision.
   comments with one commented JSON example (`# Example document`) matching the
   actual emitted schema. Mark shortened text.
 
+## V1 Corpusfile and STREAM format
+
+Every STREAM collection needs `Corpusfile`, `README.md` and `stream.ts`,
+including incremental feeds. Every recipe must set `LABEL name` and
+`description` and declare `STREAM` or `INGEST`. Even for a recipe-only task,
+include the planned input directive and document any missing producer.
+A coverage brief describes the collection and is never the document input.
+Adapt this complete recipe to the source.
+
+```text
+LABEL name="River Gauges" description="Find daily river levels by station and date."
+
+# One reading per station and day from the daily export.
+# Use the station and date for the title and the measured level for the
+# description. Stop on missing measurements. Replay the whole file on retry.
+# Example document
+# {"url":"https://example.org/gauges/7/2025-03-01","meta":{"title":"Station 7 on 1 March 2025","description":"The river level was 2.3 metres."}}
+STREAM bun stream.ts
+```
+
+Emit the example's shape as one JSON object per line. Put `title` and
+`description` inside `meta`. A document has no `op` or `labels`. Keep the
+command tokens separate and use environment variables through `process.env`
+in the producer. For example, when given `SOURCE_FILE`, read
+`process.env.SOURCE_FILE` and test from the collection directory with that
+variable set and no positional arguments.
+
 ## Choose titles and descriptions
 
 1. Inspect the publisher's native `title` and `description` independently,
@@ -79,11 +114,15 @@ pilot unless blocked on cost, credentials, or an unresolved scope decision.
    collapse whitespace. Shorten each field at a word boundary to at most
    **255 Unicode code points** (count code points, e.g. `Array.from(s).length`,
    never UTF-16 `.length`), counting any ellipsis. Preserve the original source
-   and searchable body.
+   separately and retain only sanitized searchable text in the body.
 3. Validate both final fields on every emitted document, including
    metadata-only records. Reject blanks, invented details, bare IDs,
    placeholders, and descriptions that repeat the title after normalization or
-   truncation.
+   truncation. Compare plain text before choosing a fallback and again after
+   shortening. Follow `normalizeComparable` in `scripts/check-collection.ts`
+   for the comparison only. Normalize Unicode (NFKC), lowercase, replace
+   punctuation with spaces, collapse whitespace and trim. A title followed by a
+   period still repeats the title. Try the next verified fact in that case.
 4. Report native, derived, and missing counts separately for each field. If an
    unrecoverable gap remains, stop and report the affected records and sources
    checked. Never silently drop a record or advance a checkpoint past it to
@@ -121,11 +160,36 @@ remain directly accessible:
 - `_/helloworld` is a teaching example explaining how Markdown becomes
   searchable and how CorpusQA checks retrieval and answer quality.
 
-## Resume and retry safely
+## Resume, stream-through, and retry safely
 
+- **Stream-through by default (no pre-download hoarding):** `stream.ts` must
+  fetch, parse, emit NDJSON, record `{"op":"label",...}`, and emit
+  `{"op":"flush"}` **one upstream partition at a time** — streaming in memory
+  or using at most one temporary partition file deleted immediately after its
+  `flush`. Keep local disk usage O(1 partition), not O(whole dataset). Do not
+  add a separate `download.ts` pre-stage or mirror the full raw dataset to disk
+  or SQLite unless upstream only exposes one unpartitioned monolith (justify
+  that exception explicitly in the Scope & Sizing Brief).
+- **Incremental and resumable from day 1:** every `STREAM` producer must read
+  stdin context (`{ sha256, labels }`), skip already-ingested partitions or
+  cursors, emit only new/changed documents plus `delete` ops, and checkpoint at
+  each validated partition boundary so the exact same `stream.ts` recovers from
+  interruptions and powers scheduled incremental refreshes.
 - Look for upstream partitions or stable cursors before the first large import.
   Define the source version, deterministic processing order, and last safe
   checkpoint. Advance the cursor only after a complete unit is validated.
+- For a windowed change feed, read the single JSON context from stdin
+  (`const { sha256, labels } = JSON.parse(await Bun.stdin.text())`).
+  An all-zero SHA-256 denotes a fresh base. Resume from the saved
+  `labels["source.cursor"]` on an existing base after checking source identity.
+  For a feed that returns one sync window per request, process that window
+  and exit. Distinguish pagination within a window from the next sync.
+  Use the same document shape as the full import, for example
+  `{ url: item.url, meta: { title: item.title, description: item.description } }`.
+  Emit documents and any `{"op":"delete","url":"https://example.org/old"}`
+  operations before a separate `{"op":"label","labels":{"source.cursor":"…"}}`
+  with the returned cursor. Verify that restarting with this context reads
+  only the next changes and that an unchanged window emits no mutations.
 - Retry transient upstream timeouts, socket errors, and HTTP 429/5xx responses
   during both fetch **and** response body reads, with bounded backoff.
 - Apply the same mapping and validation to full imports, incremental updates,
@@ -143,6 +207,9 @@ remain directly accessible:
    shortened examples against their sources, confirming counts reconcile. For
    resumable builds, interrupt and resume once and repeat on unchanged input
    to confirm zero missing or duplicate documents.
-4. Pivot to the full build (unless blocked) and finish with one concise handoff
+4. Remove any temporary pilot scaffolding (`Pilot.Corpusfile`, `pilot*.ts`),
+   stop isolated test daemons, and delete finished `.scratch/` worktrees/stores
+   once merged.
+5. Pivot to the full build (unless blocked) and finish with one concise handoff
    table: pinned source release/date, total documents, excluded counts,
    snapshot size, checks run, and commit/publish readiness.
