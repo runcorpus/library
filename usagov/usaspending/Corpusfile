@@ -10,6 +10,8 @@ LABEL name="USAspending Federal Awards" region=US language=en \
 # inventory.ts records full-year files and custom requests in SPENDING_CACHE.
 # Use a fresh cache and rebuild for a new inventory. Requires curl, unzip,
 # gzip, Bash and GNU sort. Hash award keys into 64 cross-year partitions.
+# Resolve cross-year repeats using verified dates and cents in corrections.json.
+# Keep aggregate assistance together under its Treasury award key.
 # Checkpoint after each partition, matching source checksums on resume.
 # Staged builds close the working tag every eight partitions for backups.
 # Titles use award type, number and agency. Prefer reported purpose, then

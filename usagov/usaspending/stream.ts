@@ -3,6 +3,8 @@ import { cache, through } from "./inventory";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 
+import corrections from "./corrections.json";
+
 type Action = {
   award: string; url?: string; tx: string; id: string; date: string; modification: string;
   type: string; agency: string; funding: string; amount: number | null; face?: number | null; subsidy?: number | null;
@@ -48,14 +50,15 @@ function dollars(cents: number | bigint) {
 
 export function document(rows: Action[]) {
   const first = rows[0], last = rows.at(-1)!;
-  const type = plain(last.type) || (last.award.startsWith("ASST_") ? "Financial assistance" : "Federal contract");
+  const aggregate = first.award.startsWith("ASST_AGG_");
+  const type = aggregate ? "Aggregate assistance" : plain(last.type) || (last.award.startsWith("ASST_") ? "Financial assistance" : "Federal contract");
   const agency = plain(last.agency) || plain(first.agency);
-  const id = plain(last.id) || first.award;
+  const id = aggregate ? first.award : plain(last.id) || first.award;
   const name = preview([type + " " + id, agency].filter(Boolean).join(" · "), title, false);
   const net = rows.some(r=>r.amount===null) ? null : dollars(rows.reduce((sum,row)=>sum+BigInt(row.amount??0),0n));
-  const base = narrative(last.purpose);
+  const base = aggregate ? "" : narrative(last.purpose);
   const details = rows.map(r => narrative(r.detail));
-  const purpose = [base, details[0], details.at(-1)!, narrative(last.product)].find(p =>
+  const purpose = !aggregate && [base, details[0], details.at(-1)!, narrative(last.product)].find(p =>
     /\p{L}{2}/u.test(p) && !/^[-_.a-z0-9]*\d[-_.a-z0-9]*$/i.test(p)
     && !/^(?:n[./ ]?a|none|unknown|not applicable|not available|null|tbd|no description|redacted|unspecified)$/i.test(p)
     && p.toLowerCase() !== name.toLowerCase() && p !== last.id && p !== last.award);
@@ -69,6 +72,11 @@ export function document(rows: Action[]) {
       r.face!=null && "Loan face value USD "+dollars(r.face), r.subsidy!=null && "Subsidy USD "+dollars(r.subsidy),
       detail !== summary && detail].filter(Boolean).join(" · ");
   });
+  if (aggregate) {
+    const programs = new Set(rows.map(r => narrative(r.product)).filter(Boolean));
+    const types = new Set(rows.map(r => plain(r.type)).filter(Boolean));
+    history.unshift(...types, ...programs);
+  }
   if (base && base !== summary && !details.includes(base)) history.unshift(base);
   return {
     url: first.url ?? "https://www.usaspending.gov/award/" + first.award + "/",
@@ -81,6 +89,16 @@ export function document(rows: Action[]) {
   };
 }
 
+// Some corrections move an action across fiscal years between export dates.
+// Match the action date and signed cents verified against Treasury's
+// /api/v2/transactions/ on 2026-12-26. Fail closed on new conflicts.
+export function reconcile(a: Action, b: Action) {
+  const expected = corrections[a.tx as keyof typeof corrections];
+  const matches = (r: Action) => expected && r.date === expected[0] && r.amount === expected[1];
+  if (matches(a) === matches(b)) throw Error("Unresolved transaction "+a.tx+" on "+a.award);
+  return matches(a) ? [a,b] : [b,a];
+}
+
 // External sort bounds memory even for large historical partitions.
 // Each transaction belongs to exactly one award and one bucket.
 async function partition(paths: string[], expected: number) {
@@ -88,7 +106,7 @@ async function partition(paths: string[], expected: number) {
     'gzip -dc -- "$@" | LC_ALL=C sort -S 2G --parallel=2 -T "$0"',cache,...paths],
     { stdout:"pipe",stderr:"inherit" });
   const lines = createInterface({input:Readable.fromWeb(sorter.stdout as any),crlfDelay:Infinity});
-  let batch:Action[]=[], count=0, documents=0, net=0n;
+  let batch:Action[]=[], count=0, documents=0, net=0n, removed=0n, duplicates=0;
   let output="";
   async function save() {
     batch.sort((a,b)=>a.date.localeCompare(b.date)||a.modification.localeCompare(b.modification)||a.tx.localeCompare(b.tx));
@@ -101,15 +119,19 @@ async function partition(paths: string[], expected: number) {
     for await (const line of lines) {
       const row:Action=JSON.parse(line.slice(line.indexOf("\t",line.indexOf("\t")+1)+1));
       if (batch.length && batch[0].award!==row.award) await save();
-      if (batch.at(-1)?.tx===row.tx) throw Error("Duplicate transaction "+row.tx+" on "+row.award);
-      batch.push(row);
+      if (batch.at(-1)?.tx===row.tx) {
+        const [keep, discard] = reconcile(batch.pop()!, row);
+        batch.push(keep);
+        duplicates++;
+        removed+=BigInt(discard.amount??0);
+      } else batch.push(row);
       net+=BigInt(row.amount??0);
       count++;
     }
     if (await sorter.exited!==0 || count!==expected) throw Error("Incomplete partition "+count+"/"+expected);
     if (batch.length) await save();
     if (output) await Bun.stdout.write(output);
-    return {documents,net};
+    return {documents,net:net-removed,removed,duplicates};
   } finally {
     if (sorter.exitCode===null) sorter.kill();
   }
@@ -123,8 +145,9 @@ async function build() {
     await prepare(source);
     info.push(await Bun.file(directory(source)+"/info.json").json());
   }
-  const digest=Bun.SHA256.hash(JSON.stringify({through,partitions,info}),"hex");
-  const actions=info.reduce((sum,s)=>sum+s.counts.reduce((a,b)=>a+b,0),0);
+  const digest=Bun.SHA256.hash(JSON.stringify({through,partitions,info,corrections}),"hex");
+  let actions=Number(labels?.["source.actions"]??0), duplicates=Number(labels?.["source.corrections"]??0);
+  let removed=BigInt(labels?.["source.removed_cents"]??0);
   const fresh=sha256==="0".repeat(64);
   if (!fresh && labels["source.sha256"]!==digest) throw Error("Source changed. Rebuild from empty.");
   const start=fresh?0:Number(labels["source.next"]);
@@ -137,10 +160,14 @@ async function build() {
     const result=await partition(paths,expected);
     count+=result.documents;
     net+=result.net;
+    actions+=expected-result.duplicates;
+    duplicates+=result.duplicates;
+    removed+=result.removed;
     const complete=i+1===partitions;
-    if (complete && net!==info.reduce((sum,s)=>sum+BigInt(s.cents),0n)) throw Error("Obligation mismatch");
-    console.error(JSON.stringify({partition:i,count,expected,title,description,withheld,net:String(net)}));
+    if (complete && net+removed!==info.reduce((sum,s)=>sum+BigInt(s.cents),0n)) throw Error("Obligation mismatch");
+    console.error(JSON.stringify({partition:i,count,expected,duplicates,title,description,withheld,net:String(net)}));
     await emit({op:"label",labels:{"source.next":String(i+1),"source.sha256":digest,
+      "source.corrections":String(duplicates),"source.removed_cents":String(removed),
       "source.actions":String(actions),"source.documents":String(count),"source.cents":String(net),"source.through":through,
       "source.complete":String(complete)}});
     // End a staged session at a durable boundary for off-machine backups.

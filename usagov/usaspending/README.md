@@ -12,6 +12,9 @@ action description. Each result links to the official award page. The
 history covers reported actions from October 1, 2000 through December 25,
 2026. Reporting delays, corrections and gaps in older records can affect
 coverage. Subawards and indefinite delivery vehicles are excluded.
+Treasury sometimes groups assistance actions under a single award page.
+These records are marked as aggregate assistance and can cover several
+programs.
 
 Amounts are in US dollars. The net obligation sums signed changes during
 the covered period, including reductions. An unreported obligation leaves
@@ -25,6 +28,8 @@ The US Department of the Treasury publishes the
 and [custom award downloads](https://www.usaspending.gov/download_center/custom_award_data).
 A refresh replaces the underlying exports and recomputes each award history
 to account for corrections and withdrawals.
+When the same transaction appears in two fiscal years, the action date
+and amount are checked against Treasury’s transaction history.
 
 The collection omits recipient and parent business fields, including names,
 identifiers, addresses, ownership and business classifications. It also
