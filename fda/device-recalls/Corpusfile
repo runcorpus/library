@@ -1,11 +1,12 @@
 META store=true
-LEXICAL body=false meta=all positions=none
+BODY store=true
+LEXICAL body=true meta=all positions=none
 LABEL name="Medical Device Recalls" region=US language=en \
   description="Find FDA device recalls by product, firm, affected lot or model, recall reason and reported root cause." \
   attribution="U.S. Food and Drug Administration via openFDA"
 
 # OpenFDA’s device recalls export.
-# Keep each product recall number distinct within a recall event.
+# Keep each product recall number distinct. Preserve long code lists in the body.
 # Replay one complete archive on retry. Compare with the saved snapshot before
 # upserts or deletions. Leave the tag alone when no documents change.
 # Example document
