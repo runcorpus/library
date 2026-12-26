@@ -18,8 +18,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     env:
-      # Keep publication disabled until the EDGAR release is approved.
-      SEC_EDGAR_PUBLISH_ENABLED: 'false'
       CORPUS_V1_METADATA_CACHE: "1073741824"
       CORPUS_V1_CACHE_CAPACITY: "4294967296"
     timeout-minutes: 350
@@ -36,9 +34,8 @@ jobs:
       - if: github.event_name == 'schedule'
         run: bun run typecheck && bun run test
       - name: Make room for the initial import
-        if: env.SEC_EDGAR_PUBLISH_ENABLED == 'true' && runner.environment == 'github-hosted'
+        if: runner.environment == 'github-hosted'
         run: sudo rm -rf /usr/local/lib/android/sdk
-      - if: env.SEC_EDGAR_PUBLISH_ENABLED == 'true'
-        uses: ./.github/actions/publish-collection
+      - uses: ./.github/actions/publish-collection
         with:
           collection: sec/edgar
