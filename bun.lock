@@ -27,6 +27,14 @@
         "typescript": "^7.0.2",
       },
     },
+    "fda/drugs": {
+      "name": "@library/fda-drugs",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "gdelt/news": {
       "name": "@library/gdelt-news",
       "devDependencies": {
@@ -85,6 +93,8 @@
     },
   },
   "packages": {
+    "@library/fda-drugs": ["@library/fda-drugs@workspace:fda/drugs"],
+
     "@library/gdelt-news": ["@library/gdelt-news@workspace:gdelt/news"],
 
     "@library/helloworld": ["@library/helloworld@workspace:_/helloworld"],

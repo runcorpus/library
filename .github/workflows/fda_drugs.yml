@@ -1,0 +1,84 @@
+name: fda/drugs
+
+on:
+  schedule:
+    - cron: '43 23 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-fda-drugs
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: fda/drugs
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+      - uses: runcorpus/setup-corpus@4905b5575c714c414b9211f743606fc45be44012
+        with:
+          corpus-version: "1.0.0"
+
+      - name: Pin all openFDA partitions for this run
+        run: |
+          bun run pin
+          cat release.json
+
+      - name: Reconcile applications and publish only changes
+        shell: bun {0}
+        run: |
+          import { $ } from "bun";
+
+          const registry = "https://library.runcorpus.com/v1/fda/drugs";
+          const isDigest = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+
+          async function latest() {
+            const response = await fetch(`${registry}/tags/latest`, { redirect: "error" });
+            if (response.status === 404) {
+              const { error } = await response.json();
+              if (error === "not_found" || error === "namespace_not_found") return null;
+            }
+            if (!response.ok) throw new Error(`Registry returned HTTP ${response.status}`);
+            const { digest } = await response.json();
+            if (!isDigest(digest)) throw new Error("Invalid Drugs@FDA tag");
+            return digest;
+          }
+
+          const base = await latest();
+          if (base) await $`corpus add fda/drugs:latest --sha256 ${base}`;
+          const { done, aborted, sha256, progress } = await $`bun run build --json`.json();
+          if (!done || aborted || !isDigest(sha256) || !Number.isInteger(progress?.accepted)) {
+            throw new Error("Incomplete Drugs@FDA build");
+          }
+          if (progress.accepted === 0) {
+            if (!base) throw new Error("Empty initial build");
+            console.log(`No application changes since ${base}. Skipping publication.`);
+            process.exit(0);
+          }
+          if (await latest() !== base) throw new Error("Published snapshot changed during the build");
+
+          await $`corpus auth login --github-oidc`;
+          await $`bun run push`;
+          const readme = await Bun.file("README.md").text();
+          for (let attempt = 0; attempt < 10; attempt++) {
+            if (attempt) await Bun.sleep(10_000);
+            if (await latest() !== sha256) continue;
+            const response = await fetch(`${registry}/readme`);
+            if (response.ok && await response.text() === readme) process.exit(0);
+          }
+          throw new Error("Published snapshot or README does not match the build");

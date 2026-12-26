@@ -1,0 +1,159 @@
+name: CorpusQA
+evals:
+  - question: >-
+      What is the generic name of the pain pill Vertex introduced as Journavx, and
+      when did the FDA first approve it?
+    answer: >-
+      Suzetrigine, first approved January 30, 2025.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219209
+    provenance:
+      sources:
+        - https://apnews.com/article/b1dd4276fce3d88ff32e3062e95f408f
+      note: >-
+        AP reported on Vertex’s nonopioid pain pill. The question connects the trade
+        name to the ingredient and first decision.
+
+  - question: >-
+      How far apart were the original US approvals of brexanolone and zuranolone
+      for postpartum depression? Give both dates and the brand name for each.
+    answer: >-
+      Brexanolone (Zulresso) was approved March 19, 2019 and zuranolone (Zurzuvae)
+      on August 4, 2023, four years, four months and sixteen days apart.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211371
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217369
+    provenance:
+      sources:
+        - https://www.nimh.nih.gov/news/science-updates/2024/basic-research-powers-the-first-medication-for-postpartum-depression
+      note: >-
+        NIMH traced the move from an infusion to an oral therapy. The two original
+        approvals establish that timeline.
+
+  - question: >-
+      Of the two nasal seizure rescue medicines Nayzilam and Valtoco, which came
+      first in the US, and what is the active ingredient in each?
+    answer: >-
+      Nayzilam (midazolam) came first, on May 17, 2019. Valtoco (diazepam)
+      followed on January 10, 2020.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211321
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211635
+    provenance:
+      sources:
+        - https://www.epilepsy.com/treatment/seizure-rescue-therapies/nasal-rescue-medicines
+      note: >-
+        The Epilepsy Foundation describes the two nasal rescue options together.
+        Comparing the applications distinguishes the medicines and their chronology.
+
+  - question: >-
+      A report described a wider approval for Enhertu across tumor types in 2024.
+      When was Enhertu first approved in the US, and what was its first FDA
+      efficacy supplement approval date in 2024?
+    answer: >-
+      December 20, 2019 for the original approval. The first efficacy supplement
+      approved in 2024 was supplement 26 on February 15, 2024.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761139
+    provenance:
+      sources:
+        - https://www.cancer.gov/news-events/cancer-currents-blog/2024/fda-enhertu-her2-positive-solid-tumors
+      note: >-
+        NCI reported a broader use of an existing medicine. The question separates
+        the first approval from the first efficacy decision in that year without
+        assuming what the supplement covered.
+
+  - question: >-
+      After the news about Relyvrio leaving the US market, I want to check the
+      regulatory history. When was it originally approved and what marketing
+      status does Drugs@FDA list?
+    answer: >-
+      Approved September 29, 2022. The product is listed as discontinued.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=216660
+    provenance:
+      sources:
+        - https://apnews.com/article/5fca44189f7e33f7645cb8d019197442
+      note: >-
+        AP reported that Amylyx would halt sales. This prompted a check of the
+        historical decision and the product listing.
+
+  - question: >-
+      When did the FDA approve the oral antibiotic Orlynvah, and how much of each
+      active ingredient is in one tablet?
+    answer: >-
+      October 25, 2024. Each tablet contains 500 mg of sulopenem etzadroxil and
+      500 mg of probenecid.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=213972
+    provenance:
+      sources:
+        - https://www.cidrap.umn.edu/antimicrobial-stewardship/iterum-therapeutics-launches-new-oral-antibiotic-urinary-tract-infections
+      note: >-
+        CIDRAP covered a product launch after approval. The question asks about the
+        regulatory date and the composition of the combination tablet.
+
+  - question: >-
+      What brand name did the nasal migraine treatment zavegepant reach the US
+      market under, and what strength per spray is listed?
+    answer: >-
+      Zavzpret, equivalent to 10 mg of zavegepant base per spray.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=216386
+    provenance:
+      sources:
+        - https://www.migrainedisorders.org/podcast/s4ep15-zavegepant-for-treatment-of-migraine/
+      note: >-
+        The Association of Migraine Disorders discussed nasal zavegepant ahead of
+        approval. The question follows the investigational name to the marketed
+        spray.
+
+  - question: >-
+      I see Gocovri and Osmolex ER both described as extended-release amantadine.
+      Which comes as a tablet and which as a capsule, and do their US approval
+      dates fall in the same year?
+    answer: >-
+      No. Gocovri is an extended-release capsule approved in 2017. Osmolex ER is
+      an extended-release tablet approved in 2018.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208944
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209410
+    provenance:
+      sources:
+        - https://www.parkinson.org/living-with-parkinsons/treatment/prescription-medications/amantadine
+      note: >-
+        The Parkinson’s Foundation discusses two extended-release brands together.
+        The question compares their dosage forms and launch chronology through FDA
+        approvals.
+
+  - question: >-
+      What are the two active ingredients in Cobenfy, and what is the exact date
+      of its original US approval?
+    answer: >-
+      Xanomeline tartrate and trospium chloride. The original approval was
+      September 26, 2024.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=216158
+    provenance:
+      sources:
+        - https://apnews.com/article/37d550fb7c4ed71e4fcea85ded4ae5a9
+      note: >-
+        AP described a new schizophrenia treatment and identified its approval
+        month. The question asks for the combination and precise decision date.
+
+  - question: >-
+      News of the first Xofluza approval dates back to 2018. Was the oral
+      suspension approved at the same time as the tablets? Give the original
+      approval date for each form.
+    answer: >-
+      No. The tablets were approved October 24, 2018 and the oral suspension on
+      November 23, 2020.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=210854
+      - https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214410
+    provenance:
+      sources:
+        - https://www.cidrap.umn.edu/influenza-vaccines/flu-scan-oct-24-2018
+      note: >-
+        CIDRAP covered the first US approval of the antiviral. The question checks
+        whether that milestone extends to both formulations.
