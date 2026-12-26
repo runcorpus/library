@@ -1,6 +1,7 @@
 import { cache, context, download, emit, preview, report } from "./common";
 import { fingerprint, readInventory, saveInventory } from "./inventory";
-import { rename } from "node:fs/promises";
+import { unlink } from "node:fs/promises";
+import { checkArchive } from "./archives";
 
 type Document = {
   url: string;
@@ -30,18 +31,39 @@ export function doc(
   };
 }
 
-export type Release = { path: string; digest: string; date?: string; count?: number; total?: number; offset?: number };
-export async function input(file: string, url: string) {
-  const path = cache + "/" + file;
-  const source = Bun.file(path);
+export type Release = {
+  digest: string;
+  bytes: () => Promise<Uint8Array>;
+  date?: string;
+  count?: number;
+  total?: number;
+  offset?: number;
+};
+
+export async function input(file: string, url: string, version = "") {
+  const local = Bun.file(cache + "/" + file);
   // An explicitly supplied cache is an offline input directory for a pinned release.
-  if (!process.env.FDA_CACHE || !(await source.exists())) {
-    const bytes = await download(url);
-    const tmp = path + "." + crypto.randomUUID();
-    await Bun.write(tmp, bytes);
-    await rename(tmp, path);
+  if (process.env.FDA_CACHE && await local.exists()) {
+    const digest = Bun.SHA256.hash(await local.bytes(), "hex");
+    return { digest, bytes: () => local.bytes() };
   }
-  return { path, digest: Bun.SHA256.hash(await Bun.file(path).bytes(), "hex") };
+  const checked = await checkArchive(file, url, version);
+  const digest = checked.digest;
+  if (process.env.FDA_CACHE && checked.bytes) await Bun.write(local, checked.bytes);
+  // A validator may come from a dry run newer than the published snapshot.
+  // Materialize the ZIP only if reconciliation actually needs its records.
+  async function bytes() {
+    if (checked.bytes) {
+      const data = checked.bytes;
+      checked.bytes = undefined;
+      return data;
+    }
+    console.error("FDA archive required for reconciliation", file);
+    const data = await download(url);
+    if (Bun.SHA256.hash(data, "hex") !== digest) throw new Error("Archive changed during refresh: " + file);
+    return data;
+  }
+  return { digest, bytes, discard: checked.bytes ? () => { checked.bytes = undefined; } : undefined };
 }
 
 type Export = { export_date: string; total_records: number; partitions: { file: string; records: number }[] };
@@ -52,7 +74,7 @@ async function readManifest() {
 }
 
 let manifest: ReturnType<typeof readManifest> | undefined;
-export async function openFDAParts(endpoint: string) {
+export async function openFDAParts(endpoint: string, prepare: (part: Release) => Promise<void>) {
   const [category, name] = endpoint.split("/");
   const release: Export = (await (manifest ??= readManifest())).results[category][name];
   const date = release.export_date;
@@ -65,7 +87,13 @@ export async function openFDAParts(endpoint: string) {
     const filename = category + "-" + name + "-" + number(i + 1) + "-of-" + number(count) + ".json.zip";
     if (file !== "https://download.open.fda.gov/" + endpoint + "/" + filename ||
         !Number.isSafeInteger(records) || records <= 0) throw new Error("Invalid partition " + file);
-    parts.push({ ...(await input(filename, file)), date, count: records, total: release.total_records, offset });
+    const version = [date, release.total_records, offset, records].join("/");
+    const part = { ...(await input(filename, file, version)), date, count: records, total: release.total_records, offset };
+    if (part.discard) {
+      await prepare(part);
+      part.discard();
+    }
+    parts.push(part);
     offset += records;
   }
   if (offset !== release.total_records) throw new Error("Incomplete release for " + endpoint);
@@ -86,13 +114,24 @@ export async function openFDA(endpoint: string): Promise<Release> {
     !/^\d{4}-\d{2}-\d{2}$/.test(release.export_date)
   )
     throw new Error("Unexpected release for " + endpoint);
-  return { ...(await input(file, url)), date: release.export_date, count: release.total_records };
+  const source = await input(file, url, release.export_date + "/" + release.total_records);
+  return { ...source, date: release.export_date, count: release.total_records };
 }
 
 // Stream the publisher's indented JSON array. A layout change must fail the
 // import before any operation is emitted, including deletion of previous URLs.
 export async function* rows<T = Row>(release: Release): AsyncGenerator<T> {
-  const proc = Bun.spawn(["unzip", "-p", release.path], { stdout: "pipe", stderr: "inherit" });
+  const path = cache + "/" + crypto.randomUUID() + ".zip";
+  try {
+    await Bun.write(path, await release.bytes());
+    yield* unzipRows<T>(release, path);
+  } finally {
+    if (await Bun.file(path).exists()) await unlink(path);
+  }
+}
+
+async function* unzipRows<T>(release: Release, path: string): AsyncGenerator<T> {
+  const proc = Bun.spawn(["unzip", "-p", path], { stdout: "pipe", stderr: "inherit" });
   const decoder = new TextDecoder();
   let buffer = "",
     started = false,

@@ -72,7 +72,7 @@ async function identifiers({ base, labels }: Awaited<ReturnType<typeof context>>
   const loading = !base || !!labels["source.pending"];
   const since = loading ? full.start : labels["source.cursor"];
   if (!/^\d{8}$/.test(since)) throw new Error("Missing device release cursor");
-  const dates = await dailyFiles(updates, since);
+  const dates = await dailyFiles(updates, since, loading);
   const pending = [...dates.keys()].filter((d) => d > since || (loading && d === since)).sort();
   const last = updates
     .map((f) => f.end)

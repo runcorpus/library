@@ -44,10 +44,12 @@ export async function archive(file: FileRef) {
   return path;
 }
 
-export async function dailyFiles(updates: FileRef[], since: string) {
+export async function dailyFiles(updates: FileRef[], since: string, loading: boolean) {
   const days = new Map<string, Uint8Array[]>();
-  for (const file of updates) {
-    if (file.end < since) continue;
+  // A full release still needs its first day's updates. A saved daily cursor already includes that day.
+  const pending = updates.filter(f => f.end > since || (loading && f.end === since));
+  console.error("AccessGUDID update archives selected", pending.length, "since", since);
+  for (const file of pending) {
     const path = await archive(file);
 
     const parts = file.name.startsWith("gudid_daily")

@@ -45,20 +45,24 @@ type Summary = ReturnType<typeof project>;
 // Reuse only whole, validated ZIPs, even when an import stops mid-archive.
 async function summaries(part: Release) {
   const key = [part.digest, part.date, part.total, part.offset, part.count].join("-");
-  const path = cache + "/spl-v3-" + key + ".json";
+  const path = cache + "/labels/" + part.offset + ".json";
   const file = Bun.file(path);
   if (await file.exists()) {
-    const { payload, checksum } = await file.json();
-    if (Bun.SHA256.hash(payload, "hex") !== checksum) throw new Error("Damaged label cache " + path);
-    const saved: Summary[] = JSON.parse(payload);
-    if (saved.length !== part.count) throw new Error("Incomplete label cache " + path);
-    return saved;
+    try {
+      const { payload, checksum } = await file.json();
+      if (Bun.SHA256.hash(key + payload, "hex") === checksum) {
+        const saved: Summary[] = JSON.parse(payload);
+        if (saved.length === part.count) return saved;
+      }
+    } catch {
+      console.error("Rebuilding damaged label cache", path);
+    }
   }
   const list: Summary[] = [];
   for await (const row of rows<Label>(part)) list.push(project(row));
   const payload = JSON.stringify(list);
   const tmp = path + "." + crypto.randomUUID();
-  await Bun.write(tmp, JSON.stringify({ payload, checksum: Bun.SHA256.hash(payload, "hex") }));
+  await Bun.write(tmp, JSON.stringify({ payload, checksum: Bun.SHA256.hash(key + payload, "hex") }));
   await rename(tmp, path);
   return list;
 }
@@ -94,6 +98,8 @@ export async function* labels(parts: Release[]) {
 }
 
 export async function labelSource() {
-  const release = await openFDAParts("drug/label");
+  // Project each downloaded ZIP before checking the next one. On a partial
+  // change the remaining partitions can use their validated summaries.
+  const release = await openFDAParts("drug/label", async (part) => { await summaries(part); });
   return { release, documents: labels(release.parts) };
 }

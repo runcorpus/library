@@ -1,17 +1,34 @@
 import { resolve } from "node:path";
 
 export const cache = resolve(process.env.FDA_CACHE || ".corpus/fda");
-export async function download(url: string) {
+export async function fetchBytes(url: string, headers?: Record<string, string>) {
   for (let i = 0; ; i++) {
+    let delay = 5000 * 2 ** i;
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(300_000) });
-      if (!response.ok) throw new Error(url + " returned " + response.status);
-      return await response.bytes();
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(300_000) });
+      if (response.status === 304 && headers) return { response, bytes: undefined };
+      if (response.status !== 200) {
+        await response.body?.cancel();
+        const retry = response.headers.get("retry-after");
+        if (retry && (response.status === 429 || response.status === 503)) {
+          const wait = /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now();
+          if (Number.isFinite(wait)) delay = Math.max(delay, wait);
+        }
+        throw new Error(url + " returned " + response.status);
+      }
+      return { response, bytes: await response.bytes() };
     } catch (e) {
-      if (i === 3) throw e;
-      await Bun.sleep(5000 * 2 ** i);
+      if (i === 3 || delay > 900_000) throw e;
+      console.error("Retrying", url, "in", Math.ceil(delay / 1000), "seconds");
+      await Bun.sleep(delay);
     }
   }
+}
+
+export async function download(url: string) {
+  const { bytes } = await fetchBytes(url);
+  if (!bytes) throw new Error("Missing response body for " + url);
+  return bytes;
 }
 
 export async function context() {

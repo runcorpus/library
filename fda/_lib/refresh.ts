@@ -38,7 +38,11 @@ if (name === "fda/drugs") {
     process.exit(0);
   }
 }
-const { done, aborted, sha256, progress } = await $`bun run build --json`.json();
+// Keep the producer's archive diagnostics visible in Actions while parsing only stdout.
+const build = await $`bun run build --json`.quiet().nothrow();
+process.stderr.write(build.stderr);
+if (build.exitCode !== 0) throw new Error("Build failed for " + ref + ": " + build.text());
+const { done, aborted, sha256, progress } = build.json();
 if (
   !done ||
   aborted ||

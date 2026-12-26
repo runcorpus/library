@@ -97,8 +97,8 @@ async function* applications() {
   }
 }
 
-async function* products(orangeBook: { path: string }) {
-  const files = await new Bun.Archive(await Bun.file(orangeBook.path).bytes()).files();
+async function* products(orangeBook: Awaited<ReturnType<typeof input>>) {
+  const files = await new Bun.Archive(await orangeBook.bytes()).files();
   async function table(name: string, header: string) {
     const file = files.get(name + ".txt");
     if (!file) throw new Error("Missing " + name);

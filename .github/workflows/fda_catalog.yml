@@ -53,6 +53,11 @@ jobs:
     concurrency:
       group: publish-fda-${{ matrix.collection }}
       cancel-in-progress: false
+    env:
+      ARCHIVE_CACHE: fda-archives-v1-${{ matrix.collection }}-
+      ARCHIVE_PATHS: |
+        fda/${{ matrix.collection }}/.corpus/fda/validators
+        fda/${{ matrix.collection }}/.corpus/fda/labels
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -60,6 +65,13 @@ jobs:
       - uses: ./.github/actions/prepare-collection
         with:
           directory: fda/${{ matrix.collection }}
+      - name: Restore HTTP validators and label summaries
+        id: archives
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.ARCHIVE_PATHS }}
+          key: ${{ env.ARCHIVE_CACHE }}latest
+          restore-keys: ${{ env.ARCHIVE_CACHE }}
       - name: Pin Drugs@FDA application partitions
         if: matrix.collection == 'drugs'
         working-directory: fda/drugs
@@ -76,3 +88,9 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: bun ../_lib/refresh.ts
+      - name: Save changed validators and label summaries
+        if: steps.archives.outputs.cache-matched-key != format('{0}{1}', env.ARCHIVE_CACHE, hashFiles('fda/*/.corpus/fda/validators/*.json', 'fda/*/.corpus/fda/labels/*.json'))
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.ARCHIVE_PATHS }}
+          key: ${{ env.ARCHIVE_CACHE }}${{ hashFiles('fda/*/.corpus/fda/validators/*.json', 'fda/*/.corpus/fda/labels/*.json') }}
