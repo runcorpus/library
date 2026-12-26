@@ -1,0 +1,35 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=all positions=none
+LABEL name="FDA Recalls" region=US language=en \
+  description="Search drug, food and medical device recalls by product, firm, hazard, recall number, lot or device model." \
+  attribution="U.S. Food and Drug Administration via openFDA"
+
+# Drug and food enforcement reports use recall numbers or unnumbered event
+# IDs. Device recalls use product recall numbers, with long code lists in
+# the body. Derive previews from product, firm, reason and status. Scan by
+# URL and checkpoint each validated export separately before continuing.
+# Example document
+# {
+#   "url": "https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0436-2021%22",
+#   "meta": {
+#     "category": "drug",
+#     "title": "D-0436-2021 · xigduo XR (dapagliflozin/metformin HCl extended-release) tablets 5 mg/1000 mg 60 Tablets Rx only NDC 0310-6260-60 Manufactured for: AstraZeneca Pharmaceuticals LP Wilmington, DE 19850",
+#     "description": "Class II — CGMP Deviations: Intermittent exposure to temperature excursion during storage.",
+#     "recall_number": "D-0436-2021",
+#     "event_id": "87512",
+#     "recalling_firm": "Cardinal Health Inc.",
+#     "product_description": "xigduo XR (dapagliflozin/metformin HCl extended-release) tablets 5 mg/1000 mg 60 Tablets Rx only NDC 0310-6260-60 Manufactured for: AstraZeneca Pharmaceuticals LP Wilmington, DE 19850",
+#     "reason_for_recall": "CGMP Deviations: Intermittent exposure to temperature excursion during storage.",
+#     "classification": "Class II",
+#     "code_info": "ML0171",
+#     "distribution_pattern": "FL, GA, SC",
+#     "product_quantity": "378 bottles",
+#     "recall_initiation_date": "20210315",
+#     "report_date": "20210602",
+#     "status": "Terminated",
+#     "termination_date": "20240617",
+#     "voluntary_mandated": "Voluntary: Firm initiated"
+#   }
+# }
+STREAM bun stream.ts

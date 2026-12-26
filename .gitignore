@@ -1,6 +1,7 @@
 # Shared across collections. Keep collection-specific rules in each collection's .gitignore.
 node_modules/
 .corpus/
+.evals/
 .scratch/
 .DS_Store
 .env*.local

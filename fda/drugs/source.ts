@@ -1,3 +1,5 @@
+import { download } from "../_lib/common";
+
 const manifest = "https://api.fda.gov/download.json";
 const cache = process.env.DRUGSFDA_CACHE ?? ".corpus/drugsfda";
 
@@ -5,19 +7,13 @@ type Partition = { file: string; records: number };
 type Release = { export_date: string; total_records: number; partitions: Partition[] };
 type Pin = Omit<Release, "partitions"> & { partitions: (Partition & { sha256: string })[] };
 
-async function download(url: string) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return response;
-}
-
 async function archive(file: string, expected?: string) {
   if (!/^https:\/\/download\.open\.fda\.gov\/drug\/drugsfda\/drug-drugsfda-\d+-of-\d+\.json\.zip$/.test(file)) {
     throw new Error(`Unexpected Drugs@FDA download URL: ${file}`);
   }
   const local = Bun.file(`${cache}/${expected}.zip`);
   const cached = expected && await local.exists();
-  const bytes = cached ? await local.bytes() : await (await download(file)).bytes();
+  const bytes = cached ? await local.bytes() : await download(file);
   const sha256 = Bun.SHA256.hash(bytes, "hex");
   if (expected && sha256 !== expected) {
     throw new Error(`Expected ${expected} for ${file}. Restore the pinned ZIP or pin the new release.`);
@@ -52,7 +48,7 @@ export async function* partitions(pin: Pin) {
 }
 
 if (import.meta.main) {
-  const release: Release = (await (await download(manifest)).json()).results.drug.drugsfda;
+  const release: Release = JSON.parse(new TextDecoder().decode(await download(manifest))).results.drug.drugsfda;
   const pin: Pin = { export_date: release.export_date, total_records: release.total_records, partitions: [] };
   for (const { file, records } of release.partitions) {
     const { sha256 } = await archive(file);

@@ -1,4 +1,4 @@
-import { cache, download } from "../../scripts/fda/common";
+import { cache, download } from "../_lib/common";
 import { createHash } from "node:crypto";
 
 type FileRef = { name: string; md5: string; count: number; start: string; end: string };
@@ -6,7 +6,9 @@ const root = "https://accessgudid.nlm.nih.gov/";
 
 // Pin the NLM inventory for this run. Weekly ZIPs contain the original daily ZIPs.
 export async function inventory() {
-  const rss = new TextDecoder().decode(await download(root + "download.rss"));
+  const rss = process.env.GUDID_RSS
+    ? await Bun.file(process.env.GUDID_RSS).text()
+    : new TextDecoder().decode(await download(root + "download.rss"));
   const files: FileRef[] = [];
   for (const item of rss.split("<item>").slice(1)) {
     const m = item.match(

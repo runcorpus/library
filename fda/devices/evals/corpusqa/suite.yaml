@@ -1,0 +1,399 @@
+name: CorpusQA
+evals:
+  - question: Which company and primary device identifier are listed for the Dexcom G7 receiver
+      model STK-AT-013?
+    answer: Dexcom, Inc., primary identifier 00386270002525.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/00386270002525
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/cgms/dexcom-g7-and-g7-15-day-cgm-system
+      note: The ADA guide describes the G7 display options. This distinguishes the receiver from
+        the sensor.
+  - question: What is the primary identifier for the t:slim X2 insulin pump with Control-IQ, model
+      1006402, and which company lists it?
+    answer: 00850006613762, listed by Tandem Diabetes Care, Inc.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/00850006613762
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/insulin-pumps/tslim-x2-insulin-pump-control-iq
+      note: The ADA describes the pump’s automated dosing feature. This checks the hardware listing
+        for that version.
+  - question: Which company and primary identifier are on the Omnipod 5 Pod listing for model
+      POD-OMNI-I1-6720?
+    answer: Insulet Corporation, 10385083000527.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/10385083000527
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/insulin-pumps/omnipod-5
+      note: The ADA overview prompted a distinction between disposable pods and the controller.
+  - question: For the OneTouch Verio Flex model 024-336, what catalog number and primary device
+      identifier appear together?
+    answer: Catalog number 024-336, primary identifier 00353885012799.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/00353885012799
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/blood-glucose-meters/onetouch-verio-flex
+      note: The ADA guide sparked a check of the meter package rather than the test strips.
+  - question: What model number and primary identifier distinguish the Eversense 365 Sensor Kit
+      for durable medical equipment (DME) from the retail kit?
+    answer: FG-7500-00-301, primary identifier 00817491024282.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/00817491024282
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/cgms/eversense-365-cgm-system
+      note: The ADA guide describes a long-wear sensor, prompting a lookup of the implantable
+        component.
+  - question: What primary device identifier and company appear for the Micra AV pacemaker model
+      MC1AVR1?
+    answer: 00763000078621, Medtronic, Inc.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/00763000078621
+    provenance:
+      sources:
+        - https://wwwp.medtronic.com/crs-upload/letters/404/404_Micra_AV_Implant_Manual_with_Medical_Procedure_and_EMI_Precautions.pdf#page=5
+      note: The Micra implant manual gives a model number that a clinic could check against a
+        device inventory.
+  - question: Which company and primary identifier are associated with ACCOLADE MRI pacemaker
+      model L331?
+    answer: Boston Scientific Corporation, 00802526559266.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/00802526559266
+    provenance:
+      sources:
+        - https://www.bostonscientific.com/imageready/en-US/model-lookup.html
+      note: The MRI compatibility guide lists model numbers. This asks how one maps to the device
+        registry.
+  - question: Which company and FDA product code are associated with the Nucleus 8 processing
+      unit, model P1840233?
+    answer: Cochlear Limited, product code MCM.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/09321502065191
+    provenance:
+      sources:
+        - https://assets.cochlear.com/api/public/content/1a8941fd00614a488151d2da50b53db7?v=dc9b1760#page=6
+      note: The recipient guide describes the Nucleus 8 processor. This checks how the processing
+        unit is classified on its inventory record.
+  - question: What primary identifier belongs to Omron’s BP7100 upper arm monitor, and what model
+      number is on file?
+    answer: 00073796710026, model BP7100.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/00073796710026
+    provenance:
+      sources:
+        - https://omronhealthcare.com/storage/pdfs/im_bp7100_en_3787112-0c.pdf#page=25
+      note: The Omron instruction manual shows both a model and a reference, prompting a check
+        of the registry entry.
+  - question: Which company lists the LIFEPAK 15 monitor/defibrillator, and what is one example
+      of its model number?
+    answer: Physio-Control, Inc. Any one of the following models is sufficient — 41577, 96577,
+      97577 or 99577.
+    urls:
+      - https://accessgudid.nlm.nih.gov/devices/07613327650839
+      - https://accessgudid.nlm.nih.gov/devices/00883873870556
+      - https://accessgudid.nlm.nih.gov/devices/00883873762264
+      - https://accessgudid.nlm.nih.gov/devices/00883873793749
+    provenance:
+      sources:
+        - https://www.stryker.com/content/dam/stryker/ems/resources/operating-instructions/lifepak_15_operating_instructions_en.pdf#page=13
+      note: The operator manual describes the combined monitor and defibrillator. This asks who
+        registered that equipment.
+
+  - question: Which 510(k) number and decision date correspond to the first US clearance of the
+      Dexcom G7 CGM system in 2022?
+    answer: K213919, December 7, 2022.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K213919
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/cgms/dexcom-g7-and-g7-15-day-cgm-system
+      note: The ADA guide covers several G7 versions. The year narrows the question to the original
+        system.
+  - question: Who submitted the FreeStyle Libre 3 continuous glucose monitoring system cleared
+      in May 2022, and which two K numbers are associated with that decision date?
+    answer: Abbott Diabetes Care, Inc. received K212132 and K213996.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K212132
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K213996
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/abbott-libre-3-CGM-fda-clearance/624591/
+      note: MedTech Dive reported the Libre 3 clearance. The question links the reporting to the
+        submission.
+  - question: What were the K numbers and clearance dates for Tandem’s two Mobi insulin pump decisions
+      in 2023?
+    answer: K223213 on July 10, 2023 and K233044 on October 5, 2023.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K223213
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K233044
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/tandem-mobi-insulin-pump-growth-clearance/686645/
+      note: Reporting on the Mobi launch prompted a check of when the pump cleared review.
+  - question: What K number and product code did Abbott’s Lingo glucose monitoring system receive
+      in 2024?
+    answer: K233655, product code SAF.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K233655
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/abbott-over-the-counter-cgm-rio-lingo-clearance/718451/
+      note: Reporting on over-the-counter glucose monitors prompted a check of Lingo’s regulatory
+        category.
+  - question: What was the K number and clearance type for the BD Alaris system cleared in July
+      2023?
+    answer: K211218, Traditional.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K211218
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/BDX-BD-Alaris-infusion-pump-FDA/688720/
+      note: The reported relaunch of Alaris prompted a check of the pathway used for the updated
+        system.
+  - question: Who filed the 2024 head-only SIGNA MAGNUS MRI submission, and which 510(k) number
+      identifies it?
+    answer: GE Medical Systems, LLC, K241242.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K241242
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/ge-healthcares-head-only-mri-signa-magnus/732904/
+      note: MedTech Dive reported the brain MRI clearance. This asks for the company on the decision
+        record.
+  - question: When did the Contour Next One blood glucose monitoring system first receive a substantial
+      equivalence decision and what was its K number?
+    answer: November 17, 2016 under K160682.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K160682
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/blood-glucose-meters/contour-next-one
+      note: The ADA meter entry prompted a historical question about the first clearance for this
+        model.
+  - question: What K number identifies the first OneTouch Verio Flex blood glucose monitoring
+      system clearance, and who was the applicant?
+    answer: K150214, LifeScan Europe.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K150214
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/blood-glucose-meters/onetouch-verio-flex
+      note: The ADA’s meter comparison prompted a search for the original company behind the product.
+  - question: Which company filed the earliest InPen insulin pen 510(k), and when was the decision
+      made?
+    answer: Companion Medical, Inc., July 26, 2016.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K160629
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/smart-insulin-pens/inpen
+      note: The ADA connected pen overview prompted a question about the device before later updates.
+  - question: Which 510(k) number represents the earliest US clearance of the Accu-Chek Guide
+      blood glucose monitoring system?
+    answer: K160944.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K160944
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/blood-glucose-meters/accu-chek-guide
+      note: The ADA’s Guide meter description prompted a check of the first decision.
+
+  - question: What was the original PMA number and approval date for Exact Sciences’ Cologuard
+      stool DNA test?
+    answer: P130017, approved August 11, 2014.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P130017
+    provenance:
+      sources:
+        - https://www.cancer.gov/types/colorectal/screening-fact-sheet
+      note: The National Cancer Institute explains stool DNA screening, prompting a check of the
+        first Cologuard approval.
+  - question: Who applied for the original FoundationOne CDx approval and what PMA number did
+      it receive?
+    answer: Foundation Medicine, Inc., PMA P170019.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P170019
+    provenance:
+      sources:
+        - https://www.cancer.gov/publications/dictionaries/cancer-terms/def/foundationone-cdx-test
+      note: The NCI dictionary describes tumor testing with FoundationOne CDx. The question traces
+        the original filing.
+  - question: When was Guardant360 CDx first approved and what PMA number identifies the liquid
+      biopsy test?
+    answer: August 7, 2020 under P200010.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P200010
+    provenance:
+      sources:
+        - https://www.cancer.gov/news-events/cancer-currents-blog/2020/fda-guardant-360-foundation-one-cancer-liquid-biopsy
+      note: NCI coverage of blood tests for treatment selection prompted a check of the original
+        decision.
+  - question: Which company received the original cobas HPV Test approval, and when was that PMA
+      decided?
+    answer: Roche Molecular Systems, Inc., April 19, 2011.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P100020
+    provenance:
+      sources:
+        - https://www.cancer.gov/news-events/cancer-currents-blog/2024/fda-hpv-test-self-collection-health-care-setting
+      note: NCI reported a later change in specimen collection. This asks about the original test.
+  - question: Which got its original PMA approval first, the Watchman left atrial appendage closure
+      device or the Amplatzer Amulet occluder? Give the dates.
+    answer: Watchman came first on March 13, 2015. Amplatzer Amulet followed on August 14, 2021.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P130013
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P200049
+    provenance:
+      sources:
+        - https://my.clevelandclinic.org/health/treatments/17167-left-atrial-appendage--closure
+      note: The Cleveland Clinic guide to appendage closure inspired a comparison of two implant
+        designs.
+  - question: Under which PMA and on what date did the HeartMate 3 left ventricular assist system
+      first receive approval?
+    answer: P160054, August 23, 2017.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P160054
+    provenance:
+      sources:
+        - https://my.clevelandclinic.org/health/treatments/17192-left-ventricular-assist-devices-mechanical-circulatory-support-mcs
+      note: The LVAD guide prompted a question about the third-generation HeartMate system.
+  - question: What is the original PMA decision date and application number for the Edwards SAPIEN
+      3 transcatheter heart valve?
+    answer: June 17, 2015 under P140031.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P140031
+    provenance:
+      sources:
+        - https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/understanding-your-heart-valve-treatment-options/what-is-tavr/
+      note: The American Heart Association explains valve replacement by catheter. This focuses
+        on one valve generation.
+  - question: Who is listed as applicant on the original S-ICD System PMA, and when was it approved?
+    answer: Boston Scientific Corporation, September 28, 2012.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P110042
+    provenance:
+      sources:
+        - https://my.clevelandclinic.org/health/treatments/21046-subcutaneous-implantable-cardioverter-defibrillator-s-icd
+      note: Cleveland Clinic distinguishes a subcutaneous defibrillator from the conventional
+        device. This asks about the first filing.
+  - question: What was the original approval date and PMA number for the MED-EL Combi 40+ cochlear
+      implant system?
+    answer: August 20, 2001 under P000025.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P000025
+    provenance:
+      sources:
+        - https://www.mayoclinic.org/tests-procedures/cochlear-implants/about/pac-20385021
+      note: The Mayo Clinic guide prompted a historical question about an implant system for hearing
+        loss.
+  - question: Which PMA and decision date correspond to the original approval of Mentor MemoryGel
+      silicone gel-filled breast implants?
+    answer: P030053, November 17, 2006.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030053
+    provenance:
+      sources:
+        - https://www.mayoclinic.org/healthy-lifestyle/womens-health/in-depth/breast-implants/art-20045957
+      note: Mayo Clinic compares implant materials. This asks about a specific silicone product.
+
+  - question: What FDA product code, class and regulation cover a conventional oximeter used to
+      measure blood oxygen saturation?
+    answer: DQA, Class II, 21 CFR 870.2700.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=DQA
+    provenance:
+      sources:
+        - https://my.clevelandclinic.org/health/diagnostics/pulse-oximetry
+      note: The Cleveland Clinic overview of pulse oximetry prompted a check of how the measurement
+        device is classified.
+  - question: Which product code and device class apply to an automatic noninvasive blood pressure
+      measurement system?
+    answer: DXN, Class II.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=DXN
+    provenance:
+      sources:
+        - https://health.clevelandclinic.org/buying-a-home-blood-pressure-monitor-6-things-you-need-to-know
+      note: The home blood pressure article led to a question about automatic monitors rather
+        than manual cuffs.
+  - question: How does FDA classify a cochlear implant, and is it flagged as an implant in the
+      device listing?
+    answer: MCM, Class III. Yes, the implant flag is Y.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=MCM
+    provenance:
+      sources:
+        - https://www.mayoclinic.org/tests-procedures/cochlear-implants/about/pac-20385021
+      note: Mayo Clinic explains the implanted part of a cochlear system. This asks how the regulatory
+        record represents it.
+  - question: What is the FDA class and regulation number for a wireless gastrointestinal capsule
+      imaging system?
+    answer: Class II, 21 CFR 876.1300.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=NEZ
+    provenance:
+      sources:
+        - https://my.clevelandclinic.org/health/diagnostics/16829-capsule-endoscopy
+      note: The capsule endoscopy guide prompted a check of the classification for the swallowed
+        camera.
+  - question: How is an over-the-counter blood glucose test system for fingerstick testing classified,
+      and which regulation applies?
+    answer: Class II under 21 CFR 862.1345.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=NBW
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/blood-glucose-meters/contour-next-one
+      note: The ADA describes a home glucose meter. This asks about the category used for self-testing.
+  - question: What is the FDA product code and class for an alternate controller enabled insulin
+      infusion pump?
+    answer: QFG, Class II.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=QFG
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/insulin-pumps/tslim-x2-insulin-pump-control-iq
+      note: The ADA describes integration between the pump and dosing algorithms. This prompted
+        a check of the interoperable pump category.
+  - question: What code and class cover a silicone gel-filled breast prosthesis, and is it marked
+      as an implant?
+    answer: FTR, Class III. Yes, it is marked as an implant.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=FTR
+    provenance:
+      sources:
+        - https://www.mayoclinic.org/healthy-lifestyle/womens-health/in-depth/breast-implants/art-20045957
+      note: The Mayo Clinic comparison of saline and silicone implants inspired a check of the
+        silicone category.
+  - question: Which FDA product code identifies an implanted electrical stimulator for essential
+      tremor, and what class is it?
+    answer: PJS, Class III.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=PJS
+    provenance:
+      sources:
+        - https://www.mayoclinic.org/tests-procedures/deep-brain-stimulation/about/pac-20384562
+      note: The Mayo Clinic overview lists treatment uses of brain stimulation. The question narrows
+        the classification to tremor.
+  - question: What are the class and product code for an artificial urethral sphincter prosthesis?
+    answer: Class III, product code FAG.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=FAG
+    provenance:
+      sources:
+        - https://www.mayoclinic.org/diseases-conditions/urinary-incontinence/diagnosis-treatment/drc-20352814
+      note: Mayo Clinic discusses surgical management of incontinence, prompting a device classification
+        lookup.
+  - question: What is the FDA product code and class for a transcatheter aortic valve prosthesis?
+    answer: NPT, Class III.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=NPT
+    provenance:
+      sources:
+        - https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/understanding-your-heart-valve-treatment-options/what-is-tavr/
+      note: The American Heart Association explains valve replacement via catheter. This asks
+        how the valve is categorized.

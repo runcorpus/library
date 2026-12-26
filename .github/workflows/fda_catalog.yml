@@ -11,13 +11,13 @@ on:
         type: choice
         required: true
         description: Collection to reconcile
-        options: [orange-book, response-letters, drug-recalls, food-recalls, drug-shortages, ndc, ingredients, device-510k, device-pma, device-classifications, device-recalls, devices]
+        options: [recalls, devices]
       dry_run:
         type: boolean
         description: Reconcile and validate without publishing
         default: true
   pull_request:
-    paths: ['fda/**', 'scripts/fda/**', '.github/workflows/fda_catalog.yml', '.github/actions/prepare-collection/**', bun.lock]
+    paths: ['fda/**', '.github/workflows/fda_*.yml', '.github/actions/prepare-collection/**', bun.lock]
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
           directory: fda/devices
       - name: Check FDA packages
         run: |
-          for name in orange-book response-letters drug-recalls food-recalls drug-shortages ndc ingredients device-510k device-pma device-classifications device-recalls devices; do
+          for name in drugs recalls devices; do
             bun run --cwd "fda/$name" typecheck
             bun run check:collection "fda/$name"
           done
@@ -51,7 +51,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        collection: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('[{0}]', toJSON(inputs.collection)) || github.event.schedule == '21 23 * * 1-5' && '["devices","ndc","drug-shortages"]' || github.event.schedule == '27 5 * * 6' && '["response-letters","drug-recalls","food-recalls","device-510k","device-pma","device-recalls"]' || '["orange-book","ingredients","device-classifications"]') }}
+        collection: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('[{0}]', toJSON(inputs.collection)) || github.event.schedule == '27 5 * * 6' && '["recalls","devices"]' || '["devices"]') }}
     concurrency:
       group: publish-fda-${{ matrix.collection }}
       cancel-in-progress: false
@@ -62,8 +62,16 @@ jobs:
       - uses: ./.github/actions/prepare-collection
         with:
           directory: fda/${{ matrix.collection }}
+      - name: Restore device export inventories
+        if: matrix.collection == 'devices' && github.event.schedule != '21 23 * * 1-5'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: fda/devices/.corpus/fda/catalog
+          key: fda-catalog-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fda-catalog-v1-
       - name: Refresh a published snapshot
         working-directory: fda/${{ matrix.collection }}
         env:
+          FDA_DEVICE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && 'all' || github.event.schedule == '21 23 * * 1-5' && 'identifiers' || github.event.schedule == '27 5 * * 6' && 'decisions' || 'classifications' }}
           DRY_RUN: ${{ inputs.dry_run || false }}
-        run: bun ../../scripts/fda/refresh.ts
+        run: bun ../_lib/refresh.ts

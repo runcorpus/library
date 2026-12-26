@@ -1,3 +1,6 @@
+import { labelPrefix, labelSource } from "./labels";
+import { letters, listings, shortages, substances } from "./records";
+import { doc, input, openFDA, reconcileSources } from "../_lib/snapshot";
 import pin from "./release.json";
 import { partitions } from "./source";
 
@@ -79,54 +82,183 @@ function documentFor(row: Application) {
   };
 }
 
-async function scan(snapshot: string, labels: Record<string, string>) {
-  const saved = new Map<string, unknown>();
-  if (!/^[a-f0-9]{64}$/.test(snapshot)) throw new Error("Invalid STREAM snapshot");
-  if (snapshot === "0".repeat(64)) return saved;
-  if (!labels["source.date"] || pin.export_date < labels["source.date"]) {
-    throw new Error("Missing baseline date or older Drugs@FDA release");
-  }
-  let cursor = "";
-  do {
-    const args = cursor ? ["--cursor", cursor] : [];
-    const page = await Bun.$`corpus scan ${snapshot} --meta --limit 4096 --json ${args}`.json();
-    for (const { url, meta } of page.items) {
-      if (!meta?.application || saved.has(url)) throw new Error(`Invalid saved application: ${url}`);
-      saved.set(url, meta);
+async function* applications() {
+  let total = 0;
+  try {
+    for await (const rows of partitions(pin)) {
+      for (const row of rows) {
+        total++;
+        yield documentFor(row);
+      }
     }
-    cursor = page.cursor;
-  } while (cursor);
-  if (saved.size !== Number(labels["source.records"])) throw new Error("Incomplete Drugs@FDA scan");
-  return saved;
+    if (!total || total !== pin.total_records) throw new Error("Application count mismatch");
+  } finally {
+    console.error(JSON.stringify({ applications: total, metadata: counts }));
+  }
 }
 
-const { sha256, labels } = JSON.parse(await Bun.stdin.text());
-const saved = await scan(sha256, labels);
-const seen = new Set<string>();
-const changes: ReturnType<typeof documentFor>[] = [];
-let added = 0;
-try {
-  for await (const rows of partitions(pin)) {
-    for (const row of rows) {
-      const doc = documentFor(row);
-      if (seen.has(doc.url)) throw new Error(`Duplicate application: ${doc.url}`);
-      seen.add(doc.url);
-      // Stored JSON omits undefined fields and may reorder object keys.
-      if (!saved.has(doc.url)) added++;
-      if (!Bun.deepEquals(saved.get(doc.url), doc.meta)) changes.push(doc);
-      saved.delete(doc.url);
-    }
+async function* products(orangeBook: { path: string }) {
+  const files = await new Bun.Archive(await Bun.file(orangeBook.path).bytes()).files();
+  async function table(name: string, header: string) {
+    const file = files.get(name + ".txt");
+    if (!file) throw new Error("Missing " + name);
+    const lines = (await file.text()).trimEnd().split(/\r?\n/);
+    if (lines.shift() !== header || !lines.length) throw new Error("Unexpected Orange Book table " + name);
+    const width = header.split("~").length;
+    return lines.map((line) => {
+      const cols = line.split("~");
+      if (cols.length !== width) throw new Error("Malformed " + name + " row");
+      return cols;
+    });
   }
-  if (!seen.size || seen.size !== pin.total_records) throw new Error("Application count mismatch");
-} finally {
-  console.error(JSON.stringify({ applications: seen.size, metadata: counts }));
+
+  const key = (row: string[]) => row.slice(0, 3).join("-");
+  const patents = Map.groupBy(
+    await table(
+      "patent",
+      "Appl_Type~Appl_No~Product_No~Patent_No~Patent_Expire_Date_Text~Drug_Substance_Flag~Drug_Product_Flag~Patent_Use_Code~Delist_Flag~Submission_Date",
+    ),
+    key,
+  );
+  const exclusivity = Map.groupBy(
+    await table("exclusivity", "Appl_Type~Appl_No~Product_No~Exclusivity_Code~Exclusivity_Date"),
+    key,
+  );
+  const data = await table(
+    "products",
+    "Ingredient~DF;Route~Trade_Name~Applicant~Strength~Appl_Type~Appl_No~Product_No~TE_Code~Approval_Date~RLD~RS~Type~Applicant_Full_Name",
+  );
+  for (const row of data) {
+    const [
+      ingredient,
+      form,
+      brand,
+      shortName,
+      strength,
+      type,
+      number,
+      product,
+      te,
+      approval,
+      reference,
+      standard,
+      category,
+      fullName,
+    ] = row;
+    const id = key(row.slice(5));
+    if (!/^[AN]-\d{6}-\d{3}$/.test(id)) throw new Error("Invalid product " + id);
+    const application = (type === "A" ? "ANDA" : "NDA") + number;
+    const applicant = fullName || shortName;
+    const url =
+      "https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=" +
+      type +
+      "&Appl_No=" +
+      number +
+      "#product-" +
+      product;
+    yield doc(
+      url,
+      application + " product " + product + " · " + (brand || ingredient),
+      [applicant, ingredient, strength, form, te && "Therapeutic equivalence " + te]
+        .filter(Boolean)
+        .join(" · "),
+      {
+        source: "Orange Book",
+        application,
+        product,
+        ingredient,
+        form,
+        brand,
+        applicant,
+        strength,
+        te: te || undefined,
+        approval,
+        reference,
+        standard,
+        category,
+        patents: patents
+          .get(id)
+          ?.map(([, , , number, expiration, substance, drugProduct, useCode, delist, submitted]) => ({
+            number,
+            expiration,
+            substance,
+            drugProduct,
+            useCode,
+            delist,
+            submitted,
+          })),
+        exclusivity: exclusivity.get(id)?.map(([, , , code, expiration]) => ({ code, expiration })),
+      },
+    );
+    patents.delete(id);
+    exclusivity.delete(id);
+  }
+  if (patents.size || exclusivity.size) throw new Error("Unmatched patents or exclusivity entries");
 }
 
-// Only a complete release can establish which URLs disappeared.
-console.error(JSON.stringify({ added, updated: changes.length - added, deleted: saved.size }));
-if (changes.length || saved.size) {
-  for (const doc of changes) await Bun.stdout.write(JSON.stringify(doc) + "\n");
-  for (const url of saved.keys()) await Bun.stdout.write(JSON.stringify({ op: "delete", url }) + "\n");
-  const source = { "source.date": pin.export_date, "source.records": String(seen.size) };
-  await Bun.stdout.write(JSON.stringify({ op: "label", labels: source }) + "\n");
-}
+// The workflow chooses the feed from the triggering schedule. A delayed
+// job or a rerun must process the same sources as the original trigger.
+const refresh = process.env.FDA_DRUG_REFRESH || "all";
+if (!["all", "weekday", "weekly", "monthly"].includes(refresh))
+  throw new Error("Unknown drug refresh " + refresh);
+const weekday = refresh === "all" || refresh === "weekday";
+const weekly = refresh === "all" || refresh === "weekly";
+const monthly = refresh === "all" || refresh === "monthly";
+
+await reconcileSources([
+  {
+    key: "drugsfda",
+    prefix: "https://www.accessdata.fda.gov/scripts/cder/daf/",
+    due: weekday,
+    async load() {
+      const release = { date: pin.export_date, digest: Bun.SHA256.hash(JSON.stringify(pin), "hex") };
+      return { release, documents: applications() };
+    },
+  },
+  {
+    key: "orange",
+    prefix: "https://www.accessdata.fda.gov/scripts/cder/ob/",
+    due: monthly,
+    async load() {
+      const release = await input("orange-book.zip", "https://www.fda.gov/media/76860/download?attachment");
+      return { release, documents: products(release) };
+    },
+  },
+  {
+    key: "ndc",
+    prefix: "https://api.fda.gov/drug/ndc.json?",
+    due: weekday,
+    async load() {
+      const release = await openFDA("drug/ndc");
+      return { release, documents: listings(release) };
+    },
+  },
+  {
+    key: "shortages",
+    prefix: "https://api.fda.gov/drug/shortages.json?",
+    due: weekday,
+    async load() {
+      const release = await openFDA("drug/shortages");
+      return { release, documents: shortages(release) };
+    },
+  },
+  {
+    key: "unii",
+    prefix: "https://precision.fda.gov/uniisearch/srs/unii/",
+    due: monthly,
+    async load() {
+      const release = await openFDA("other/unii");
+      return { release, documents: substances(release) };
+    },
+  },
+  {
+    key: "crl",
+    prefix: "https://api.fda.gov/transparency/crl.json?",
+    due: weekly,
+    async load() {
+      const release = await openFDA("transparency/crl");
+      return { release, documents: letters(release), mayHaveBody: () => true };
+    },
+  },
+  { key: "labels", prefix: labelPrefix, due: weekly, load: labelSource },
+]);

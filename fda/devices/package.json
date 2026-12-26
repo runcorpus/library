@@ -4,8 +4,10 @@
   "type": "module",
   "scripts": {
     "build": "corpus build --resume -t fda/devices:latest",
+    "inventory": "FDA_DEVICE_REFRESH=inventory corpus build --resume -t fda/devices:latest",
     "rebuild": "corpus build -t fda/devices:latest",
     "push": "corpus push fda/devices:latest --readme",
+    "evals": "corpusevals corpusqa -t fda/devices:latest",
     "typecheck": "bun check"
   },
   "devDependencies": {

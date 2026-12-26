@@ -157,3 +157,583 @@ evals:
       note: >-
         CIDRAP covered the first US approval of the antiviral. The question checks
         whether that milestone extends to both formulations.
+
+  - question: When did FDA approve the 5 mg Eliquis tablet, and which NDA covers it?
+    answer: December 28, 2012 under NDA 202155.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=202155#product-002
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a613032.html
+      note: The apixaban guide prompted a check of the approval history of one tablet strength.
+  - question: Are Xarelto 10 mg and 20 mg tablets listed under the same NDA, and were they approved
+      on the same day?
+    answer: Both are under NDA 022406. The 10 mg tablet was approved July 1, 2011 and the 20 mg
+      tablet on November 4, 2011.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=022406#product-001
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=022406#product-003
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a611049.html
+      note: MedlinePlus discusses different rivaroxaban regimens. This compares the corresponding
+        product approvals.
+  - question: For the original 80 mg Lipitor tablet, what ingredient and equivalent strength does
+      the Orange Book list?
+    answer: Atorvastatin calcium equivalent to 80 mg of base.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=020702#product-004
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a600045.html
+      note: The atorvastatin guide prompted a check of how the salt and dose appear in the product
+        record.
+  - question: Who is listed as the applicant for Viagra 50 mg tablets, and what is the product
+      number under its NDA?
+    answer: Viatris Specialty LLC, product 002.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=020895#product-002
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a699015.html
+      note: The sildenafil guide discusses different uses. The trade name and strength isolate
+        the relevant tablet.
+  - question: For Tamiflu 75 mg capsules, what is the approval date and is it a reference listed
+      drug?
+    answer: October 27, 1999. Yes, it is a reference listed drug.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=021087#product-001
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a699040.html
+      note: The oseltamivir guide covers both liquid and capsule formulations. This asks about
+        the capsule reference product.
+  - question: How does the Orange Book distinguish the dosage forms of Singulair 10 mg and 5 mg
+      tablets?
+    answer: The 10 mg product is an oral tablet and the 5 mg product is an oral chewable tablet.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=020829#product-002
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=020830#product-001
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a600014.html
+      note: The montelukast guidance distinguishes swallowable and chewable forms, prompting a
+        comparison.
+  - question: What therapeutic equivalence code is shown for the Celebrex 200 mg capsule, and
+      which NDA is it under?
+    answer: AB under NDA 020998.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=020998#product-002
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a699022.html
+      note: The celecoxib guide prompted a check of the brand product’s equivalence listing.
+  - question: Which was approved first, the 75 mg or 300 mg Plavix tablet, and on what dates?
+    answer: The 75 mg tablet came first on November 17, 1997. The 300 mg tablet followed on September
+      20, 2007.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=020839#product-001
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=020839#product-002
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a601040.html
+      note: The clopidogrel guide inspired a comparison between two strengths of the same antiplatelet
+        drug.
+  - question: What is the reference standard flag for Norvasc 5 mg and which applicant holds that
+      listing?
+    answer: The reference standard flag is No. The applicant is Viatris Specialty LLC.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=019787#product-002
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a692044.html
+      note: The amlodipine guide prompted a check of the tablet used as a comparison standard.
+  - question: When was the 2.5 mg Cialis tablet approved compared with the 20 mg tablet?
+    answer: The 2.5 mg tablet was approved January 7, 2008, after the 20 mg tablet on November
+      21, 2003.
+    urls:
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=021368#product-004
+      - https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=N&Appl_No=021368#product-003
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a604008.html
+      note: MedlinePlus describes daily and as-needed tadalafil. The question traces the product
+        history for two strengths.
+
+  - question: What product NDC does Novo Nordisk list for Ozempic 2.68 mg/mL and how is the 3
+      mL presentation packaged?
+    answer: 0169-4772. The carton contains one 3 mL plastic syringe.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220169-4772_9ab52f29-b436-47e0-9190-893aa806680c%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/injectable-medications/ozempic
+      note: The ADA describes Ozempic doses per injection. This asks how to identify the entire
+        pen.
+  - question: Which two package NDCs does Lilly list for Mounjaro 2.5 mg per 0.5 mL in cartons
+      of four syringes?
+    answer: 0002-1506-61 and 0002-1506-80.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220002-1506_a48cfc1c-864f-4aee-ba6f-de51ace4fa33%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/injectable-medications/mounjaro
+      note: The ADA’s Mounjaro overview led to a package-level check of the starting strength.
+  - question: What is the active ingredient and route on Lilly’s Trulicity 1.5 mg per 0.5 mL listing?
+    answer: Dulaglutide, for subcutaneous injection.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220002-1434_e0cc6ed8-9232-42d2-abce-6a2b94cd67f8%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/injectable-medications/trulicity
+      note: The ADA injectable guide prompted a check of the labeled route and strength.
+  - question: Which product NDC identifies the 25 mg Jardiance tablet listed by Boehringer Ingelheim
+      Pharmaceuticals, Inc., and what is its generic name?
+    answer: 0597-0153, empagliflozin.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220597-0153_8979dbeb-3cf4-4548-93cc-82a911b58a26%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/oral-medications/jardiance
+      note: The ADA covers oral Jardiance. This asks how to recognize the higher strength in a
+        product file.
+  - question: What is the package NDC for a 30-tablet bottle of AstraZeneca’s Farxiga 10 mg?
+    answer: 0310-6210-30.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220310-6210_6ae68943-041a-4236-8f49-fb8f0edc38cf%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/oral-medications/farxiga
+      note: The Farxiga guide prompted a check of the retail bottle identifier.
+  - question: Under what application number and dosage form does Merck list Januvia 100 mg?
+    answer: NDA 021995, film-coated tablet.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220006-0277_72d167c5-63e5-486a-933a-44bc620f3d60%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/oral-medications/januvia
+      note: The ADA describes oral sitagliptin. The question connects the branded tablet to its
+        application.
+  - question: What concentration, syringe volume and carton counts does Sanofi list for Lantus
+      SoloStar?
+    answer: 100 IU/mL in 3 mL syringes, in cartons of one or five.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220088-2219_8decff4b-6147-47cf-88e2-74392201da8e%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/insulin/lantus
+      note: The ADA distinguishes insulin delivery formats. This checks the pen presentation rather
+        than the vial.
+  - question: For the over-the-counter Narcan 4 mg nasal spray from Emergent, what is the two-device
+      carton NDC?
+    answer: 69547-627-02.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%2269547-627_5943126a-0a41-d369-e063-6294a90ac238%22
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a616003.html
+      note: The naloxone guide prompted a way to identify the two-dose retail carton.
+  - question: Which ingredient and route are listed for GSK’s Ventolin HFA inhaler, and what product
+      NDC identifies it?
+    answer: Albuterol sulfate, respiratory inhalation, product NDC 0173-0682.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220173-0682_08d3613c-b059-4e06-b42c-591a129f1649%22
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a682145.html
+      note: MedlinePlus distinguishes inhaled albuterol from other forms. This asks for the inhaler’s
+        directory entry.
+  - question: Which application number covers Novo Nordisk’s Rybelsus 7 mg tablet and what is
+      its product NDC?
+    answer: NDA 213051 and product NDC 0169-4307.
+    urls:
+      - https://api.fda.gov/drug/ndc.json?search=product_id%3A%220169-4307_accd2f11-388d-431d-978d-186399aaf96b%22
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/oral-medications/rybelsus
+      note: The ADA guide discusses oral semaglutide. The tablet strength distinguishes it from
+        injections.
+
+  - question: What UNII should I use for acetaminophen on a US pain reliever label?
+    answer: 362O9ITL9D.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/362O9ITL9D
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a681004.html
+      note: MedlinePlus discusses acetaminophen across single and combination products. A substance
+        ID can link those labels.
+  - question: I’m reconciling two pain medicines. What are the distinct FDA substance IDs for
+      ibuprofen and acetaminophen?
+    answer: Ibuprofen is WK2XYI10QM and acetaminophen is 362O9ITL9D.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/WK2XYI10QM
+      - https://precision.fda.gov/uniisearch/srs/unii/362O9ITL9D
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a682159.html
+        - https://medlineplus.gov/druginfo/meds/a681004.html
+      note: The ibuprofen guide prompted a comparison with another common over-the-counter pain
+        reliever.
+  - question: Which UNII identifies the active substance apixaban in Eliquis?
+    answer: 3Z9Y7UWC1J.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/3Z9Y7UWC1J
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a613032.html
+      note: MedlinePlus identifies the anticoagulant by generic name. The question asks for its
+        registry identifier.
+  - question: What is the FDA substance identifier for rivaroxaban, the ingredient in Xarelto?
+    answer: 9NDF7JZ4M3.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/9NDF7JZ4M3
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a611049.html
+      note: The rivaroxaban patient guide prompted a lookup across brand and substance names.
+  - question: Which UNII links Ozempic’s semaglutide to other formulations of the same ingredient?
+    answer: 53AXN4NNHX.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/53AXN4NNHX
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/injectable-medications/ozempic
+      note: The ADA describes several Ozempic doses. The question asks for the identifier they
+        share.
+  - question: I’m checking a Mounjaro ingredient list. Which FDA identifier belongs to tirzepatide?
+    answer: OYN3CCI6QE.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/OYN3CCI6QE
+    provenance:
+      sources:
+        - https://consumerguide.diabetes.org/products/injectable-medications/mounjaro
+      note: The ADA pairs Mounjaro with its ingredient, which motivates a registry lookup.
+  - question: What is the UNII for epinephrine itself, excluding its salts?
+    answer: YKH834O4BH.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/YKH834O4BH
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a603002.html
+      note: The emergency injection guide prompted a distinction between the drug and its salt
+        forms.
+  - question: Do sildenafil and sildenafil citrate have separate UNIIs, and what are they?
+    answer: Yes. Sildenafil is 3M7OB98Y7H and sildenafil citrate is BW9B0ZE037.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/3M7OB98Y7H
+      - https://precision.fda.gov/uniisearch/srs/unii/BW9B0ZE037
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a699015.html
+      note: MedlinePlus discusses sildenafil products. A comparison of the base and citrate tests
+        how a label should be matched.
+  - question: Which FDA identifier corresponds to gabapentin itself rather than gabapentin enacarbil?
+    answer: 6CW7F3G59X.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/6CW7F3G59X
+    provenance:
+      sources:
+        - https://medlineplus.gov/druginfo/meds/a694007.html
+      note: MedlinePlus distinguishes formulations of gabapentin, prompting a check of the substance
+        name.
+  - question: What UNII would let me match the name celecoxib across different labels?
+    answer: JCX84Q7J1L.
+    urls:
+      - https://precision.fda.gov/uniisearch/srs/unii/JCX84Q7J1L
+    provenance:
+      sources:
+        - https://www.medlineplus.gov/druginfo/meds/a699022.html
+      note: The celecoxib guide prompted a brand-independent way to match the active ingredient.
+
+  - question: Which company and tablet strength does the FDA shortage file list for mixed amphetamine
+      salts package 72516-014-01?
+    answer: Oryza Pharmaceuticals Inc., mixed amphetamine salts with 2.5 mg of each of the four
+      components per tablet.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%2272516-014-01%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=857
+      note: ASHP’s immediate-release tablet bulletin lists multiple strengths from Oryza. The
+        code isolates one package.
+  - question: When was the shortage first posted for Solco’s lisdexamfetamine 40 mg capsules,
+      NDC 43547-605-10?
+    answer: July 14, 2023.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%2243547-605-10%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=961
+      note: ASHP’s capsule bulletin prompted a check of how far back the listing goes.
+  - question: What availability and initial posting date did FDA record for Rhodes lisdexamfetamine
+      capsules, NDC 42858-165-01?
+    answer: Limited availability, with an initial posting date of July 14, 2023.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%2242858-165-01%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=961
+      note: The ASHP bulletin distinguishes Rhodes packages by strength. This asks for the history
+        of its 50 mg capsule.
+  - question: When was the shortage first posted for albuterol inhalation solution with NDC 0487-9901-30?
+    answer: October 25, 2022.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%220487-9901-30%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=820
+      note: The ASHP albuterol bulletin inspired a timeline question about a concentrated solution.
+  - question: Which therapeutic category and company are listed for Precedex injection, package
+      0409-1638-02?
+    answer: Anesthesia, Pfizer Inc.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%220409-1638-02%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=1067
+      note: The ASHP dexmedetomidine bulletin identifies a branded presentation. This checks its
+        therapeutic category.
+  - question: Which therapeutic category and company appear in FDA’s shortage entry for Dilaudid
+      injection 76045-121-11?
+    answer: Analgesia/Addiction, Fresenius Kabi USA, LLC.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%2276045-121-11%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=329
+      note: The ASHP bulletin describes several hydromorphone suppliers. The question focuses
+        on a low-dose presentation.
+  - question: Who supplies hydromorphone injection 0641-6254-01 and what strength is listed?
+    answer: Hikma Pharmaceuticals USA, Inc., 2 mg per 1 mL.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%220641-6254-01%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=329
+      note: The injectable hydromorphone bulletin prompted a check of one supplier’s concentration.
+  - question: What company and strength does the shortage file list for midazolam injection 63323-412-25?
+    answer: Fresenius Kabi USA, LLC, 5 mg in 1 mL.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%2263323-412-25%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=576
+      note: The ASHP midazolam bulletin describes multiple vial sizes. This asks about a single
+        package.
+  - question: Which company and formulation are listed for midazolam injection 44567-611-10?
+    answer: WG Critical Care, midazolam in 0.9% sodium chloride at 1 mg/mL.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%2244567-611-10%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=576
+      note: ASHP’s midazolam bulletin prompted a check of a premixed formulation.
+  - question: Which company and therapeutic category appear in the shortage entry for bupivacaine
+      with epinephrine 0409-9042-01?
+    answer: Anesthesia, Hospira, Inc., a Pfizer company.
+    urls:
+      - https://api.fda.gov/drug/shortages.json?search=package_ndc%3A%220409-9042-01%22
+    provenance:
+      sources:
+        - https://www.ashp.org/drug-shortages/current-shortages/drug-shortage-detail.aspx?id=261
+      note: ASHP discusses combination injections separately. This checks the supplier of one
+        combination package.
+
+  - question: What date and application number appear on the 2024 complete response letter to
+      Lykos Therapeutics?
+    answer: August 8, 2024, NDA 215455.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_NDA215455_20240808.pdf%22#08%2F08%2F2024-NDA%20215455
+    provenance:
+      sources:
+        - https://www.biopharmadive.com/news/fda-psychedelics-pipeline-cybin-mindmed-compass-incannex/725470/
+      note: Reporting on the MDMA decision prompted a check of the formal regulatory record.
+  - question: Which application number and date identify the 2022 letter to Akebia on vadadustat?
+    answer: NDA 215192, March 29, 2022.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22215192_2024_Orig1s000OtherActionLtrs.pdf%22#03%2F29%2F2022-NDA%20215192
+    provenance:
+      sources:
+        - https://www.biopharmadive.com/news/fda-rejects-akebia-anemia-drug-vadadustat/621304/
+      note: Coverage of the anemia drug setback prompted a check of its formal application details.
+  - question: What facility problem did FDA identify in the December 2020 complete response letter
+      to Novartis about inclisiran?
+    answer: FDA found objectionable conditions in its review of records supplied by the manufacturing
+      facility.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22214012_2022_Orig1s000OtherActionLtrs.pdf%22#12%2F18%2F2020-NDA%20214012
+    provenance:
+      sources:
+        - https://www.biopharmadive.com/news/novartis-fda-complete-response-inclisiran-inspection/592554/
+      note: The reported delay in the Novartis cholesterol treatment prompted a check of the manufacturing
+        issue.
+  - question: When was Applied Therapeutics’ 2024 complete response letter issued and what NDA
+      did it concern?
+    answer: November 27, 2024, NDA 219195.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_NDA219195_20241127.pdf%22#11%2F27%2F2024-NDA%20219195
+    provenance:
+      sources:
+        - https://www.biopharmadive.com/news/applied-fda-crl-rejection-govorestat-galactosemia/733684/
+      note: Reporting on the rejection of a rare disease treatment led to a request for the letter’s
+        identifying details.
+  - question: Which two dates identify the original 2023 letter to Mesoblast and the 2025 letter
+      to Capricor on their respective cell therapies, and which application numbers appear on
+      them?
+    answer: Mesoblast received the August 1, 2023 letter for BL 125706. Capricor received the
+      July 9, 2025 letter for BL 125842.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_BLA125706_20230801.pdf%22#08%2F01%2F2023-BL%20125706
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_BLA125842_20250709.pdf%22#07%2F09%2F2025-BL%20125842
+    provenance:
+      sources:
+        - https://www.fiercepharma.com/pharma/fda-nod-gvhd-cell-therapy-gives-australian-biotech-mesoblast
+        - https://www.biopharmadive.com/news/capricor-fda-duchenne-cell-therapy-deramiocel/875384/
+      note: Coverage of Mesoblast’s eventual approval and the later Capricor decision invites
+        a comparison across two cell therapies.
+  - question: Which NDA and letter date mark the 2023 setback for ARS Pharmaceuticals’ nasal epinephrine
+      spray?
+    answer: NDA 214697, September 19, 2023.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22214697_2025_Orig1s000OtherActionLtrs.pdf%22#09%2F19%2F2023-NDA%20214697
+    provenance:
+      sources:
+        - https://www.pharmalive.com/nasal-spray-alternative-to-epipen-suffers-setback-as-fda-seeks-fresh-study/
+      note: Coverage of the EpiPen alternative prompted a check of the formal decision.
+  - question: What application number is on Outlook Therapeutics’ August 2025 letter, and did
+      the company get another letter on that filing later in the year?
+    answer: BLA 761320. Yes, another letter on the same application is dated December 30, 2025.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_BLA761320_20250827.pdf%22#08%2F27%2F2025-BLA%20761320
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_BLA761320_20251230.pdf%22#12%2F30%2F2025-BLA%20761320
+    provenance:
+      sources:
+        - https://ir.outlooktherapeutics.com/news-releases/news-release-details/outlook-therapeutics-provides-regulatory-update-us-food-and-drug
+      note: The update on the ophthalmic drug prompted a check for subsequent correspondence on
+        the same filing.
+  - question: Which application number and date identify the first response letter to Replimune
+      in 2025?
+    answer: BL 125827, July 21, 2025.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_BLA125827_20250721.pdf%22#07%2F21%2F2025-BL%20125827
+    provenance:
+      sources:
+        - https://www.biopharmadive.com/news/replimune-fda-rejection-icotrokinra-filing-omega-funds-raise/753599/
+      note: Reporting on the melanoma treatment prompted a check of the initial filing.
+  - question: When did FDA issue its 2025 response to Biohaven about its rare disease treatment,
+      and which NDA does the letter identify?
+    answer: November 4, 2025, NDA 210862.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_NDA210862_20251104.pdf%22#11%2F04%2F2025-NDA%20210862
+    provenance:
+      sources:
+        - https://www.biopharmadive.com/news/biohaven-fda-rejection-vyglyxia-troriluzole-sca/804767/
+      note: News of cost cuts after a rejection prompted a check of the decision timeline.
+  - question: Which application and decision date appear on the response letter before Stealth
+      BioTherapeutics resubmitted its Barth syndrome treatment?
+    answer: NDA 215244, May 15, 2025.
+    urls:
+      - https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_NDA215244_20250515.pdf%22#05%2F15%2F2025-NDA%20215244
+    provenance:
+      sources:
+        - https://www.biopharmadive.com/news/stealth-fda-resubmit-application-elamipretide-barth-syndrome/757885/
+      note: The resubmission coverage prompted a check of the first decision.
+
+  - question: Which two manufacturers appear in the structured Journavx label records and what
+      generic name do they share?
+    answer: Vertex Pharmaceuticals Incorporated and Sportpharm LLC. Both list suzetrigine.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f0976da4-1d20-4517-945c-b60ed2f41c12
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d229cf71-96ec-4206-960b-d56fafc250ac
+    provenance:
+      sources:
+      - https://apnews.com/article/b1dd4276fce3d88ff32e3062e95f408f
+      note: AP’s coverage of Vertex’s pain medicine prompted a check of its label identity.
+
+  - question: Do the Nayzilam and Valtoco labels list the same active substance and route?
+    answer: Both use the nasal route. Nayzilam lists midazolam and Valtoco lists diazepam.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b29422e-54d5-4a49-8522-e9cf752368c3
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a8bcc90-68fa-474d-832c-0df01e825f39
+    provenance:
+      sources:
+      - https://www.epilepsy.com/treatment/seizure-rescue-therapies/nasal-rescue-medicines
+      note: The Epilepsy Foundation discusses both rescue sprays, prompting a comparison of
+        their labels.
+
+  - question: What route and generic name are listed on the US label for Enhertu?
+    answer: Intravenous, fam-trastuzumab deruxtecan-nxki.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7e67e73e-ddf4-4e4d-8b50-09d7514910b6
+    provenance:
+      sources:
+      - https://www.cancer.gov/news-events/cancer-currents-blog/2024/fda-enhertu-her2-positive-solid-tumors
+      note: NCI’s reporting on a new use of Enhertu prompted a lookup of the labeled formulation.
+
+  - question: What is the route of administration on the Zavzpret label, and which substance
+      does it list?
+    answer: Nasal, zavegepant hydrochloride.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c4a7aec-daef-4961-ba77-92f4b58be780
+    provenance:
+      sources:
+      - https://www.migrainedisorders.org/podcast/s4ep15-zavegepant-for-treatment-of-migraine/
+      note: A migraine organization discussed nasal zavegepant, prompting a check of the brand
+        label.
+
+  - question: Which two active substances appear together on the Cobenfy label?
+    answer: Xanomeline and trospium chloride.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f0e73bf-6025-44f6-ab64-0983322de0df
+    provenance:
+      sources:
+      - https://apnews.com/article/37d550fb7c4ed71e4fcea85ded4ae5a9
+      note: AP’s report on a schizophrenia treatment prompted a check of the combined ingredients.
+
+  - question: What is the name of the active substance on the Xofluza label?
+    answer: Baloxavir marboxil.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e49e1a61-1b7c-4be5-ac84-af6240b511e7
+    provenance:
+      sources:
+      - https://www.cidrap.umn.edu/influenza-vaccines/flu-scan-oct-24-2018
+      note: CIDRAP’s influenza coverage prompted a check of the antiviral’s labeled substance.
+
+  - question: What route and active substance does the Mounjaro label specify?
+    answer: Subcutaneous, tirzepatide.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d7da5d-ad07-4228-955f-cf7e355c8cc0
+    provenance:
+      sources:
+      - https://consumerguide.diabetes.org/products/injectable-medications/mounjaro
+      note: The American Diabetes Association’s guide to injectable options prompted a label
+        check for Mounjaro.
+
+  - question: Which route and generic name are listed on US Ozempic labels?
+    answer: Subcutaneous, semaglutide.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=979e4df4-0597-48ea-b51c-0f699fa6d166
+    provenance:
+      sources:
+      - https://consumerguide.diabetes.org/products/injectable-medications/ozempic
+      note: The ADA guide prompted a check of how the active drug and route are recorded.
+
+  - question: What form of oseltamivir does the Tamiflu label list as its substance?
+    answer: Oseltamivir phosphate.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee3c9555-60f2-4f82-a760-11983c86e97b
+    provenance:
+      sources:
+      - https://medlineplus.gov/druginfo/meds/a699040.html
+      note: MedlinePlus describes two formulations, prompting a check of the labeled salt.
+
+  - question: What route and generic name are recorded on the Celebrex label?
+    answer: Oral, celecoxib.
+    urls:
+    - https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d6675e4-5859-4be2-8037-a20ce9f707aa
+    provenance:
+      sources:
+      - https://www.medlineplus.gov/druginfo/meds/a699022.html
+      note: The MedlinePlus patient guide prompted a comparison of the brand and generic label
+        names.

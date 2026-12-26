@@ -1,12 +1,15 @@
 META store=true
 LEXICAL body=false meta=all positions=none
-LABEL name="Medical Device Identifiers" region=US language=en \
-  description="Look up FDA device identifiers, brands, models, companies, product codes and distribution status." \
-  attribution="FDA Global Unique Device Identification Database via NLM AccessGUDID"
+LABEL name="FDA Medical Devices" region=US language=en \
+  description="Find FDA device identifiers, models, classifications, 510(k) decisions, premarket approvals and supplements by company, product code or submission number." \
+  attribution="FDA via openFDA and the National Library of Medicine’s AccessGUDID"
 
-# Start with the AccessGUDID monthly XML release. Keep one document per primary
-# device identifier. Resume after validated XML parts, then apply business-day
-# updates in order, including deactivations. Fail if a day is missing.
+# Start with AccessGUDID by primary identifier. Resume after validated XML
+# parts and business-day updates, including deactivations. Reject gaps.
+# Keep openFDA 510(k) decisions by submission number, PMAs by application
+# and supplement, and classifications by product code. Reconcile changed
+# exports separately by URL, checkpointing each complete source. Verify
+# cached inventories against the snapshot and recover missing ones by scan.
 # Example document
 # {
 #   "url": "https://accessgudid.nlm.nih.gov/devices/W41844300PSTT165",

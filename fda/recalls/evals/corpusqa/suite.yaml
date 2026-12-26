@@ -1,0 +1,313 @@
+name: CorpusQA
+evals:
+  - question: Which impurity triggered the 2021 Chantix tablet recall and what recall class was
+      assigned?
+    answer: N-nitroso-varenicline above the acceptable intake limit. It was a Class II recall.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0810-2021%22
+    provenance:
+      sources:
+        - https://www.pfizer.com/news/press-release/press-release-detail/pfizer-expands-voluntary-nationwide-recall-include-all-lots
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/pfizer-issues-voluntary-nationwide-recall-twelve-lots-chantixr-varenicline-tablets-due-n-nitroso
+      note: Pfizer’s public notice on varenicline lots prompted a check of the impurity and classification.
+  - question: When did Apotex initiate its 2020 recall of metformin extended-release 500 mg tablets
+      and why?
+    answer: May 27, 2020. FDA detected NDMA above acceptable intake levels.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-1303-2020%22
+    provenance:
+      sources:
+        - https://www.apotex.com/us/news/news-release/2020/06/05/apotex-corp-issues-voluntary-nationwide-recall-of-metformin-hydrochloride-extended-release-tablets-500mg-due-to-the-detection-of-n-nitrosodimethylamine-ndma
+      note: The public Apotex notice prompted a timeline question about the extended-release formulation.
+  - question: Who was the recalling firm for EzriCare artificial tears in 2023, and what was the
+      reason given in the report?
+    answer: Global Pharma Healthcare Private Limited. Testing found bacterial contamination in
+      unopened products.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0919-2023%22
+    provenance:
+      sources:
+        - https://archive.cdc.gov/www_cdc_gov/hai/outbreaks/crpa-artificial-tears.html
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/global-pharma-healthcare-issues-voluntary-nationwide-recall-artificial-tears-lubricant-eye-drops-due
+      note: The public consumer warning prompted a distinction between the retail brand and the
+        recalling company.
+  - question: What prompted the September 2019 recall of Sandoz ranitidine capsules, and when
+      did it start?
+    answer: Trace amounts of NDMA prompted the recall, initiated September 23, 2019.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0129-2020%22
+    provenance:
+      sources:
+        - https://www.express-scripts.com/notices/recall/ranitidine-capsule-recall-sandoz-inc
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/sandoz-inc-issues-voluntary-recall-ranitidine-hydrochloride-capsules-150mg-and-300mg-due-elevated
+      note: Sandoz’s notice led to a check of when action began and why.
+  - question: What was the reason and initiation date for the July 2022 recall of Banana Boat
+      Hair & Scalp sunscreen spray?
+    answer: Benzene contamination. The recall began July 29, 2022.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0212-2024%22
+    provenance:
+      sources:
+        - https://edgewell.com/pages/edgewell-personal-care-issues-voluntary-nationwide-recall-of-banana-boat-hair-scalp-sunscreen-due-to-the-presence-of-benzene
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/edgewell-personal-care-issues-voluntary-nationwide-recall-banana-boat-hair-scalp-sunscreen-due
+      note: The consumer notice prompted a question about the first action before the later expansion.
+  - question: What potency problem was reported for Tirosint-SOL in 2023 and how was the recall
+      classified?
+    answer: The drug was subpotent. The recall was Class II.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0331-2023%22
+    provenance:
+      sources:
+        - https://web.mc-rx.com/docs/fda/2023/MC23-011-CG%20FDA%20IBSA%20recall%2027%20lots%20TIROSINT-SOL%20%28levothyroxine%20sodium%29%20Oral%20Solution%20due%20to%20subpotency.pdf#page=2
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/ibsa-pharma-inc-issues-voluntary-nationwide-recall-select-lots-tirosintr-sol-levothyroxine-sodium
+      note: The IBSA announcement prompted a check of whether the affected product was over or
+        under strength.
+  - question: Was the Nature-Throid recall by RLC Labs in 2020 for too much or too little active
+      ingredient, and what class was assigned?
+    answer: Too little active ingredient. Confirmed subpotency was Class I. Products made under
+      the same conditions were also recalled, under Class II.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-1598-2020%22
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-1615-2020%22
+    provenance:
+      sources:
+        - https://www.thyroid.nz/2020-09-17-naturethroid-recall
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/rlc-labs-inc-issues-voluntary-nationwide-recall-all-lots-nature-throidr-and-wp-thyroidr-current
+      note: The thyroid medicine notice motivated a question about the direction of the potency
+        deviation.
+  - question: What impurity triggered Lupin’s October 2021 recall of irbesartan 75 mg tablets
+      and how far might they have been distributed?
+    answer: N-nitrosoirbesartan in the active ingredient. Major distributors may have distributed
+      the tablets nationwide.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0086-2022%22
+    provenance:
+      sources:
+        - https://www.prnewswire.com/news-releases/lupin-pharmaceuticals-inc-issues-voluntarily-nationwide-recall-of-all-irbesartan-tablets-and-irbesartan-and-hydrochlorothiazide-tablets-due-to-potential-presence-of-n-nitrosoirbesartan-impurity-301400273.html
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/lupin-pharmaceuticals-inc-issues-voluntarily-nationwide-recall-all-irbesartan-tablets-and-irbesartan
+      note: The notice covers single and combination products. This question focuses on the single-ingredient
+        tablets.
+  - question: Which firm announced an albuterol inhaler recall in July 2023 over a valve defect,
+      and what was wrong with the valve?
+    answer: Cipla USA, Inc. A partly missing valve gasket led to leakage and empty inhalers.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0938-2023%22
+    provenance:
+      sources:
+        - https://www.prnewswire.com/news-releases/cipla-issues-voluntary-nationwide-recall-of-six-batches-of-albuterol-sulfate-inhalation-aerosol-90-mcg-200-metered-inhalation-due-to-container-defect-301871677.html
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/cipla-issues-voluntary-nationwide-recall-six-batches-albuterol-sulfate-inhalation-aerosol-90-mcg-200
+      note: The Cipla announcement prompted a distinction between an inhaler defect and a formulation
+        problem.
+  - question: What packaging problem triggered Endo’s 2024 recall of clonazepam orally disintegrating
+      tablets?
+    answer: Some outer cartons showed the wrong strength, although the blister strips inside were
+      correctly labeled.
+    urls:
+      - https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0180-2025%22
+    provenance:
+      sources:
+        - https://investor.endo.com/2024-11-18-Endo-Expands-Voluntary-Recall-of-Clonazepam-Orally-Disintegrating-Tablets%2C-USP-C-IV-Due-to-Potential-Product-Carton-Strength-Mislabeling
+        - https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/endo-usa-inc-issues-voluntary-nationwide-recall-one-lot-clonazepam-orally-disintegrating-tablets-usp
+      note: The public notice prompted a check of the mismatch between the carton and its contents.
+
+  - question: What contamination risk and recall classification were recorded for Jif creamy peanut
+      butter in the May 2022 recall?
+    answer: Potential Salmonella contamination, Class I.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-1107-2022%22
+    provenance:
+      sources:
+        - https://www.cdc.gov/salmonella/outbreaks/senftenberg-05-22/index.html
+      note: CDC’s outbreak investigation led to a question about the hazard and regulatory severity
+        for a popular spread.
+  - question: When did the WanaBana apple cinnamon fruit puree pouch recall begin, and what hazard
+      triggered it?
+    answer: October 29, 2023. Testing found high lead levels.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0402-2024%22
+    provenance:
+      sources:
+        - https://www.cdc.gov/lead-prevention/php/news-features/lead-and-chromium-poisoning-outbreak.html
+      note: CDC documented lead exposure in children. The question asks when the company initiated
+        its recall.
+  - question: Which sizes of Gold Medal all-purpose flour were covered by the April 2023 Salmonella
+      recall, and which firm initiated it?
+    answer: General Mills, Inc. recalled 5 and 10 lb bags of unbleached flour and 2 and 5 lb bags
+      of bleached flour.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0919-2023%22
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0920-2023%22
+    provenance:
+      sources:
+        - https://www.cdc.gov/salmonella/outbreaks/infantis-03-23/investigation.html
+      note: CDC described the flour outbreak. The question checks which bags a shopper would need
+        to identify.
+  - question: What prompted the March 2023 recall of Kirkland Signature frozen organic strawberries,
+      and how was it classified?
+    answer: Potential hepatitis A contamination, Class I.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0700-2023%22
+    provenance:
+      sources:
+        - https://www.cdc.gov/hepatitis-a/outbreaks/frozen-strawberries-2023/index.html
+      note: The CDC investigation into hepatitis A motivated a check of the store brand involved.
+  - question: Which firm recalled organic baby carrots in November 2024, and what pathogen was
+      cited?
+    answer: Grimmway Enterprises, Inc., doing business as Grimmway Farms, cited potential E. coli
+      O121:H19 contamination.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0359-2025%22
+    provenance:
+      sources:
+        - https://www.cdc.gov/ecoli/outbreaks/investigation-update-e-coli-o121.html
+      note: CDC’s carrot outbreak update prompted a supplier and hazard check.
+  - question: Which recalling firm does the enforcement report list for Sun Hong enoki mushrooms
+      in March 2020, and what was the recall class?
+    answer: Hong Bin Foods LLC, Class I.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0890-2020%22
+    provenance:
+      sources:
+        - https://archive.cdc.gov/www_cdc_gov/listeria/outbreaks/enoki-mushrooms-03-20/index.html
+      note: CDC’s enoki investigation led to a check of the recall classification for one distributor.
+  - question: What hazard led to the 2020 recall of Thomson International red onions and how widely
+      were they distributed?
+    answer: Salmonella Newport was suspected. Distribution was nationwide in the US and extended
+      to Canada.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-1272-2020%22
+    provenance:
+      sources:
+        - https://archive.cdc.gov/www_cdc_gov/salmonella/newport-07-20/recalls.html
+      note: The CDC onion outbreak page inspired a question about the scope of distribution.
+  - question: When did Blue Bell initiate the 2015 recall of one-pint Great Divide ice cream,
+      and what was the reason?
+    answer: March 13, 2015, following Listeria monocytogenes infections among five patients at
+      a Kansas hospital.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-2508-2015%22
+    provenance:
+      sources:
+        - https://archive.cdc.gov/www_cdc_gov/listeria/outbreaks/ice-cream-03-15/index.html
+      note: CDC reported a multistate outbreak linked to Blue Bell. This asks about a specific
+        flavor.
+  - question: What was the recall class and hazard for the Malichita whole cantaloupes in 9-count
+      and 12-count cartons recalled in November 2023?
+    answer: Class I for Salmonella.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0579-2024%22
+    provenance:
+      sources:
+        - https://www.cdc.gov/salmonella/outbreaks/cantaloupes-11-23/investigation.html
+      note: The CDC cantaloupe investigation inspired a check of the named brand.
+  - question: Which firm recalled slivered onions in October 2024 in connection with the McDonald’s
+      outbreak, and what hazard was listed?
+    answer: Taylor Farms Colorado, Inc., citing possible E. coli O157:H7 contamination.
+    urls:
+      - https://api.fda.gov/food/enforcement.json?search=recall_number%3A%22F-0133-2025%22
+    provenance:
+      sources:
+        - https://www.cdc.gov/ecoli/outbreaks/investigation-update-e-coli-o157-2024.html
+      note: CDC’s investigation prompted a check of the onion supplier and the recall reason.
+
+  - question: What material was implicated in the June 2021 Philips DreamStation CPAP recall and
+      how could patients be exposed?
+    answer: Polyester-based polyurethane (PE-PUR) foam could shed particles that users might inhale
+      or swallow and could release chemicals as gases.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-1974-2021%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/philips-finalizes-335m-doj-settlement-over-recall-of-sleep-apnea-respirat/886580/
+      note: Reporting on the Philips settlement prompted a check of the original failure mechanism.
+  - question: What could happen to insulin delivery if the retainer ring on a recalled MiniMed
+      670G pump failed?
+    answer: A loose reservoir could lead to either too much or too little insulin being delivered.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-0956-2020%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/medtronic-expands-2-minimed-insulin-pump-recalls-ring-flaw-cyber-diabetes/607717/
+      note: Coverage of the expanded pump recall raised a question about the consequences of the
+        ring defect.
+  - question: What type of outflow graft problem did the February 2024 HeartMate 3 recall identify?
+    answer: The outflow graft could deform, a problem called extrinsic outflow graft obstruction
+      (EOGO).
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-1301-2024%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/abbott-recall-heartmate-14-reported-deaths/713253/
+      note: The reported heart pump injuries prompted a check of the mechanism identified in the
+        recall.
+  - question: Why could an affected Boston Scientific ACCOLADE pacemaker enter Safety Mode in
+      the December 2024 action?
+    answer: Latent high battery impedance could trigger Safety Mode during telemetry or other
+      higher-power operations.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-0822-2025%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/boston-scientific-accolade-pacemaker-recall-safety-mode/735760/
+      note: MedTech Dive reported injuries associated with pacemakers. This asks what triggered
+        the mode change.
+  - question: In the 2024 Libre 3 sensor recall, could readings be too high or too low, and who
+      issued the recall?
+    answer: Erroneously high readings. The recalling firm was Abbott Diabetes Care, Inc.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-2692-2024%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/abbott-recalls-freestyle-libre-3-incorrect-readings/722483/
+      note: News coverage of incorrect glucose readings led to a question about the direction
+        of the error.
+  - question: What was missing from the packaging of recalled Exactech Optetrak knee inserts?
+    answer: The vacuum bags lacked an additional oxygen barrier layer.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-0025-2022%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/exactech-chapter-11-bankruptcy-recalls-lawsuits/731439/
+      note: Reporting on implant oxidation prompted a check of the failure path from packaging
+        to implant.
+  - question: What injury risk prompted the 2024 update to the instructions for the Impella CP
+      with SmartAssist heart pump?
+    answer: Handling could cause the pump inlet to perforate the left ventricular wall.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-0980-2024%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/abiomed-impella-recall-perforation-deaths/711035/
+      note: Coverage of the Impella correction prompted a check of the injury described by the
+        manufacturer.
+  - question: What risk involving implanted devices led to the 2023 recall of ResMed AirFit F20
+      masks?
+    answer: Mask magnets could interfere with active implants or metallic implants containing
+      ferromagnetic materials.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-0537-2024%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/resmed-magnetized-masks-6-patient-injuries-fda/704413/
+      note: Coverage of the mask magnet warning prompted a check of the specific interaction hazard.
+  - question: How did the 2024 t:connect iOS app issue affect the t:slim X2 pump’s battery, and
+      what could happen to insulin delivery?
+    answer: Repeated app crashes and restarts increased Bluetooth traffic, draining the battery.
+      Early pump shutdown could interrupt insulin delivery.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-1609-2024%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/tandem-224-injuries-recall-iphone-app-insulin-pump/715613/
+      note: Reporting about the mobile app prompted a question about its impact on separate hardware.
+  - question: What receiver component could fail in the 2025 Dexcom G7 recall and which alerts
+      might be missed?
+    answer: The speaker could lose contact with the circuit board, so audible low or high glucose
+      alerts could be missed.
+    urls:
+      - https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-1944-2025%22
+    provenance:
+      sources:
+        - https://www.medtechdive.com/news/dexcom-recall-cgm-receivers-lack-alarm/751051/
+      note: The report on silent receivers prompted a question about the failed component and
+        resulting alerts.

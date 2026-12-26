@@ -1,30 +1,47 @@
-# Drugs@FDA
+# FDA Drugs
 
-A single US drug application can cover several strengths or dosage forms
-and decades of changes. Drugs@FDA brings those products together with
-the original submission and subsequent supplements. Each entry links to
-the application overview at the US Food and Drug Administration (FDA).
+A US drug application can cover several strengths and decades of changes.
+The application number connects its submission history to individual Orange
+Book products, National Drug Code listings, labels and FDA correspondence.
+A package code can then identify which presentation was in short supply.
 
-## Coverage
+## Applications and review decisions
 
-Search by application number, sponsor, product name or active ingredient.
-Product listings include strengths, dosage forms, routes and marketing
-status where supplied. The submission history gives the FDA’s recorded
-status, date and type of change when available. Applications with no
-listed products or submissions remain searchable by number and sponsor.
+Search [Drugs@FDA](https://open.fda.gov/apis/drug/drugsfda/) by sponsor, product,
+active ingredient or application number. Applications with no listed products
+or submissions remain searchable. [Orange Book](https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files)
+entries give each strength its own product number and include therapeutic
+equivalence codes, reference designations, patents and exclusivity.
 
-An approval describes a decision at a point in time. It does not establish
-that a product is currently marketed. Check the FDA record for changes
-since the snapshot. Do not rely on openFDA for medical decisions.
+[Complete response letters](https://open.fda.gov/apis/transparency/completeresponseletters/)
+describe issues raised during a review. Search the released text, company,
+application numbers and letter date. Entries awaiting release retain the
+details FDA has disclosed. FDA may later approve the same application.
 
-## Source and updates
+## Products, labels and ingredients
 
-The FDA publishes [Drugs@FDA through openFDA](https://open.fda.gov/apis/drug/drugsfda/).
-The collection checks the full release each weekday for new applications,
-corrections to existing records and removals. A new snapshot appears only
-when application data changes. The collection covers structured application
-facts and excludes product labels, correspondence and reviews.
+The [National Drug Code Directory](https://open.fda.gov/apis/drug/ndc/) covers
+products and packages. Search by brand, generic name, labeler, strength,
+dosage form or route. Separate listings can share a product code.
 
-Data courtesy of the US Food and Drug Administration. The
-[openFDA terms](https://open.fda.gov/terms/) describe reuse under CC0
-and exceptions for separately protected material.
+Each [drug label](https://open.fda.gov/apis/drug/label/) entry links to
+DailyMed and identifies the latest revision in the export for that label set.
+Searchable details include product names, manufacturers, substances, routes
+and product codes where supplied. Older records may have only product terms
+or a label identifier. Follow the link to read instructions and warnings.
+
+[Substance identifiers](https://open.fda.gov/apis/other/unii/) connect alternate
+names and spellings under a single UNII. An identifier or directory listing
+alone does not establish FDA approval.
+
+## Availability and updates
+
+[Shortage reports](https://open.fda.gov/apis/drug/shortages/) group updates by
+package code. Availability can differ by strength, package or supplier. An
+approval does not establish that a product is currently marketed. Consult
+current FDA information and a qualified professional for medical decisions.
+
+Weekday checks cover applications, directory listings and shortages. Label
+and letter checks run weekly. Orange Book and substance checks run monthly.
+Data courtesy of the US Food and Drug Administration. See the
+[openFDA terms](https://open.fda.gov/terms/).

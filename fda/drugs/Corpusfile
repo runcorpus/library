@@ -1,17 +1,17 @@
 META store=true
-LEXICAL body=false meta=all positions=none
+BODY store=true
+LEXICAL body=true meta=all positions=none
 
-LABEL name="Drugs@FDA" region=US language=en \
-  description="Search US drug applications by number, sponsor, product or active ingredient and trace original submissions and supplements." \
-  attribution="U.S. Food and Drug Administration, Drugs@FDA via openFDA."
+LABEL name="FDA Drugs" region=US language=en \
+  description="Find US drug applications, Orange Book products, label identifiers, ingredients, NDC packages, shortages and complete response letters." \
+  attribution="U.S. Food and Drug Administration, openFDA and Orange Book"
 
-# Pin every Drugs@FDA ZIP from https://api.fda.gov/download.json in release.json.
-# DRUGSFDA_CACHE holds the original archives by SHA-256. Scan the previous
-# snapshot by URL and compare only the mapped metadata. Validate the entire
-# release before emitting upserts or deletions. Retry from the last saved
-# snapshot after interruption. Leave labels unchanged on a no-op.
-# One FDA overview URL per six-digit number. Keep the original ID and derive
-# previews from product names, ingredients and sponsor, noting missing lists.
+# Keep sparse Drugs@FDA applications, Orange Book products with patents and
+# exclusivity, NDC listings, UNII names and shortages by package code.
+# Store released FDA response letters by file, date and application.
+# For labels retain factual fields from the latest version per SPL set ID
+# and link to DailyMed. Cache validated ZIP projections for interrupted runs.
+# Scan the shared index by URL and checkpoint each complete source separately.
 # Example document (application without submission history)
 # {
 #   "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=071908",
