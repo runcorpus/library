@@ -1,0 +1,11 @@
+{
+  "export_date": "2026-12-25",
+  "total_records": 29537,
+  "partitions": [
+    {
+      "file": "https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip",
+      "records": 29537,
+      "sha256": "7f2cd0331456d5401119cea59daa9397d96c5fee57f04a6a572dbfc1bf032e4a"
+    }
+  ]
+}
