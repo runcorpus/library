@@ -1,0 +1,81 @@
+name: usagov/sec-companyfacts
+
+on:
+  push:
+    branches: [main]
+    paths: [usagov/sec-companyfacts/**, .github/workflows/usagov_sec-companyfacts.yml]
+  schedule:
+    - cron: '37 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-usagov-sec-companyfacts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: usagov/sec-companyfacts
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+
+      - uses: runcorpus/setup-corpus@4905b5575c714c414b9211f743606fc45be44012
+        with:
+          corpus-version: "1.0.0"
+
+      - name: Update SEC Company Facts and verify publication
+        shell: bash
+        env:
+          COLLECTION: usagov/sec-companyfacts
+        run: |
+          set -euo pipefail
+          registry="https://library.runcorpus.com/v1/$COLLECTION"
+          response=$(mktemp)
+          digest() {
+            local status
+            status=$(curl -sS --retry 3 -o "$response" -w '%{http_code}' "$registry/tags/latest")
+            if [[ "$status" == 404 ]] && jq -e '.error == "not_found" or .error == "namespace_not_found"' "$response" >/dev/null; then
+              return 0
+            fi
+            [[ "$status" == 200 ]] || { echo "Cannot resolve $COLLECTION (HTTP $status)" >&2; return 1; }
+            jq -er '.digest | select(test("^[a-f0-9]{64}$"))' "$response"
+          }
+          readme_matches() {
+            curl -fsS --retry 3 "$registry/readme" | cmp -s - README.md
+          }
+
+          base=$(digest)
+
+          built=$(bun run build --json | jq -er 'select(.done and (.aborted == false) and .progress.accepted > 0) | .sha256 | select(test("^[a-f0-9]{64}$"))')
+          if [[ "$built" == "$base" ]] && readme_matches; then
+            echo "Already current at $base"
+            exit 0
+          fi
+          current=$(digest)
+          [[ "$current" == "$base" ]] || { echo "::error::Published baseline changed during build"; exit 1; }
+          corpus auth login --github-oidc
+          bun run push
+          for attempt in {1..10}; do
+            if [[ "$(digest)" == "$built" ]] && readme_matches; then
+              echo "Verified $COLLECTION:latest at $built and matching README"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published tag or README does not match the local build"
+          exit 1
