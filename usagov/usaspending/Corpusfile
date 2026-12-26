@@ -11,20 +11,20 @@ LABEL name="USAspending Federal Awards" region=US language=en \
 # Use a fresh cache and rebuild for a new inventory. Requires curl, unzip,
 # gzip, Bash and GNU sort. Hash award keys into 64 cross-year partitions.
 # Checkpoint after each partition, matching source checksums on resume.
+# Staged builds close the working tag every eight partitions for backups.
 # Titles use award type, number and agency. Prefer reported purpose, then
 # action text, classification or dates. Store dated signed actions in USD.
-# Example with shortened body.
+# Example document
 # {
-#   "url": "https://www.usaspending.gov/award/CONT_AWD_49100422F0024_4900_HHSN316201200107W_7529/",
+#   "url": "https://www.usaspending.gov/award/ASST_NON_32400052089_069/",
 #   "meta": {
-#     "title": "DELIVERY ORDER 49100422F0024 · National Science Foundation",
-#     "description": "WEB TECHNICAL SUPPORT SERVICES",
-#     "award_id": "49100422F0024", "award_type": "DELIVERY ORDER",
-#     "awarding_agency": "National Science Foundation",
-#     "funding_agencies": ["National Science Foundation"],
-#     "first_action": "2024-10-30", "last_action": "2025-09-08",
-#     "actions": 5, "net_obligation_usd": "452093.21"
+#     "title": "Project grant 32400052089 · Department of Transportation",
+#     "description": "IMPROVE EXISTING AIRPORT ACQUIRE LAND FOR NOISE COMPATIBILITY; PR",
+#     "award_id": "32400052089", "award_type": "Project grant",
+#     "awarding_agency": "Department of Transportation", "funding_agencies": [],
+#     "first_action": "2000-10-02", "last_action": "2000-10-02",
+#     "actions": 1, "net_obligation_usd": "-1047586.00"
 #   },
-#   "body": {"filetype":"txt","data_type":"text/plain","data":"2024-10-30 · Modification P00008 · USD 0.00 …"}
+#   "body": {"filetype":"txt","data_type":"text/plain","data":"2000-10-02 · Modification 0002 · USD -1047586.00"}
 # }
 STREAM bun stream.ts

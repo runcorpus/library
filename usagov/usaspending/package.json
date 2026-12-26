@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "inventory": "bun inventory.ts",
-    "build": "bun inventory.ts && corpus build --resume -t usagov/usaspending:latest",
-    "rebuild": "bun inventory.ts && corpus build -t usagov/usaspending:latest",
+    "stage": "bun inventory.ts && SPENDING_BACKUP=1 corpus build --resume -t usagov/usaspending:building",
+    "build": "bun inventory.ts && SPENDING_BACKUP=0 corpus build --resume -t usagov/usaspending:latest",
+    "rebuild": "bun inventory.ts && SPENDING_BACKUP=0 corpus build -t usagov/usaspending:latest",
     "push": "corpus push usagov/usaspending:latest --readme",
     "typecheck": "bun check",
     "test": "bun test"

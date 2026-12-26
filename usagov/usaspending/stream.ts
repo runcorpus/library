@@ -41,19 +41,18 @@ function preview(text: string, counts: ReturnType<typeof stats>, native: boolean
   return text;
 }
 
-function dollars(cents: number) {
-  if (!Number.isSafeInteger(cents)) throw Error("Obligation outside safe integer range");
-  const digits = String(Math.abs(cents)).padStart(3, "0");
+function dollars(cents: number | bigint) {
+  const digits = String(cents < 0 ? -cents : cents).padStart(3, "0");
   return (cents < 0 ? "-" : "") + digits.slice(0, -2) + "." + digits.slice(-2);
 }
 
 export function document(rows: Action[]) {
   const first = rows[0], last = rows.at(-1)!;
-  const type = plain(last.type) || "Federal contract";
+  const type = plain(last.type) || (last.award.startsWith("ASST_") ? "Financial assistance" : "Federal contract");
   const agency = plain(last.agency) || plain(first.agency);
   const id = plain(last.id) || first.award;
   const name = preview([type + " " + id, agency].filter(Boolean).join(" · "), title, false);
-  const net = rows.some(r=>r.amount===null) ? null : dollars(rows.reduce((sum,row)=>sum+(row.amount??0),0));
+  const net = rows.some(r=>r.amount===null) ? null : dollars(rows.reduce((sum,row)=>sum+BigInt(row.amount??0),0n));
   const base = narrative(last.purpose);
   const details = rows.map(r => narrative(r.detail));
   const purpose = [base, details[0], details.at(-1)!, narrative(last.product)].find(p =>
@@ -125,6 +124,7 @@ async function build() {
     info.push(await Bun.file(directory(source)+"/info.json").json());
   }
   const digest=Bun.SHA256.hash(JSON.stringify({through,partitions,info}),"hex");
+  const actions=info.reduce((sum,s)=>sum+s.counts.reduce((a,b)=>a+b,0),0);
   const fresh=sha256==="0".repeat(64);
   if (!fresh && labels["source.sha256"]!==digest) throw Error("Source changed. Rebuild from empty.");
   const start=fresh?0:Number(labels["source.next"]);
@@ -141,8 +141,10 @@ async function build() {
     if (complete && net!==info.reduce((sum,s)=>sum+BigInt(s.cents),0n)) throw Error("Obligation mismatch");
     console.error(JSON.stringify({partition:i,count,expected,title,description,withheld,net:String(net)}));
     await emit({op:"label",labels:{"source.next":String(i+1),"source.sha256":digest,
-      "source.documents":String(count),"source.cents":String(net),"source.through":through,
+      "source.actions":String(actions),"source.documents":String(count),"source.cents":String(net),"source.through":through,
       "source.complete":String(complete)}});
+    // End a staged session at a durable boundary for off-machine backups.
+    if (process.env.SPENDING_BACKUP === "1" && (i+1)%8===0) return;
     if (!complete) await emit({op:"flush"});
   }
 }
