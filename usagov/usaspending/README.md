@@ -1,0 +1,33 @@
+# USAspending Federal Awards
+
+A federal award can gain funding in one year and return part of it in
+another. This collection brings the actions recorded by
+[USAspending.gov](https://www.usaspending.gov/) together under each prime
+award, including contracts, grants, loans, insurance and direct payments.
+
+## Following an award
+
+Search by award identifier, agency, purpose, award type, modification or
+action description. Each result links to the official award page. The
+history covers reported actions from October 1, 2000 through December 25,
+2026. Reporting delays, corrections and gaps in older records can affect
+coverage. Subawards and indefinite delivery vehicles are excluded.
+
+Amounts are in US dollars. The net obligation sums signed changes during
+the covered period, including reductions. An unreported obligation leaves
+the net amount unknown. Loan face values and subsidy costs are shown
+separately. Obligations can differ from payments.
+
+## Source and updates
+
+The US Department of the Treasury publishes the
+[Award Data Archive](https://www.usaspending.gov/download_center/award_data_archive)
+and [custom award downloads](https://www.usaspending.gov/download_center/custom_award_data).
+A refresh replaces the underlying exports and recomputes each award history
+to account for corrections and withdrawals.
+
+The collection omits recipient and parent business fields, including names,
+identifiers, addresses, ownership and business classifications. It also
+withholds descriptions flagged for DUNS numbers or Dun & Bradstreet
+references. Agency descriptions can still mention contractors. See the
+[limitations on Dun & Bradstreet data](https://www.usaspending.gov/db_info).

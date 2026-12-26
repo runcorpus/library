@@ -1,0 +1,30 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=title,description,award_id,award_type,awarding_agency,funding_agencies positions=none
+
+LABEL name="USAspending Federal Awards" region=US language=en \
+  description="Search US federal prime contracts and financial assistance by agency, purpose, award identifier and action history since fiscal year 2001." \
+  attribution="USAspending.gov, U.S. Department of the Treasury"
+
+# USAspending Award Data Archive and custom prime transaction exports.
+# inventory.ts records full-year files and custom requests in SPENDING_CACHE.
+# Use a fresh cache and rebuild for a new inventory. Requires curl, unzip,
+# gzip, Bash and GNU sort. Hash award keys into 64 cross-year partitions.
+# Checkpoint after each partition, matching source checksums on resume.
+# Titles use award type, number and agency. Prefer reported purpose, then
+# action text, classification or dates. Store dated signed actions in USD.
+# Example with shortened body.
+# {
+#   "url": "https://www.usaspending.gov/award/CONT_AWD_49100422F0024_4900_HHSN316201200107W_7529/",
+#   "meta": {
+#     "title": "DELIVERY ORDER 49100422F0024 · National Science Foundation",
+#     "description": "WEB TECHNICAL SUPPORT SERVICES",
+#     "award_id": "49100422F0024", "award_type": "DELIVERY ORDER",
+#     "awarding_agency": "National Science Foundation",
+#     "funding_agencies": ["National Science Foundation"],
+#     "first_action": "2024-10-30", "last_action": "2025-09-08",
+#     "actions": 5, "net_obligation_usd": "452093.21"
+#   },
+#   "body": {"filetype":"txt","data_type":"text/plain","data":"2024-10-30 · Modification P00008 · USD 0.00 …"}
+# }
+STREAM bun stream.ts
