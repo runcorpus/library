@@ -10,7 +10,8 @@ LABEL name="SEC EDGAR" region=US language=en \
 # submissions and detached pages. Use the lowest indexed CIK for the URL.
 # Reconcile changed quarters and issuer histories against the completed
 # snapshot. Remove withdrawn or moved URLs. Apply the changes in one batch.
-# Without a matching cache, rebuild and checkpoint after each partition.
+# Actions resumes only. Recover a missing cache from identical SEC archives.
+# A fresh local import checkpoints after each partition.
 # Resume only with the same prepared input.
 # Example document
 # {
