@@ -9,6 +9,7 @@
     "build": "bun run download && bun build.ts",
     "push": "corpus push sec/edgar:latest --readme",
     "test": "bun test",
+    "evals": "corpusevals corpusqa -t sec/edgar:latest",
     "typecheck": "bun check"
   },
   "devDependencies": {

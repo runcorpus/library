@@ -1,0 +1,171 @@
+name: CorpusQA
+evals:
+  - question: >-
+      When did Reddit file its first public S-1 for its 2024 IPO, and when did
+      it file the first amendment to that registration statement?
+    answer: >-
+      Reddit filed the S-1 on February 22, 2024, and the first S-1/A on
+      March 11, 2024.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1713445/000162828024006294/0001628280-24-006294-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1713445/000162828024010137/0001628280-24-010137-index.htm
+    provenance:
+      sources:
+        - https://investor.redditinc.com/news-events/news-releases/news-details/2024/Reddit-Files-Registration-Statement-for-Proposed-Initial-Public-Offering/default.aspx
+      note: >-
+        Reddit's announcement of its public registration prompted a check of
+        the original filing and the earliest of several March amendments.
+
+  - question: >-
+      NVIDIA announced its second-quarter fiscal 2026 results on August 27,
+      2025. Which item numbers appear on the 8-K filed that day, and what
+      quarter-end date does the 10-Q filed the same day cover?
+    answer: >-
+      The 8-K lists items 2.02 and 9.01. The 10-Q covers the quarter ended
+      July 27, 2025.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1045810/000104581025000207/0001045810-25-000207-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1045810/000104581025000209/0001045810-25-000209-index.htm
+    provenance:
+      sources:
+        - https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2026
+      note: >-
+        The earnings announcement prompted a comparison of the current
+        report and quarterly report filed on the announcement date.
+
+  - question: >-
+      I want to look up Berkshire Hathaway's institutional holdings as of
+      June 30, 2024. When did it file the original 13F-HR for that quarter,
+      and what is the accession number?
+    answer: >-
+      Berkshire Hathaway filed it on August 14, 2024, under accession
+      0000950123-24-008740.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1067983/000095012324008740/0000950123-24-008740-index.htm
+    provenance:
+      sources:
+        - https://www.investing.com/news/stock-market-news/berkshires-cash-hits-277-billion-as-buffett-pulls-back-from-stocks-operating-profit-sets-record-3553492
+        - https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f
+      note: >-
+        Reporting on Berkshire's Apple stake and the SEC's explanation of
+        quarterly holdings reports prompted a lookup by portfolio date.
+
+  - question: >-
+      Which SEC form did Taiwan Semiconductor Manufacturing Company use
+      for its annual report covering the year ended December 31, 2023?
+      What CIK and filing date appear on that record?
+    answer: >-
+      Form 20-F, CIK 0001046179, filed April 18, 2024.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1046179/000119312524099840/0001193125-24-099840-index.htm
+    provenance:
+      sources:
+        - https://pr.tsmc.com/english/news/3134
+      note: >-
+        TSMC's annual report announcement prompted a check of the foreign
+        issuer's form and EDGAR identifier across calendar years.
+
+  - question: >-
+      For the abandoned 2019 WeWork IPO, what company name appears on the
+      original S-1 and the withdrawal request? Give the filing date of each
+      and the SEC form code for the withdrawal.
+    answer: >-
+      Both list We Co. The S-1 was filed August 14, 2019, and the withdrawal
+      request was filed September 30, 2019, on Form RW.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1533523/000119312519220499/0001193125-19-220499-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1533523/000119312519258913/0001193125-19-258913-index.htm
+    provenance:
+      sources:
+        - https://www.investing.com/news/stock-market-news/wework-says-will-file-to-withdraw-ipo-1989112
+      note: >-
+        Reuters reported the withdrawal under the WeWork brand. The question
+        follows the parent company's name through both filings.
+
+  - question: >-
+      Which two original ownership schedules did Elon Musk file for Twitter
+      on consecutive days in early April 2022? Give each filing date and
+      the CIK for Musk rather than the one for Twitter.
+    answer: >-
+      Musk's CIK is 0001494730. He filed Schedule 13G on April 4, 2022,
+      followed by Schedule 13D on April 5, 2022.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1418091/000110465922041911/0001104659-22-041911-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1418091/000110465922042863/0001104659-22-042863-index.htm
+    provenance:
+      sources:
+        - https://www.sec.gov/files/litigation/complaints/2025/comp26219.pdf#page=8
+      note: >-
+        The SEC's chronology prompted a comparison of the two disclosures.
+        Each accession is indexed under both the shareholder and the issuer.
+
+  - question: >-
+      I need to cite Tesla's annual report for the year ended December 31,
+      2021, separately from its amendment. Which accession number belongs
+      to the 10-K and which to the 10-K/A?
+    answer: >-
+      The original 10-K is 0000950170-22-000796. The 10-K/A is
+      0001564590-22-016871.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1318605/000095017022000796/0000950170-22-000796-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1318605/000156459022016871/0001564590-22-016871-index.htm
+    provenance:
+      sources:
+        - https://ir.tesla.com/press-release/tesla-releases-fourth-quarter-and-full-year-2021-financial-results
+        - https://www.investor.gov/introduction-investing/getting-started/researching-investments/using-edgar-research-investments
+      note: >-
+        Tesla's year-end results and the SEC's EDGAR guide prompted a check
+        of the two annual report versions for the same reporting period.
+
+  - question: >-
+      Super Micro Computer filed an annual report and two quarterly reports
+      on February 25, 2025. What period end does each report cover, and
+      which accession number goes with each quarterly report?
+    answer: >-
+      The 10-K covers the year ended June 30, 2024. The 10-Qs cover the
+      quarters ended September 30, 2024
+      (0001375365-25-000005) and December 31, 2024 (0001375365-25-000006).
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/0001375365-25-000004-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1375365/000137536525000005/0001375365-25-000005-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1375365/000137536525000006/0001375365-25-000006-index.htm
+    provenance:
+      sources:
+        - https://ir.supermicro.com/news/news-details/2025/Supermicro-Files-Form-10-K-for-Fiscal-2024-and-Forms-10-Q-for-the-First-and-Second-Quarters-of-Fiscal-2025/default.aspx
+      note: >-
+        Supermicro announced three reports together. The filing date alone
+        cannot distinguish their accounting periods.
+
+  - question: >-
+      Two investment firms filed competing DEFC14A proxy statements in
+      Disney's 2024 proxy contest. Which firm is listed alongside Walt Disney
+      Co on February 1, and which is listed on February 6?
+    answer: >-
+      The February 1 filing lists Trian Fund Management, L.P. The February 6
+      filing lists Blackwells Capital LLC.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1345471/000090266424000897/0000902664-24-000897-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1720183/000121390024010239/0001213900-24-010239-index.htm
+    provenance:
+      sources:
+        - https://investors.thewaltdisneycompany.com/news/news-details/2024/Disney-Board-of-Directors-Sends-Letter-to-Shareholders-Emphasizes-Strong-Results-and-Commitment-to-Driving-Long-Term-Shareholder-Value-02-12-2024/default.aspx
+      note: >-
+        Disney's letter names two competing groups. The question pairs each
+        with its filing date while excluding Disney's own proxy statement.
+
+  - question: >-
+      How many calendar days elapsed between Microsoft's fiscal year-end
+      in 1995 and the date it filed the corresponding Form 10-K? Include
+      both dates.
+    answer: >-
+      87 days elapsed from June 30, 1995, to September 25, 1995.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/789019/000089102095000433/0000891020-95-000433-index.htm
+    provenance:
+      sources:
+        - https://learn.microsoft.com/en-us/shows/history/history-of-microsoft-1995
+        - https://www.microsoft.com/investor/reports/ar96/fh.htm
+      note: >-
+        Microsoft's retrospective and comparative financial highlights
+        prompted a check of the time between year-end and the filing in
+        early EDGAR records.
