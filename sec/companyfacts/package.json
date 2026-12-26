@@ -1,12 +1,12 @@
 {
-  "name": "@library/usagov-sec-companyfacts",
+  "name": "@library/sec-companyfacts",
   "private": true,
   "type": "module",
   "scripts": {
     "download": "bun download.ts",
-    "resume": "corpus build --resume -t usagov/sec-companyfacts:latest",
-    "build": "bun run download && corpus build -t usagov/sec-companyfacts:latest",
-    "push": "corpus push usagov/sec-companyfacts:latest --readme",
+    "resume": "corpus build --resume -t sec/companyfacts:latest",
+    "build": "bun run download && corpus build -t sec/companyfacts:latest",
+    "push": "corpus push sec/companyfacts:latest --readme",
     "typecheck": "bun check"
   },
   "devDependencies": {

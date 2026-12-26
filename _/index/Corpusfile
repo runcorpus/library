@@ -16,8 +16,8 @@ LABEL name="Corpus Index" \
 #
 # stream.ts reads source.cursor from stdin and emits up to 10,000 documents
 # per run. It saves the last visited ID and clears it at the end of the catalog.
-# On resume it removes the old _/helloworld entry. Other removed or renamed
-# collections need an explicit delete or a fresh build.
+# On resume it removes _/helloworld and retires the old Company Facts URL
+# when the replacement is indexed. Other renames need an explicit delete.
 #
 # Example document (README shortened)
 # {

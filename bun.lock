@@ -43,16 +43,8 @@
         "typescript": "^7.0.2",
       },
     },
-    "usagov/federal-register": {
-      "name": "@library/usagov-federal-register",
-      "devDependencies": {
-        "@types/bun": "^1.5.0",
-        "@types/node": "^26.1.1",
-        "typescript": "^7.0.2",
-      },
-    },
-    "usagov/sec-companyfacts": {
-      "name": "@library/usagov-sec-companyfacts",
+    "sec/companyfacts": {
+      "name": "@library/sec-companyfacts",
       "dependencies": {
         "yauzl": "^3.4.0",
       },
@@ -60,6 +52,14 @@
         "@types/bun": "^1.5.0",
         "@types/node": "^26.1.1",
         "@types/yauzl": "^3.4.0",
+        "typescript": "^7.0.2",
+      },
+    },
+    "usagov/federal-register": {
+      "name": "@library/usagov-federal-register",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
         "typescript": "^7.0.2",
       },
     },
@@ -103,9 +103,9 @@
 
     "@library/news": ["@library/news@workspace:_/news"],
 
-    "@library/usagov-federal-register": ["@library/usagov-federal-register@workspace:usagov/federal-register"],
+    "@library/sec-companyfacts": ["@library/sec-companyfacts@workspace:sec/companyfacts"],
 
-    "@library/usagov-sec-companyfacts": ["@library/usagov-sec-companyfacts@workspace:usagov/sec-companyfacts"],
+    "@library/usagov-federal-register": ["@library/usagov-federal-register@workspace:usagov/federal-register"],
 
     "@library/usagov-usc": ["@library/usagov-usc@workspace:usagov/usc"],
 

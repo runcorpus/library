@@ -1,9 +1,9 @@
-name: usagov/sec-companyfacts
+name: sec/companyfacts
 
 on:
   push:
     branches: [main]
-    paths: [usagov/sec-companyfacts/**, .github/workflows/usagov_sec-companyfacts.yml]
+    paths: [sec/companyfacts/**, .github/workflows/sec_companyfacts.yml]
   schedule:
     - cron: '37 9 * * *'
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: publish-usagov-sec-companyfacts
+  group: publish-sec-companyfacts
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 120
     defaults:
       run:
-        working-directory: usagov/sec-companyfacts
+        working-directory: sec/companyfacts
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -41,7 +41,7 @@ jobs:
       - name: Update SEC Company Facts and verify publication
         shell: bash
         env:
-          COLLECTION: usagov/sec-companyfacts
+          COLLECTION: sec/companyfacts
         run: |
           set -euo pipefail
           registry="https://library.runcorpus.com/v1/$COLLECTION"
