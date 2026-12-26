@@ -1,7 +1,5 @@
 import { directory, inventory, partitions, prepare } from "./archive";
 import { cache, through } from "./inventory";
-import { createInterface } from "node:readline";
-import { Readable } from "node:stream";
 
 import corrections from "./corrections.json";
 
@@ -99,13 +97,38 @@ export function reconcile(a: Action, b: Action) {
   return matches(a) ? [a,b] : [b,a];
 }
 
+// Frame sorted rows on LF only. A pipe read may split a UTF-8 code point
+// or a JSON string anywhere, including immediately before a newline.
+async function* sortedRows(stream: ReadableStream<Uint8Array>) {
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let tail = "";
+  for await (const bytes of stream) {
+    const text = tail + decoder.decode(bytes, { stream: true });
+    let start = 0;
+    for (;;) {
+      const end = text.indexOf("\n", start);
+      if (end < 0) break;
+      const line = text.slice(start, end);
+      const key = line.indexOf("\t");
+      const tx = line.indexOf("\t", key + 1);
+      const row: Action = JSON.parse(line.slice(tx + 1));
+      if (key < 0 || tx < 0 || row.award !== line.slice(0,key) || row.tx !== line.slice(key+1,tx)) {
+        throw Error("Invalid sort key");
+      }
+      yield row;
+      start = end + 1;
+    }
+    tail = text.slice(start);
+  }
+  if (tail + decoder.decode()) throw Error("Truncated sort output");
+}
+
 // External sort bounds memory even for large historical partitions.
 // Each transaction belongs to exactly one award and one bucket.
 async function partition(paths: string[], expected: number) {
   const sorter = Bun.spawn(["bash","-o","pipefail","-c",
     'gzip -dc -- "$@" | LC_ALL=C sort -S 2G --parallel=2 -T "$0"',cache,...paths],
     { stdout:"pipe",stderr:"inherit" });
-  const lines = createInterface({input:Readable.fromWeb(sorter.stdout as any),crlfDelay:Infinity});
   let batch:Action[]=[], count=0, documents=0, net=0n, removed=0n, duplicates=0;
   let output="";
   async function save() {
@@ -116,8 +139,7 @@ async function partition(paths: string[], expected: number) {
     batch=[];
   }
   try {
-    for await (const line of lines) {
-      const row:Action=JSON.parse(line.slice(line.indexOf("\t",line.indexOf("\t")+1)+1));
+    for await (const row of sortedRows(sorter.stdout)) {
       if (batch.length && batch[0].award!==row.award) await save();
       if (batch.at(-1)?.tx===row.tx) {
         const [keep, discard] = reconcile(batch.pop()!, row);
