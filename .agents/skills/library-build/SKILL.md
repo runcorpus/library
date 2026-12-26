@@ -20,6 +20,10 @@ source and report one concise **Scope & Sizing Brief** covering:
   content is equivalent.
 - **Collection boundary:** whether the source maps cleanly to one collection or
   should split into separate collections (and what stays excluded).
+- **Partitioning & incremental refresh:** what one upstream partition is (year,
+  file, title, day, or feed window), how `stream.ts` streams through one
+  partition at a time without retaining raw archives on disk, and how scheduled
+  refreshes update incrementally after the initial build.
 - **Blockers:** concrete missing inputs only (registration/API key, large
   storage/compute capacity, or an unresolved scope split).
 
@@ -156,8 +160,21 @@ remain directly accessible:
 - `_/helloworld` is a teaching example explaining how Markdown becomes
   searchable and how CorpusQA checks retrieval and answer quality.
 
-## Resume and retry safely
+## Resume, stream-through, and retry safely
 
+- **Stream-through by default (no pre-download hoarding):** `stream.ts` must
+  fetch, parse, emit NDJSON, record `{"op":"label",...}`, and emit
+  `{"op":"flush"}` **one upstream partition at a time** — streaming in memory
+  or using at most one temporary partition file deleted immediately after its
+  `flush`. Keep local disk usage O(1 partition), not O(whole dataset). Do not
+  add a separate `download.ts` pre-stage or mirror the full raw dataset to disk
+  or SQLite unless upstream only exposes one unpartitioned monolith (justify
+  that exception explicitly in the Scope & Sizing Brief).
+- **Incremental and resumable from day 1:** every `STREAM` producer must read
+  stdin context (`{ sha256, labels }`), skip already-ingested partitions or
+  cursors, emit only new/changed documents plus `delete` ops, and checkpoint at
+  each validated partition boundary so the exact same `stream.ts` recovers from
+  interruptions and powers scheduled incremental refreshes.
 - Look for upstream partitions or stable cursors before the first large import.
   Define the source version, deterministic processing order, and last safe
   checkpoint. Advance the cursor only after a complete unit is validated.
