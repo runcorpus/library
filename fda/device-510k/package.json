@@ -1,0 +1,16 @@
+{
+  "name": "@library/fda-device-510k",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t fda/device-510k:latest",
+    "rebuild": "corpus build -t fda/device-510k:latest",
+    "push": "corpus push fda/device-510k:latest --readme",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

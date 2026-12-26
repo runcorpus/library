@@ -1,0 +1,16 @@
+{
+  "name": "@library/fda-drug-recalls",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t fda/drug-recalls:latest",
+    "rebuild": "corpus build -t fda/drug-recalls:latest",
+    "push": "corpus push fda/drug-recalls:latest --readme",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

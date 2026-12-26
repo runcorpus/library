@@ -1,0 +1,30 @@
+META store=true
+LEXICAL body=false meta=all positions=none
+LABEL name="Medical Device Classifications" region=US language=en \
+  description="Look up FDA product codes, device classes, regulations, medical specialties and definitions." \
+  attribution="U.S. Food and Drug Administration via openFDA"
+
+# OpenFDA’s device classification export.
+# Keep one classification per FDA product code.
+# Replay one complete archive on retry. Compare with the saved snapshot before
+# upserts or deletions. Leave the tag alone when no documents change.
+# Example document
+# {
+#   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=QWP",
+#   "meta": {
+#     "title": "QWP · Optical Neurosurgical Nerve Locator",
+#     "description": "FDA device class 2 · Ear, Nose, Throat · 21 CFR 874.1820 · To locate or monitor function of spinal nerve roots or peripheral nerves during neurosurgery.",
+#     "product_code": "QWP",
+#     "device_name": "Optical Neurosurgical Nerve Locator",
+#     "device_class": "2",
+#     "regulation_number": "874.1820",
+#     "medical_specialty_description": "Ear, Nose, Throat",
+#     "definition": "To locate or monitor function of spinal nerve roots or peripheral nerves during neurosurgery.",
+#     "review_panel": "NE",
+#     "gmp_exempt_flag": "N",
+#     "implant_flag": "N",
+#     "life_sustain_support_flag": "N",
+#     "summary_malfunction_reporting": "Ineligible"
+#   }
+# }
+STREAM bun stream.ts

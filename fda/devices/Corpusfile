@@ -1,0 +1,31 @@
+META store=true
+LEXICAL body=false meta=all positions=none
+LABEL name="Medical Device Identifiers" region=US language=en \
+  description="Look up FDA device identifiers, brands, models, companies, product codes and distribution status." \
+  attribution="FDA Global Unique Device Identification Database via NLM AccessGUDID"
+
+# Start with the AccessGUDID monthly XML release. Keep one document per primary
+# device identifier. Resume after validated XML parts, then apply business-day
+# updates in order, including deactivations. Fail if a day is missing.
+# Example document
+# {
+#   "url": "https://accessgudid.nlm.nih.gov/devices/W41844300PSTT165",
+#   "meta": {
+#     "title": "QuickGraft · W41844300PSTT165",
+#     "description": "Musculoskeletal Transplant Foundation, Inc. · Model 430PST · In Commercial Distribution",
+#     "identifier": "W41844300PSTT165",
+#     "company": "Musculoskeletal Transplant Foundation, Inc.",
+#     "brand": "QuickGraft",
+#     "model": "430PST",
+#     "catalog": "430PST",
+#     "status": "In Commercial Distribution",
+#     "version": 2,
+#     "codes": [
+#       "GAT"
+#     ],
+#     "submissions": [
+#       "K181633"
+#     ]
+#   }
+# }
+STREAM bun stream.ts

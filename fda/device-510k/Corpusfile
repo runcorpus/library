@@ -1,0 +1,30 @@
+META store=true
+LEXICAL body=false meta=all positions=none
+LABEL name="Medical Device 510(k) Decisions" region=US language=en \
+  description="Search FDA premarket notifications by device, applicant, product code, decision and 510(k) number." \
+  attribution="U.S. Food and Drug Administration via openFDA"
+
+# OpenFDA’s 510(k) export.
+# Keep one decision per K number and link to FDA’s submission page.
+# Replay one complete archive on retry. Compare with the saved snapshot before
+# upserts or deletions. Leave the tag alone when no documents change.
+# Example document
+# {
+#   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K923509",
+#   "meta": {
+#     "title": "K923509 · GAMMA-GT",
+#     "description": "Randox Laboratories, Ltd. · Traditional · Substantially Equivalent · 1992-12-03",
+#     "k_number": "K923509",
+#     "applicant": "Randox Laboratories, Ltd.",
+#     "device_name": "GAMMA-GT",
+#     "product_code": "JPZ",
+#     "advisory_committee_description": "Clinical Chemistry",
+#     "date_received": "1992-07-15",
+#     "decision_date": "1992-12-03",
+#     "decision_code": "SESE",
+#     "decision_description": "Substantially Equivalent",
+#     "clearance_type": "Traditional",
+#     "third_party_flag": "N"
+#   }
+# }
+STREAM bun stream.ts

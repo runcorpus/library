@@ -1,0 +1,40 @@
+META store=true
+LEXICAL body=false meta=all positions=none
+LABEL name="Medical Device Recalls" region=US language=en \
+  description="Find FDA device recalls by product, firm, affected lot or model, recall reason and reported root cause." \
+  attribution="U.S. Food and Drug Administration via openFDA"
+
+# OpenFDA’s device recalls export.
+# Keep each product recall number distinct within a recall event.
+# Replay one complete archive on retry. Compare with the saved snapshot before
+# upserts or deletions. Leave the tag alone when no documents change.
+# Example document
+# {
+#   "url": "https://api.fda.gov/device/recall.json?search=product_res_number%3A%22Z-0040-06%22",
+#   "meta": {
+#     "title": "Z-0040-06 · Enteryx Procedure Kit Order No.: M00572600 -US and M00572500 -OUS",
+#     "description": "Terminated · Incorrect implantation may cause serious health complications · 2005-10-28",
+#     "product_res_number": "Z-0040-06",
+#     "res_event_number": "33529",
+#     "cfres_id": "42006",
+#     "recall_status": "Terminated",
+#     "product_code": "LNM",
+#     "product_description": "Enteryx Procedure Kit\nOrder No.:    M00572600 -US and  M00572500 -OUS",
+#     "recalling_firm": "Boston Scientific Corporation",
+#     "reason_for_recall": "Incorrect implantation may cause serious health complications",
+#     "root_cause_description": "Other",
+#     "event_date_initiated": "2005-09-23",
+#     "event_date_posted": "2005-10-28",
+#     "event_date_terminated": "2006-10-24",
+#     "distribution_pattern": "Nationwide\n:",
+#     "product_quantity": "M00572600 =7844 kits ;M00572500=859 kits",
+#     "code_info": "All codes",
+#     "k_numbers": [
+#       "K042882"
+#     ],
+#     "pma_numbers": [
+#       "P020006"
+#     ]
+#   }
+# }
+STREAM bun stream.ts

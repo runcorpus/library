@@ -1,0 +1,16 @@
+{
+  "name": "@library/fda-ingredients",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t fda/ingredients:latest",
+    "rebuild": "corpus build -t fda/ingredients:latest",
+    "push": "corpus push fda/ingredients:latest --readme",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

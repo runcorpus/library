@@ -1,0 +1,34 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=all positions=none
+LABEL name="FDA Complete Response Letters" region=US language=en \
+  description="Search FDA review letters by application, company, decision date and the issues discussed by reviewers." \
+  attribution="U.S. Food and Drug Administration via openFDA"
+
+# OpenFDA’s Complete Response Letters export.
+# Distinguish letters by file, date and applications. Keep published text when available.
+# Replay one complete archive on retry. Compare with the saved snapshot before
+# upserts or deletions. Leave the tag alone when no documents change.
+# Example document (body shortened)
+# {
+#   "url": "https://api.fda.gov/transparency/crl.json?search=file_name%3A%22CRL_NDA210168_20240322.pdf%22#03%2F22%2F2024-NDA%20210168",
+#   "meta": {
+#     "title": "Complete response · NDA 210168 · 03/22/2024",
+#     "description": "Cipla USA, Inc. · Application status Unapproved · FDA review letter",
+#     "file_name": "CRL_NDA210168_20240322.pdf",
+#     "application_number": [
+#       "NDA 210168"
+#     ],
+#     "letter_date": "03/22/2024",
+#     "company_name": "Cipla USA, Inc.",
+#     "approval_status": "Unapproved",
+#     "approver_center": [],
+#     "letter_type": "COMPLETE RESPONSE"
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "¢ IN U.S. FOOD & DRUG\nSe\n\nADMINISTRATION\n\nNDA 210168\nCOMPLETE RESPONSE\n\nCipla USA, Inc.\n\nAttention: Michele Cr…"
+#   }
+# }
+STREAM bun stream.ts

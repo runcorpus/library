@@ -27,8 +27,104 @@
         "typescript": "^7.0.2",
       },
     },
+    "fda/device-510k": {
+      "name": "@library/fda-device-510k",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/device-classifications": {
+      "name": "@library/fda-device-classifications",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/device-pma": {
+      "name": "@library/fda-device-pma",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/device-recalls": {
+      "name": "@library/fda-device-recalls",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/devices": {
+      "name": "@library/fda-devices",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/drug-recalls": {
+      "name": "@library/fda-drug-recalls",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/drug-shortages": {
+      "name": "@library/fda-drug-shortages",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "fda/drugs": {
       "name": "@library/fda-drugs",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/food-recalls": {
+      "name": "@library/fda-food-recalls",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/ingredients": {
+      "name": "@library/fda-ingredients",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/ndc": {
+      "name": "@library/fda-ndc",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/orange-book": {
+      "name": "@library/fda-orange-book",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "fda/response-letters": {
+      "name": "@library/fda-response-letters",
       "devDependencies": {
         "@types/bun": "^1.5.0",
         "@types/node": "^26.1.1",
@@ -93,7 +189,31 @@
     },
   },
   "packages": {
+    "@library/fda-device-510k": ["@library/fda-device-510k@workspace:fda/device-510k"],
+
+    "@library/fda-device-classifications": ["@library/fda-device-classifications@workspace:fda/device-classifications"],
+
+    "@library/fda-device-pma": ["@library/fda-device-pma@workspace:fda/device-pma"],
+
+    "@library/fda-device-recalls": ["@library/fda-device-recalls@workspace:fda/device-recalls"],
+
+    "@library/fda-devices": ["@library/fda-devices@workspace:fda/devices"],
+
+    "@library/fda-drug-recalls": ["@library/fda-drug-recalls@workspace:fda/drug-recalls"],
+
+    "@library/fda-drug-shortages": ["@library/fda-drug-shortages@workspace:fda/drug-shortages"],
+
     "@library/fda-drugs": ["@library/fda-drugs@workspace:fda/drugs"],
+
+    "@library/fda-food-recalls": ["@library/fda-food-recalls@workspace:fda/food-recalls"],
+
+    "@library/fda-ingredients": ["@library/fda-ingredients@workspace:fda/ingredients"],
+
+    "@library/fda-ndc": ["@library/fda-ndc@workspace:fda/ndc"],
+
+    "@library/fda-orange-book": ["@library/fda-orange-book@workspace:fda/orange-book"],
+
+    "@library/fda-response-letters": ["@library/fda-response-letters@workspace:fda/response-letters"],
 
     "@library/gdelt-news": ["@library/gdelt-news@workspace:gdelt/news"],
 

@@ -1,0 +1,69 @@
+name: FDA collections
+
+on:
+  schedule:
+    - cron: '21 23 * * 1-5'
+    - cron: '27 5 * * 6'
+    - cron: '17 6 20 * *'
+  workflow_dispatch:
+    inputs:
+      collection:
+        type: choice
+        required: true
+        description: Collection to reconcile
+        options: [orange-book, response-letters, drug-recalls, food-recalls, drug-shortages, ndc, ingredients, device-510k, device-pma, device-classifications, device-recalls, devices]
+      dry_run:
+        type: boolean
+        description: Reconcile and validate without publishing
+        default: true
+  pull_request:
+    paths: ['fda/**', 'scripts/fda/**', '.github/workflows/fda_catalog.yml', '.github/actions/prepare-collection/**', bun.lock]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-collection
+        with:
+          directory: fda/devices
+      - name: Check FDA packages
+        run: |
+          for name in orange-book response-letters drug-recalls food-recalls drug-shortages ndc ingredients device-510k device-pma device-classifications device-recalls devices; do
+            bun run --cwd "fda/$name" typecheck
+            bun run check:collection "fda/$name"
+          done
+
+  refresh:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        collection: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('[{0}]', toJSON(inputs.collection)) || github.event.schedule == '21 23 * * 1-5' && '["devices","ndc","drug-shortages"]' || github.event.schedule == '27 5 * * 6' && '["response-letters","drug-recalls","food-recalls","device-510k","device-pma","device-recalls"]' || '["orange-book","ingredients","device-classifications"]') }}
+    concurrency:
+      group: publish-fda-${{ matrix.collection }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-collection
+        with:
+          directory: fda/${{ matrix.collection }}
+      - name: Refresh a published snapshot
+        working-directory: fda/${{ matrix.collection }}
+        env:
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: bun ../../scripts/fda/refresh.ts
