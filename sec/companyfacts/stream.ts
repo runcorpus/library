@@ -1,4 +1,5 @@
-import { sources } from "./archive";
+import { directory, filingUrl, plain, titleFor } from "../shared";
+import { cache, pending, ready, sources, version } from "./archive";
 
 type Fact = {
   accn: string; form: string; filed: string; start?: string; end: string;
@@ -8,18 +9,6 @@ type Concept = { label?: string; units: Record<string, Fact[]> };
 type Issuer = { cik: string | number; entityName: string; facts: Record<string, Record<string, Concept>> };
 type Profile = { cik: string; name: string; tickers?: string[]; formerNames?: { name: string }[] };
 type Filing = { form: string; filed: string; lines: Set<string> };
-
-function plain(value?: string) {
-  return (value ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/gi, "&").replace(/\s+/gu, " ").trim();
-}
-
-function titleFor(name: string, suffix: string) {
-  const letters = Array.from(name);
-  const available = 255 - Array.from(suffix).length;
-  if (letters.length <= available) return name + suffix;
-  const end = letters.lastIndexOf(" ", available - 1);
-  return letters.slice(0, end > 0 ? end : available - 1).join("") + "…" + suffix;
-}
 
 function issuerId(cik: string | number) {
   return String(cik).padStart(10, "0");
@@ -72,9 +61,9 @@ export function documents(cik: string, json: string, submission?: string) {
     if (title === description || [title, description].some(t => !t.trim() || Array.from(t).length > 255 || /[\p{Cc}]/u.test(t))) {
       throw Error("Invalid title or description for " + cik + " " + accession);
     }
-    const path = Number(cik) + "/" + accession.replaceAll("-", "");
+
     return {
-      url: "https://www.sec.gov/Archives/edgar/data/" + path + "/" + accession + "-index.htm",
+      url: filingUrl(cik, accession),
       meta: {
         title, description, cik, company, ...(tickers.length && { tickers }),
         ...(names.size && { otherNames: [...names] }), form, filed, accession, amended, facts: lines.size,
@@ -84,47 +73,96 @@ export function documents(cik: string, json: string, submission?: string) {
   });
 }
 
+type IssuerState = { fingerprint: string; filings: Record<string, string> };
+type State = { version: string; issuers: Record<string, IssuerState> };
+type Document = ReturnType<typeof documents>[number];
+
+export function reconcile(cik: string, docs: Document[], previous?: IssuerState) {
+  const filings: Record<string, string> = {};
+  const changes: (Document | { op: "delete"; url: string })[] = [];
+  for (const doc of docs) {
+    const id = doc.meta.accession;
+    filings[id] = Bun.SHA256.hash(JSON.stringify(doc), "hex");
+    if (filings[id] !== previous?.filings[id]) changes.push(doc);
+  }
+  for (const id in previous?.filings) {
+    if (!(id in filings)) changes.push({ op: "delete", url: filingUrl(cik, id) });
+  }
+  return { filings, changes };
+}
+
 const emit = (row: unknown) => Bun.stdout.write(JSON.stringify(row) + "\n");
 async function build() {
   const { sha256, labels } = JSON.parse(await Bun.stdin.text());
   if (!/^[a-f0-9]{64}$/.test(sha256)) throw Error("Invalid STREAM context");
-  const { facts, submissions } = await sources(process.env.SEC_ARCHIVES || ".corpus");
-  const version = "facts/1/" + facts.sha256 + "/" + submissions.sha256;
+  const plan: { version: string; base?: string } = await Bun.file(ready).json();
+  if (plan.version !== version()) throw Error("Company Facts archives changed during build");
   const fresh = sha256 === "0".repeat(64);
-  if (!fresh && labels["source.snapshot"] !== version) throw Error("Source changed. Run bun run build for a full refresh.");
   const cursor = fresh ? "" : labels["source.cursor"];
-  if (!fresh && cursor === "") return;
-  if (!fresh && !facts.entries.has(cursor)) throw Error("Invalid issuer checkpoint");
-  const ids = [...facts.entries.keys()].sort();
-  let count = 0, figures = 0, empty = 0, shortened = 0, unmatched = 0;
+  const snapshot = labels["source.snapshot"];
+  if (!fresh && snapshot === plan.version && cursor === "") return;
+  if (plan.base ? fresh || snapshot !== plan.base || cursor !== "" : !fresh && snapshot !== plan.version)
+    throw Error("Company Facts baseline mismatch. Run bun run build.");
+  const old: State | undefined = plan.base
+    ? JSON.parse(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(cache).bytes()))) : undefined;
+  if (old && old.version !== plan.base) throw Error("Stale Company Facts cache");
+  const { facts, submissions } = await sources(directory);
+  if (!fresh && !old && !facts.entries.has(cursor)) throw Error("Invalid issuer checkpoint");
+
+  const issuers: State["issuers"] = {};
+  const ids = [...new Set([...facts.entries.keys(), ...Object.keys(old?.issuers ?? {})])].sort();
+  let count = 0, figures = 0, empty = 0, shortened = 0, unmatched = 0, deleted = 0, skipped = 0;
   for (const [i, cik] of ids.entries()) {
-    if (cik <= cursor) continue;
+    const previous = old?.issuers[cik];
+    const present = facts.entries.has(cik);
+    const fingerprint = await facts.fingerprint(cik) + "/" + await submissions.fingerprint(cik);
+    if (previous?.fingerprint === fingerprint) {
+      issuers[cik] = previous;
+      skipped++;
+      continue;
+    }
     const profile = await submissions.read(cik);
-    const docs = documents(cik, (await facts.read(cik))!, profile);
-    if (!docs.length) empty++;
-    else if (!profile) {
+    const docs = present ? documents(cik, (await facts.read(cik))!, profile) : [];
+    if (present && !docs.length) empty++;
+    if (docs.length && !profile) {
       // SEC test record, without a public EDGAR filing or issuer profile.
-      if (cik !== "0001695562" || docs.length !== 1 || docs[0].meta.accession !== "0001695562-26-200010") {
+      if (cik !== "0001695562" || docs.length !== 1 || docs[0].meta.accession !== "0001695562-26-200010")
         throw Error("Missing SEC submissions profile for " + cik);
-      }
       console.error(JSON.stringify({ excludedTestFiling: docs[0].url, figures: docs[0].meta.facts }));
       unmatched++;
       docs.length = 0;
     }
-    for (const doc of docs) {
-      count++;
-      figures += doc.meta.facts;
-      if (doc.meta.title.includes("… ·")) shortened++;
-      await emit(doc);
+    const { filings, changes } = reconcile(cik, docs, previous);
+    if (present) issuers[cik] = { fingerprint, filings };
+    // Reconstruct the cache for checkpointed issuers without re-emitting them.
+    if (cik <= cursor) continue;
+    for (const change of changes) {
+      if ("op" in change) deleted++;
+      else {
+        count++;
+        figures += change.meta.facts;
+        if (change.meta.title.includes("… ·")) shortened++;
+      }
+      await emit(change);
     }
-    const last = i === ids.length - 1;
-    if (last || (i + 1) % 1000 === 0) {
-      const counts = { native: 0, derived: count, missing: 0 };
-      console.error(JSON.stringify({ cik, issuersThrough: i + 1, count, figures, empty, unmatched,
-        title: { ...counts, shortened }, description: { ...counts, shortened: 0 } }));
-      await emit({ op: "label", labels: { "source.snapshot": version, "source.cursor": last ? "" : cik } });
-      if (!last) await emit({ op: "flush" });
+    // Only initial imports checkpoint mid-stream. Changes and removals commit together.
+    if (!old && i + 1 < ids.length && (i + 1) % 1000 === 0) {
+      console.error(JSON.stringify({ cik, issuersThrough: i + 1, count, figures }));
+      await emit({ op: "label", labels: { "source.snapshot": plan.version, "source.cursor": cik } });
+      await emit({ op: "flush" });
     }
   }
+  if (!Object.values(issuers).some(issuer => Object.keys(issuer.filings).length))
+    throw Error("Empty Company Facts release");
+  const counts = { native: 0, derived: count, missing: 0 };
+  console.error(JSON.stringify({ issuers: facts.entries.size, skipped, count, deleted, figures, empty, unmatched,
+    title: { ...counts, shortened }, description: { ...counts, shortened: 0 } }));
+  // SEC can repackage the ZIPs or edit unrelated profile fields. Refresh
+  // the fingerprints without publishing a label-only snapshot in that case.
+  const unchanged = old && count === 0 && deleted === 0;
+  const state = { version: unchanged ? old.version : plan.version, issuers };
+  await Bun.write(pending, Bun.gzipSync(JSON.stringify(state), { level: 1 }));
+  if (unchanged) return;
+  await emit({ op: "label", labels: { "source.snapshot": plan.version, "source.cursor": "" } });
 }
 if (import.meta.main) await build();

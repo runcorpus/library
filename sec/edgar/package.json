@@ -1,0 +1,23 @@
+{
+  "name": "@library/sec-edgar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "download": "bun download.ts",
+    "prepare-data": "bun partition.ts",
+    "resume": "corpus build --resume -t sec/edgar:latest",
+    "build": "bun run download && bun build.ts",
+    "push": "corpus push sec/edgar:latest --readme",
+    "test": "bun test",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "@types/yauzl": "^3.4.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "yauzl": "^3.4.0"
+  }
+}

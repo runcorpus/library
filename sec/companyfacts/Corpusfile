@@ -10,8 +10,10 @@ LABEL name="SEC Company Facts" region=US language=en \
 # https://www.sec.gov/search-filings/edgar-application-programming-interfaces
 # One EDGAR filing index per issuer and accession. Store distinct reported
 # observations as tab-separated text. Count and exclude issuers with no facts.
-# Fresh snapshots include corrections and withdrawals. Resume only against
-# identical archive hashes, after the last fully checkpointed issuer.
+# Compare issuer facts and profiles with the completed snapshot. Update
+# changed filings and remove withdrawals in one batch. Without matching
+# state, rebuild. Resume a full import only with the same archive hashes,
+# after the last fully checkpointed issuer.
 # Exclude the orphaned SEC test filing 0001695562-26-200010.
 # Example document (body shortened)
 # {

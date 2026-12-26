@@ -1,0 +1,26 @@
+META store=true
+LEXICAL body=false meta=all positions=none
+
+LABEL name="SEC EDGAR" region=US language=en \
+  description="Find SEC filings by registrant, ticker, form, filing date, reporting period or accession number."
+
+# Quarterly SEC master indexes from 1994 and the nightly Submissions ZIP.
+# One record per public master-index accession. Join linked Submissions
+# histories for reporting dates, tickers and parties. Exclude unindexed
+# submissions and detached pages. Use the lowest indexed CIK for the URL.
+# Reconcile changed quarters and issuer histories against the completed
+# snapshot. Remove withdrawn or moved URLs. Apply the changes in one batch.
+# Without a matching cache, rebuild and checkpoint after each partition.
+# Resume only with the same prepared input.
+# Example document
+# {
+#   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000008/0000320193-25-000008-index.htm",
+#   "meta": {
+#     "title": "Apple Inc. · 10-Q · 2025-01-31",
+#     "description": "Quarterly report for the period ended 2024-12-28. SEC accession 0000320193-25-000008.",
+#     "cik": "0000320193", "company": "Apple Inc.", "tickers": ["AAPL"],
+#     "form": "10-Q", "filed": "2025-01-31", "period": "2024-12-28",
+#     "accession": "0000320193-25-000008"
+#   }
+# }
+STREAM bun stream.ts

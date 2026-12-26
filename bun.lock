@@ -71,6 +71,18 @@
         "typescript": "^7.0.2",
       },
     },
+    "sec/edgar": {
+      "name": "@library/sec-edgar",
+      "dependencies": {
+        "yauzl": "^3.4.0",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "@types/yauzl": "^3.4.0",
+        "typescript": "^7.0.2",
+      },
+    },
     "usagov/federal-register": {
       "name": "@library/usagov-federal-register",
       "devDependencies": {
@@ -124,6 +136,8 @@
     "@library/news": ["@library/news@workspace:_/news"],
 
     "@library/sec-companyfacts": ["@library/sec-companyfacts@workspace:sec/companyfacts"],
+
+    "@library/sec-edgar": ["@library/sec-edgar@workspace:sec/edgar"],
 
     "@library/usagov-federal-register": ["@library/usagov-federal-register@workspace:usagov/federal-register"],
 
