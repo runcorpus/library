@@ -8,6 +8,38 @@ description: Create, review, run or resume a Library collection build. Use for C
 Start with the collection's `Corpusfile` and representative source records,
 including sparse records.
 
+## Scope and sizing first
+
+Before writing an importer or running a build, inspect the official upstream
+source and report one concise **Scope & Sizing Brief** covering:
+
+- **Scale:** total expected records and estimated raw download vs. indexed size
+  (GB/TB).
+- **Fastest official path:** prefer official structured bulk exports or
+  verified publisher derivatives over slow raw HTML/PDF scraping when the
+  content is equivalent.
+- **Collection boundary:** whether the source maps cleanly to one collection or
+  should split into separate collections (and what stays excluded).
+- **Blockers:** concrete missing inputs only (registration/API key, large
+  storage/compute capacity, or an unresolved scope split).
+
+**No pilot-and-stop:** treat small-sample runs as an internal verification step
+only. Once your internal sample confirms the mapping, metadata, and resume
+behavior, pivot directly to the full build plan instead of stopping at a toy
+pilot unless blocked on cost, credentials, or an unresolved scope decision.
+
+## Worktree and scratch isolation
+
+- If you are already inside a dedicated git worktree for this collection, work
+  there.
+- If you are on the shared `main` checkout alongside other uncommitted or
+  parallel collection builds, create a dedicated git worktree under
+  `.scratch/wt-<org>-<name>` (standard `git worktree add`) so parallel sessions
+  never collide on `main` or `bun.lock`.
+- Keep temporary source downloads, build caches, and any isolated test
+  `CORPUS_HOME` directories under `.scratch/` (never inside `.git/`). Stop any
+  temporary daemon and remove its `.scratch/` store before handoff.
+
 ## Map the source
 
 - Identify what one document represents and choose a stable canonical `url` as
@@ -15,6 +47,10 @@ including sparse records.
   `gclid`, `mc_cid`, `mc_eid`, `ref_src`, etc.) and keep credentials out of
   URLs. When distinct documents share a source URL, use a fixed, descriptive
   lowercase `#fragment` so ingestion does not overwrite one with another.
+- Exclude out-of-scope record classes explicitly (for example, correction
+  notices, supplementary attachments, or unrelated award types) and strip any
+  restricted identifiers from both structured columns and free-text fields
+  while preserving verified facts such as signed amounts or dates.
 - Keep independent searchable text in `body` (`{ filetype, data_type, data }`).
   Use `BODY store=false` unless readers need the original body via
   `corpus get-body`. Omit `body` when metadata already contains everything to
@@ -97,14 +133,16 @@ remain directly accessible:
   handle deleted, moved, or suppressed items cleanly without stalling. If
   history has expired, report the gap and baseline needed to recover.
 
-## Verify the build
+## Verify and hand off
 
 1. Run `bun run check:collection <org/name>` (plus `--records <sample.ndjson>`
    for `STREAM` collections) to verify `Corpusfile`, emitted metadata quality,
    and `README.md` discovery rules.
 2. Run the collection's `typecheck` and existing tests.
-3. Run a small real pilot import and inspect native, derived, and shortened
-   examples against their sources. Verify counts reconcile with the input.
-4. For resumable builds, interrupt and resume a pilot, then repeat it against
-   unchanged input. Confirm zero missing or duplicate documents and no
-   unexpected changes.
+3. Run an internal small-sample build and inspect native, derived, and
+   shortened examples against their sources, confirming counts reconcile. For
+   resumable builds, interrupt and resume once and repeat on unchanged input
+   to confirm zero missing or duplicate documents.
+4. Pivot to the full build (unless blocked) and finish with one concise handoff
+   table: pinned source release/date, total documents, excluded counts,
+   snapshot size, checks run, and commit/publish readiness.

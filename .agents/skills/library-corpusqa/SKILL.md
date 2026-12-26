@@ -26,10 +26,12 @@ Keep one ordered `evals/corpusqa/suite.yaml` with `name: CorpusQA` and an
 
 ## Check and score
 
-Use the shared `corpusevals` executable from `@corpusd/evals` with Bun and
-Node.js 24+. Set the package's `evals` script to
-`corpusevals corpusqa -t <org>/<name>:latest`. From the collection directory,
-run `bun run evals --list` to validate discovery offline.
+Always start from `suite.yaml` and the shared `corpusevals` executable from
+`@corpusd/evals` (with Bun and Node.js 24+). Do not write bespoke one-off
+evaluation or scoring scripts for CorpusQA or standard IR/QA suites unless the
+suite's explicit scope requires a custom workflow. Set the package's `evals`
+script to `corpusevals corpusqa -t <org>/<name>:latest`. From the collection
+directory, run `bun run evals --list` to validate discovery offline.
 
 Use `bun run evals` for the local tag or `corpusevals corpusqa --sha256 <hash>`
 for a saved snapshot. The shared agent searches metadata and can open live
