@@ -27,12 +27,12 @@ statements and reasons for supplements are searchable where available.
 
 ## Sources and updates
 
-The National Library of Medicine’s [AccessGUDID releases](https://accessgudid.nlm.nih.gov/download)
-supply the device listings. Business-day updates add new identifiers, revise
-listings and remove deactivated records. Weekly checks cover openFDA’s
-[510(k) decisions](https://open.fda.gov/apis/device/510k/) and
-[premarket approvals](https://open.fda.gov/apis/device/pma/). Monthly checks
-cover [device classifications](https://open.fda.gov/apis/device/classification/).
+The collection checks all four sources daily. The National Library of
+Medicine’s [AccessGUDID releases](https://accessgudid.nlm.nih.gov/download)
+add new identifiers, revise listings and remove deactivated records on
+business days. openFDA supplies [510(k) decisions](https://open.fda.gov/apis/device/510k/),
+[premarket approvals](https://open.fda.gov/apis/device/pma/) and
+[device classifications](https://open.fda.gov/apis/device/classification/).
 
 This collection uses public data from the National Library of Medicine,
 National Institutes of Health, Department of Health and Human Services.

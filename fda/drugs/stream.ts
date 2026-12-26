@@ -196,8 +196,8 @@ async function* products(orangeBook: { path: string }) {
   if (patents.size || exclusivity.size) throw new Error("Unmatched patents or exclusivity entries");
 }
 
-// The workflow chooses the feed from the triggering schedule. A delayed
-// job or a rerun must process the same sources as the original trigger.
+// Daily runs check every source. The previous feed groups remain available
+// for targeted local refreshes.
 const refresh = process.env.FDA_DRUG_REFRESH || "all";
 if (!["all", "weekday", "weekly", "monthly"].includes(refresh))
   throw new Error("Unknown drug refresh " + refresh);

@@ -41,7 +41,8 @@ package code. Availability can differ by strength, package or supplier. An
 approval does not establish that a product is currently marketed. Consult
 current FDA information and a qualified professional for medical decisions.
 
-Weekday checks cover applications, directory listings and shortages. Label
-and letter checks run weekly. Orange Book and substance checks run monthly.
+The collection checks all seven sources daily. Each source follows its own
+release schedule.
+
 Data courtesy of the US Food and Drug Administration. See the
 [openFDA terms](https://open.fda.gov/terms/).

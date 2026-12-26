@@ -16,7 +16,7 @@ Status and termination dates help track what happened after the first report.
 
 ## Sources and updates
 
-Weekly checks cover openFDA’s [drug enforcement reports](https://open.fda.gov/apis/drug/enforcement/),
+Daily checks cover openFDA’s [drug enforcement reports](https://open.fda.gov/apis/drug/enforcement/),
 [food enforcement reports](https://open.fda.gov/apis/food/enforcement/) and
 [device recalls](https://open.fda.gov/apis/device/recall/). Each source can
 revise or remove earlier reports.
