@@ -7,6 +7,7 @@
     "resume": "corpus build --resume -t sec/companyfacts:latest",
     "build": "bun run download && bun build.ts",
     "push": "corpus push sec/companyfacts:latest --readme",
+    "evals": "corpusevals corpusqa -t sec/companyfacts:latest",
     "test": "bun test",
     "typecheck": "bun check"
   },

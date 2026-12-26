@@ -1,0 +1,163 @@
+name: CorpusQA
+evals:
+  - question: >-
+      For a note on Celanese's third-quarter turnaround, what net income or
+      loss attributable to Celanese did it report for the quarters ended
+      September 30, 2025 and 2026? What was the dollar change?
+    answer: >-
+      A $1.357 billion loss in 2025 and $74 million of income in 2026,
+      an improvement of $1.431 billion.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1306830/000130683025000225/0001306830-25-000225-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1306830/000130683026000133/0001306830-26-000133-index.htm
+    provenance:
+      sources:
+        - https://www.celanese.com/news-and-media/2026/november/celanese-corporation-reports-third-quarter-earnings
+      note: >-
+        Celanese's report of improved earnings prompted a comparison of
+        bottom-line results attributable to the parent across both quarters.
+  - question: >-
+      Sabre highlighted operating profitability for the quarter ended
+      September 30, 2026. Did Sabre also earn a consolidated net profit
+      that quarter? Give reported operating income and consolidated net
+      income or loss in USD millions.
+    answer: >-
+      Sabre reported operating income of $109.356 million and a consolidated net loss
+      of $25.548 million.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1597033/000162828026070616/0001628280-26-070616-index.htm
+    provenance:
+      sources:
+        - https://sabre.gcs-web.com/static-files/8fea9195-39a3-4411-ae7b-061fb1da7126
+      note: >-
+        The results release's emphasis on operating profitability prompted
+        a check of whether that profit carried through to consolidated net income.
+  - question: >-
+      An analyst is checking how Cavco's earnings changed in the September
+      2026 quarter. What were its reported diluted earnings per share in
+      the first two quarters of fiscal 2027, and how much did they change
+      from the first quarter to the second?
+    answer: >-
+      Diluted EPS was $5.43 in fiscal Q1 and $7.17 in fiscal Q2,
+      an increase of $1.74 per share.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/278166/000162828026051421/0001628280-26-051421-index.htm
+      - https://www.sec.gov/Archives/edgar/data/278166/000162828026068589/0001628280-26-068589-index.htm
+    provenance:
+      sources:
+        - https://investor.cavco.com/public/phhweb/gallery/userupload/ir-doc-1235/cvco_earnings_release_q2_fy27.pdf
+      note: >-
+        Cavco's September-quarter release uses a fiscal-year label that
+        prompted a comparison with the immediately preceding fiscal quarter.
+  - question: >-
+      An Expedia Group earnings recap gives the September 2026 quarter's
+      results. What was reported operating income for that quarter and the
+      same quarter in 2025, and how much did it increase in USD millions?
+    answer: >-
+      Operating income rose from $1,036 million in Q3 2025 to $1,326 million
+      in Q3 2026, an increase of $290 million.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1324424/000132442425000051/0001324424-25-000051-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1324424/000132442426000062/0001324424-26-000062-index.htm
+    provenance:
+      sources:
+        - https://ir.expediagroup.com/news-and-events/news/news-details/2026/Expedia-Group-Reports-Third-Quarter-2026-Results/default.aspx
+      note: >-
+        The earnings recap prompted a check of the dollar change in
+        reported operating income against the comparable prior-year quarter.
+  - question: >-
+      HNI reported a profit for the quarter ended October 3, 2026.
+      Which of its first three fiscal 2026 quarters had a reported
+      operating loss, and what was the improvement in operating income
+      from that quarter to the October quarter?
+    answer: >-
+      Q1, ended April 4, had a $36.4 million operating loss. Q3 operating
+      income was $136.7 million, an improvement of $173.1 million.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/48287/000004828726000100/0000048287-26-000100-index.htm
+      - https://www.sec.gov/Archives/edgar/data/48287/000004828726000125/0000048287-26-000125-index.htm
+      - https://www.sec.gov/Archives/edgar/data/48287/000004828726000147/0000048287-26-000147-index.htm
+    provenance:
+      sources:
+        - https://investors.hnicorp.com/node/25771/pdf
+      note: >-
+        HNI's October-quarter discussion of profit and margins prompted a
+        review of the direction and size of its operating result earlier that year.
+  - question: >-
+      For Deckers Brands, which fiscal quarter ended September 30, 2026?
+      How much higher was its reported operating income in that quarter
+      than in the immediately preceding quarter? Give the change in USD millions.
+    answer: >-
+      September 30, 2026 closed fiscal Q2 2027. Operating income rose by
+      $234.155 million, from $155.301 million to $389.456 million.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/910521/000091052126000022/0000910521-26-000022-index.htm
+      - https://www.sec.gov/Archives/edgar/data/910521/000162828026068116/0001628280-26-068116-index.htm
+    provenance:
+      sources:
+        - https://ir.deckers.com/sec-filings/all-sec-filings/content/0000910521-26-000028/deckex991pressrelease-9302.htm
+      note: >-
+        The company's release introduced the fiscal-year distinction and
+        prompted a sequential comparison of operating income.
+  - question: >-
+      MKS highlighted stronger earnings for the quarter ended September 30,
+      2026. Compared with the same quarter in 2025, which rose by more in
+      dollars, operating income or net income attributable to MKS? Give
+      both increases.
+    answer: >-
+      Operating income rose by more, by $188 million versus a $162 million
+      increase in net income attributable to MKS.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1049502/000119312525268932/0001193125-25-268932-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1049502/000119312526449631/0001193125-26-449631-index.htm
+    provenance:
+      sources:
+        - https://investor.mks.com/news-releases/news-release-details/mks-inc-reports-third-quarter-2026-financial-results
+      note: >-
+        The release's discussion of operating margin and earnings growth
+        prompted a comparison of changes in the two reported dollar measures.
+  - question: >-
+      For Timken's quarter ended September 30, 2026, what diluted earnings
+      per share did it report under GAAP? On what date did the company file
+      the quarterly report that contains that figure?
+    answer: >-
+      GAAP diluted EPS was $1.34. Timken filed its Form 10-Q on November 4, 2026.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/98362/000009836226000059/0000098362-26-000059-index.htm
+    provenance:
+      sources:
+        - https://filecache.investorroom.com/mr5ir_timken/641/Timken_Reports_Third-Quarter_2026_Results_11-04-26.pdf
+      note: >-
+        The release presents both GAAP and adjusted per-share results.
+        That prompted a check of the GAAP number and the filing date.
+  - question: >-
+      When SAIC issued its fiscal Q2 2027 results, did reported operating
+      income and diluted earnings per share move in the same direction
+      from fiscal Q2 2026? Give the change in each measure.
+    answer: >-
+      Operating income rose $13 million, from $139 million to $152 million.
+      Diluted EPS fell $0.33, from $2.71 to $2.38.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1571123/000157112325000166/0001571123-25-000166-index.htm
+      - https://www.sec.gov/Archives/edgar/data/1571123/000157112326000133/0001571123-26-000133-index.htm
+    provenance:
+      sources:
+        - https://investors.saic.com/news-releases/news-release-details/saic-announces-second-quarter-fiscal-year-2027-results
+      note: >-
+        SAIC's discussion of adjusted earnings and guidance prompted a
+        comparison of the direction of two reported GAAP measures.
+  - question: >-
+      In a recap of Nvidia's fiscal 2027 second quarter, which calendar
+      date should appear as the quarter end, and what GAAP net income and
+      diluted earnings per share did the company report for that period?
+    answer: >-
+      The quarter ended July 26, 2026. Net income was $59.688 billion and
+      diluted EPS was $2.46.
+    urls:
+      - https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+    provenance:
+      sources:
+        - https://www.tomshardware.com/pc-components/gpus/nvidias-revenue-hits-usd115-8-billion-as-vera-rubin-generates-usd20-billion-in-another-record-setting-quarter-commitments-increase-to-usd390-billion-fy28-forecast-raised
+      note: >-
+        Coverage of Nvidia's next fiscal quarter prompted a check of the
+        preceding quarter's calendar dates and its GAAP earnings.
