@@ -1,5 +1,5 @@
 import { fromBufferPromise, type Entry } from "yauzl";
-import { inflateRawSync, crc32 } from "node:zlib";
+import { directory, zipReader } from "../shared";
 import { join } from "node:path";
 
 // The submissions ZIP has over a million members. Index only the issuer
@@ -7,6 +7,7 @@ import { join } from "node:path";
 export async function archive(path: string, wanted?: Set<string>) {
   const bytes = Buffer.from(Bun.mmap(path).buffer);
   const zip = await fromBufferPromise(bytes, { autoClose: false });
+  const { read, fingerprint } = zipReader<Entry>(bytes, zip);
   const entries = new Map<string, Entry>();
   for await (const entry of zip.eachEntry()) {
     const cik = /^CIK(\d{10})\.json$/.exec(entry.fileName)?.[1];
@@ -16,16 +17,14 @@ export async function archive(path: string, wanted?: Set<string>) {
   }
   if (!entries.size) throw Error("Empty archive: " + path);
   return {
-    sha256: Bun.SHA256.hash(bytes, "hex"),
+    async fingerprint(cik: string) {
+      const entry = entries.get(cik);
+      return entry ? fingerprint(entry) : "";
+    },
     entries,
     async read(cik: string) {
       const entry = entries.get(cik);
-      if (!entry) return;
-      const { fileDataStart } = await zip.readLocalFileHeaderPromise(entry, { minimal: true });
-      const raw = bytes.subarray(fileDataStart, fileDataStart + entry.compressedSize);
-      const data = entry.compressionMethod === 0 ? raw : inflateRawSync(raw);
-      if (data.length !== entry.uncompressedSize || crc32(data) !== entry.crc32) throw Error("Invalid ZIP member: " + entry.fileName);
-      return data.toString("utf8");
+      return entry && read(entry);
     },
   };
 }
@@ -35,3 +34,12 @@ export async function sources(directory: string) {
   const submissions = await archive(join(directory, "submissions.zip"), new Set(facts.entries.keys()));
   return { facts, submissions };
 }
+
+export function version() {
+  const hash = (name: string) => Bun.SHA256.hash(Bun.mmap(join(directory, name)), "hex");
+  return "facts/1/" + hash("companyfacts.zip") + "/" + hash("submissions.zip");
+}
+
+export const ready = join(directory, "ready.json");
+export const pending = join(directory, "pending.json.gz");
+export const cache = join(directory, "state", "issuers.json.gz");

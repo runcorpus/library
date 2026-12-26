@@ -34,6 +34,7 @@ the narrative text of reports are outside this collection. A missing
 measure does not imply zero.
 
 The U.S. Securities and Exchange Commission republishes the archives
-nightly. The collection refreshes from both archives to reflect changes
-and withdrawals. The SEC provides [guidance on reuse of public EDGAR
+nightly. Each refresh checks both archives for new filings, corrections
+and withdrawals. Changes to issuer names and tickers also apply to earlier
+filings. The SEC provides [guidance on reuse of public EDGAR
 filings](https://www.sec.gov/about/webmaster-frequently-asked-questions).
