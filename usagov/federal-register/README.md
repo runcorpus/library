@@ -2,8 +2,13 @@
 
 The Federal Register is the daily record of U.S. federal rulemaking. It
 preserves the proposal an agency opened for comment, its explanation of
-a final rule and any later published corrections. Notices also announce
-meetings, applications, investigations and other agency business.
+a final rule and any later published corrections. The preamble to a rule
+can explain which alternatives the agency considered, how it responded
+to public comments and when the changes take effect.
+
+Notices announce public meetings, hearings, grant opportunities and
+investigations. They also record agency actions such as environmental
+reviews, trade determinations and requests for information.
 
 ## Inside an issue
 

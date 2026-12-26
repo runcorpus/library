@@ -4,6 +4,11 @@ A company may report the same period several times, sometimes with revised
 figures. SEC Company Facts keeps each filing separate so readers can trace
 a number to the report that supplied it and compare it with later disclosures.
 
+Annual and quarterly reports, including Forms 10-K and 10-Q, contain
+figures from income statements, balance sheets and cash flow statements.
+These can include revenue, net income, earnings per share, assets,
+liabilities and cash from operating activities.
+
 ## Reading the figures
 
 Each entry covers one issuer in one filing. Search by company name, former

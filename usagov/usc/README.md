@@ -1,9 +1,15 @@
 # United States Code
 
-The United States Code organizes the general and permanent laws of the
-United States by subject. Search by citation, section heading, chapter
-or statutory wording, then read the section text or follow its link to
-the U.S. House of Representatives.
+The United States Code groups the general and permanent laws enacted by
+Congress by subject. A single section can bring together provisions
+from several acts and their amendments.
+
+The Code covers federal crimes and criminal procedure, civil rights,
+immigration and citizenship, taxation and bankruptcy. Other titles
+govern commerce, labor, public health, veterans' benefits, copyrights
+and patents. Search by U.S.C. citation, section heading or statutory
+wording, then read the section or follow its link to the U.S. House
+of Representatives.
 
 ## Coverage
 

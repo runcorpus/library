@@ -5,7 +5,7 @@ BODY store=true
 LEXICAL body=true meta=title,description,heading,hierarchy,citation positions=none weights=12,2,1 b=0,0.65,0.75
 
 LABEL name="United States Code" region=US language=en \
-  description="Search federal statutes by U.S. Code citation, section heading, subject or statutory wording."
+  description="Federal statutes organized by subject in the United States Code. Search laws enacted by Congress using a U.S.C. citation, section heading or statutory wording."
 
 # Source: https://uscode.house.gov/download.html (Office of the Law Revision Counsel)
 # Skip the current release. Read each new ZIP one title at a time, starting

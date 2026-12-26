@@ -3,7 +3,7 @@ BODY store=false
 LEXICAL body=true meta=all positions=none
 
 LABEL name="News" language=en \
-  description="Search recent news articles across major outlets by headline, summary, author, topic, and publisher."
+  description="Recent English-language reporting from local, national and international publishers. Search headlines, summaries and available article text from the past day, week or month."
 
 # Source: RSS, Atom, WordPress posts, Google Trends and news sitemaps in
 # feeds.yaml. Read syndicated RSS from Flipboard and rss2json using the

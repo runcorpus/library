@@ -3,7 +3,7 @@ BODY store=false
 LEXICAL body=true meta=all positions=none
 
 LABEL name="English Wikipedia" language=en \
-  description="Search English Wikipedia by article title and text to find background information and references." \
+  description="Encyclopedia articles in English on people, places, history, science, technology and culture. Search article text for background and follow links to the references." \
   license="CC BY-SA 4.0" \
   attribution="English Wikipedia contributors. Article links lead to author histories. Wikitext converted to plain text for indexing. https://creativecommons.org/licenses/by-sa/4.0/"
 

@@ -4,13 +4,16 @@ Since 2002, contributors to English Wikipedia have chronicled world events
 on the [Current events portal](https://en.wikipedia.org/wiki/Portal:Current_events).
 This archive pairs their daily summaries with the reporting they cite.
 
-Editors group each day's events by subject, including armed conflicts,
-international relations, elections, law, public health and the environment.
-Coverage varies by day, with gaps in the early years.
+The daily pages provide a timeline of elections, changes of government,
+armed conflicts and international relations. They also record disasters,
+public health emergencies, court decisions, scientific discoveries and
+sporting events. Editors select the stories, so coverage varies by day,
+with gaps in the early years.
 
 ## From a daily summary to its source
 
-Only summaries with an external citation appear in the archive. The first
+Search by date, topic, category, news source or wording in the summary.
+Only events with an external citation appear in the archive. The first
 citation links each summary to the original reporting. The full text of
 the linked article stays with its publisher.
 

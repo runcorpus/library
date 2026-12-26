@@ -2,8 +2,13 @@
 
 [English Wikipedia](https://en.wikipedia.org/) is a general encyclopedia
 written and edited by volunteers around the world. Its articles range
-from broad surveys of history, geography, science and the arts to detailed
-accounts of individual lives, places, discoveries and cultural works.
+from broad surveys of history, geography, science and the arts to
+detailed accounts of events and discoveries.
+
+Articles on countries and cities describe their populations, economies
+and governments. Biographical articles cover the lives and work of public
+figures, scientists, artists and athletes. Articles on literature, music and film
+trace the origins and reception of individual works.
 
 ## Inside the encyclopedia
 

@@ -1,13 +1,17 @@
 # GDELT News
 
-People and places mentioned deep in a news article can be hard to find
-by headline alone. The [GDELT Project](https://www.gdeltproject.org/)
-identifies people, organizations, locations and themes in reporting from
-around the world. This trial collection makes them searchable alongside
-the headlines.
+The [GDELT Project](https://www.gdeltproject.org/) tracks how news outlets
+around the world cover people, organizations and places. A search for a
+company can find a passing mention deep in a story alongside articles
+that feature the company in the headline.
 
-Each result links to the publisher's article. Full articles and quotations
-are outside the collection's scope.
+This trial collection covers headlines, publishers and the names, places
+and themes GDELT identifies in each article. Searchable themes group
+coverage of elections, conflict, public health and natural disasters
+across outlets.
+
+A place mentioned in a story may differ from the location of the event.
+Each result links to the publisher for the full text and quotations.
 
 ## Which stories count as today's news?
 

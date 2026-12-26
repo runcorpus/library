@@ -3,7 +3,7 @@ BODY store=true
 LEXICAL body=true meta=all positions=none
 
 LABEL name="Federal Register" region=US language=en \
-  description="Find U.S. agency rules, proposals, notices, presidential documents and corrections by publication date, agency, docket, CFR citation or text."
+  description="Daily U.S. rulemaking documents since 2000, including proposed and final rules, agency explanations, public notices, corrections and presidential orders."
 
 # Import GovInfo's daily XML from 2000-01-18 through today in Washington, DC.
 # https://www.govinfo.gov/bulkdata/FR lists dated issues and revisions.

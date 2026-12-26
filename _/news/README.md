@@ -1,10 +1,15 @@
 # News
 
-Local reporting sits alongside national and international headlines in
-this collection of recent English-language news. Specialist publications
-cover business, technology, science, health and education, as well as
+This collection brings together recent English-language reporting from
+local newspapers, national broadcasters, international news agencies
+and specialist publications. Each story links to the original reporting.
+
+Local coverage includes city government, schools and public safety.
+National and international outlets report on politics, elections, armed
+conflicts and diplomacy. Business coverage follows companies, markets
+and the economy. Specialist sources cover technology, science, health,
 sports, gaming, entertainment, travel, cars and lifestyle. Technology
-coverage also includes recent programming questions from Stack Overflow.
+coverage also includes programming questions from Stack Overflow.
 
 ## A day, a week or a month
 
@@ -22,9 +27,7 @@ links from Google Trends. Some feeds reach the collection through Flipboard
 or rss2json. They can lag behind the publisher or carry only a selection
 of its stories.
 
-Some feeds supply little more than a headline and a link. Others
-include summaries, bylines, topics or article text. Search covers those
-details when available, including passages beyond the opening summary.
-
-Stories that share the same article URL appear once, with a link to the
-original reporting.
+Search by headline, publisher, author or topic. Some feeds supply little
+more than a headline and a link. Others include searchable summaries or
+longer passages from the article. Stories that share the same article
+URL appear once.

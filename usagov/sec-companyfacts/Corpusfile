@@ -3,7 +3,7 @@ BODY store=true
 LEXICAL body=true meta=all positions=none
 
 LABEL name="SEC Company Facts" region=US language=en \
-  description="Search reported financial measures by company, ticker, filing, accounting concept, unit and reporting period."
+  description="Financial figures reported in SEC filings, from revenue and earnings to assets and shares outstanding. Compare XBRL values by company, filing and reporting period."
 
 # Join the SEC nightly Company Facts and Submissions ZIPs by CIK.
 # Use the archive filename and Submissions profile when the inline CIK is missing.
