@@ -1,0 +1,32 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=title,description,award_id,award_type,awarding_agency,funding_agencies positions=none
+
+LABEL name="USAspending Federal Awards" region=US language=en \
+  description="Search US federal prime contracts and financial assistance by agency, purpose, award identifier and action history since fiscal year 2001." \
+  attribution="USAspending.gov, U.S. Department of the Treasury"
+
+# USAspending Award Data Archive and custom prime transaction exports.
+# inventory.ts records full-year files and custom requests in SPENDING_CACHE.
+# Use a fresh cache and rebuild for a new inventory. Requires curl, unzip,
+# gzip, Bash and GNU sort. Hash award keys into 64 cross-year partitions.
+# Resolve cross-year repeats using verified dates and cents in corrections.json.
+# Keep aggregate assistance together under its Treasury award key.
+# Checkpoint after each partition, matching source checksums on resume.
+# Staged builds close the working tag every eight partitions for backups.
+# Titles use award type, number and agency. Prefer reported purpose, then
+# action text, classification or dates. Store dated signed actions in USD.
+# Example document
+# {
+#   "url": "https://www.usaspending.gov/award/ASST_NON_32400052089_069/",
+#   "meta": {
+#     "title": "Project grant 32400052089 · Department of Transportation",
+#     "description": "IMPROVE EXISTING AIRPORT ACQUIRE LAND FOR NOISE COMPATIBILITY; PR",
+#     "award_id": "32400052089", "award_type": "Project grant",
+#     "awarding_agency": "Department of Transportation", "funding_agencies": [],
+#     "first_action": "2000-10-02", "last_action": "2000-10-02",
+#     "actions": 1, "net_obligation_usd": "-1047586.00"
+#   },
+#   "body": {"filetype":"txt","data_type":"text/plain","data":"2000-10-02 · Modification 0002 · USD -1047586.00"}
+# }
+STREAM bun stream.ts

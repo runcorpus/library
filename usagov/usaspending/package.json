@@ -1,0 +1,20 @@
+{
+  "name": "@library/usagov-usaspending",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "inventory": "bun inventory.ts",
+    "stage": "bun inventory.ts && SPENDING_BACKUP=1 corpus build --resume -t usagov/usaspending:building",
+    "build": "bun inventory.ts && SPENDING_BACKUP=0 corpus build --resume -t usagov/usaspending:latest",
+    "rebuild": "bun inventory.ts && SPENDING_BACKUP=0 corpus build -t usagov/usaspending:latest",
+    "push": "corpus push usagov/usaspending:latest --readme",
+    "evals": "corpusevals corpusqa -t usagov/usaspending:latest",
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

@@ -117,6 +117,14 @@
         "typescript": "^7.0.2",
       },
     },
+    "usagov/usaspending": {
+      "name": "@library/usagov-usaspending",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "usagov/usc": {
       "name": "@library/usagov-usc",
       "devDependencies": {
@@ -170,6 +178,8 @@
     "@library/sec-filings": ["@library/sec-filings@workspace:sec/filings"],
 
     "@library/usagov-federal-register": ["@library/usagov-federal-register@workspace:usagov/federal-register"],
+
+    "@library/usagov-usaspending": ["@library/usagov-usaspending@workspace:usagov/usaspending"],
 
     "@library/usagov-usc": ["@library/usagov-usc@workspace:usagov/usc"],
 

@@ -1,0 +1,156 @@
+name: CorpusQA
+evals:
+  - question: >-
+      NASA placed separate JPL support orders for SpaceX and Dynetics during the
+      Human Landing System base period. Through December 25, 2026, which order
+      had the larger net obligation, and by how much?
+    answer: >-
+      The SpaceX support order was larger by $23,601,221.18 ($23,721,745.52
+      versus $120,524.34).
+    urls:
+      - https://www.usaspending.gov/award/CONT_AWD_80NM0020F0072_8000_80NM0018D0004_8000/
+      - https://www.usaspending.gov/award/CONT_AWD_80NM0020F0071_8000_80NM0018D0004_8000/
+    provenance:
+      sources:
+        - https://www.nasa.gov/humans-in-space/nasa-selects-blue-origin-dynetics-spacex-for-artemis-human-landers/
+      note: >-
+        NASA’s selection of competing lander teams prompted a comparison of the
+        JPL support orders, separate from the lander contracts.
+
+  - question: >-
+      For the Defense Department contract initially covering 100 million doses
+      of the mRNA-1273 vaccine, how much funding did modification P00031
+      release, and on what date?
+    answer: >-
+      P00031 deobligated $220,345 on September 22, 2023.
+    urls:
+      - https://www.usaspending.gov/award/CONT_AWD_W911QY20C0100_9700_-NONE-_-NONE-/
+    provenance:
+      sources:
+        - https://www.gao.gov/products/gao-21-319
+      note: >-
+        GAO’s account of vaccine manufacturing motivated a check on what happened
+        to procurement funds after the initial purchase.
+
+  - question: >-
+      Which HHS cooperative agreement studied fungal exposure in New York City
+      homes damaged by Hurricane Sandy and respiratory outcomes? How much did
+      HHS obligate in total across the two actions?
+    answer: >-
+      U01TP000582, with $992,577 in net obligations.
+    urls:
+      - https://www.usaspending.gov/award/ASST_NON_U01TP000582_075/
+    provenance:
+      sources:
+        - https://stacks.cdc.gov/view/cdc/263441/cdc_263441_DS1.pdf#page=2
+      note: >-
+        The CDC-hosted study of fungal exposure after Sandy prompted a question
+        about the federal support for this research.
+
+  - question: >-
+      The Army Corps announced a roughly $136 million construction contract for
+      the Indian River Lagoon South C-23/24 stormwater treatment area in St.
+      Lucie County in 2021. How much had net obligations grown above the
+      original obligation by December 25, 2026? Use exact dollars and cents.
+    answer: >-
+      They increased by $41,719,830.34, from $136,637,750.00 to $178,357,580.34.
+    urls:
+      - https://www.usaspending.gov/award/CONT_AWD_W912EP21C0023_9700_-NONE-_-NONE-/
+    provenance:
+      sources:
+        - https://www.saj.usace.army.mil/Media/News-Releases/Article/2792829/usace-awards-136-million-contract-for-indian-river-lagoon-c-23-and-c-24-stormwa/
+      note: >-
+        The Corps announced a rounded contract value. A comparison with subsequent
+        obligations requires the precise initial action.
+
+  - question: >-
+      When did the Department of the Interior record the 2015 agreement for
+      joint management of the Harriet Tubman Underground Railroad national
+      historical park and state park, and did that action obligate any money?
+    answer: >-
+      March 23, 2015. The recorded obligation was $0.
+    urls:
+      - https://www.usaspending.gov/award/ASST_NON_P15AC00154_014/
+    provenance:
+      sources:
+        - https://www.nps.gov/hatu/getinvolved/partners.htm
+      note: >-
+        The National Park Service describes the Maryland partnership, raising the
+        question of whether the management agreement itself carried funding.
+
+  - question: >-
+      EPA announced a $56 million WIFIA loan for the Gun Lake Tribe in Michigan.
+      What exact loan face value and original subsidy cost does the November
+      2023 award report?
+    answer: >-
+      The face value was $55,975,447.00 and the original subsidy cost was
+      $1,992,725.91.
+    urls:
+      - https://www.usaspending.gov/award/ASST_NON_N22126MI_068/
+    provenance:
+      sources:
+        - https://www.epa.gov/newsreleases/epa-announces-56-million-wifia-loan-upgrade-water-infrastructure-gun-lake-tribe
+      note: >-
+        EPA rounded the financing amount in its announcement. The award
+        distinguishes loan principal from subsidy cost.
+
+  - question: >-
+      For the Defense Department agreement on choosing sites for SAV restoration
+      in mesohaline Chesapeake Bay, what two environmental conditions did the
+      study examine, and how much money remained obligated after the December
+      2013 adjustment?
+    answer: >-
+      Salinity and light. The net obligation was $124,609.
+    urls:
+      - https://www.usaspending.gov/award/ASST_NON_W912HZ1020020_097/
+    provenance:
+      sources:
+        - https://www.chesapeakebay.net/documents/Chesapeake_Bay_SAV_Restoration_FACT_SHEET_CBP_SAV_Wg.pdf#page=1
+      note: >-
+        The Chesapeake Bay Program’s restoration guide explains the importance of
+        selecting sites for underwater grasses.
+
+  - question: >-
+      Which Defense Department project grant used nuclear imaging for
+      site-specific detection of latent tuberculosis, and how much did the
+      October 2020 modification add to its funding?
+    answer: >-
+      W81XWH1910125. The modification added $0.
+    urls:
+      - https://www.usaspending.gov/award/ASST_NON_W81XWH1910125_097/
+    provenance:
+      sources:
+        - https://pubmed.ncbi.nlm.nih.gov/30001743/
+      note: >-
+        Research on detecting tuberculosis with imaging prompted a question about
+        funding changes for a related military medical project.
+
+  - question: >-
+      Through December 25, 2026, how many actions did Defense report for its
+      2020 cooperative agreement on climate change and wildfire hazards at Air
+      Force installations, and what was the net obligation?
+    answer: >-
+      Three actions totaling $313,666.19 in net obligations.
+    urls:
+      - https://www.usaspending.gov/award/ASST_NON_W9126G2020029_097/
+    provenance:
+      sources:
+        - https://files.gao.gov/reports/GAO-26-107786/index.html
+      note: >-
+        GAO’s discussion of disaster resilience at military installations
+        motivated a question about a specific wildfire risk assessment.
+
+  - question: >-
+      For Airport Improvement Program grant 32400052089, what was the land
+      acquisition intended to address, and did the October 2, 2000 action
+      increase or reduce funding? By how much?
+    answer: >-
+      It was for noise compatibility. The action reduced funding by $1,047,586.
+    urls:
+      - https://www.usaspending.gov/award/ASST_NON_32400052089_069/
+    provenance:
+      sources:
+        - https://www.faa.gov/airports/airport_compliance/relocation_assistance/land_acquisition_under_aip
+      note: >-
+        FAA guidance identifies noise compatibility as a reason for acquiring
+        land. This early award tests the direction of a historical adjustment.
