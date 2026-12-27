@@ -69,10 +69,18 @@ async function checkpoint(digest: string, phase: string, cursor: string, count: 
 }
 
 async function fetchRows(rows: Filing[]) {
-  // Keep at most eight responses in memory, and emit in stable accession order.
-  for (let i = 0; i < rows.length; i += 8) {
-    const docs = await Promise.all(rows.slice(i, i + 8).map(async f => documentFor(f, await fromSEC(f))));
-    for (const doc of docs) await emit(doc);
+  // Refill one slot at a time. Keep at most eight responses in memory
+  // and emit in accession order, even when later requests finish first.
+  const read = (f: Filing) => fromSEC(f).then(
+    content => ({ content }),
+    error => ({ error }),
+  );
+  const pending = rows.slice(0, 8).map(read);
+  for (const [i, row] of rows.entries()) {
+    const result = await pending.shift()!;
+    if ("error" in result) throw result.error;
+    await emit(documentFor(row, result.content));
+    if (i + 8 < rows.length) pending.push(read(rows[i + 8]));
   }
 }
 
