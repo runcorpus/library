@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { archived } from "./archive";
-import { primary } from "./source";
+import { locations, primary } from "./source";
 import { documentFor } from "./stream";
 
 const filing = { issuer: "Example Inc", cik: "0000001234", form: "10-K", filed: "2000-02-11",
@@ -41,6 +41,9 @@ test("a graphic listed before the report is never the filing body or URL", () =>
   const doc = documentFor({ ...filing, filename: "map.jpg" }, text);
   expect(doc.url).toEndWith("/1234/0000001234-00-000001.txt");
   expect(doc.body?.data).toBe("Annual report");
+  expect(locations(filing)).toEqual([doc.url,
+    "https://www.sec.gov/Archives/edgar/data/1234/000000123400000001/0000001234-00-000001.txt"]);
+  expect(locations({ ...filing, filename: "report.htm" })).toHaveLength(3);
 });
 
 test("distinguish an empty or mismatched SEC report from a failed download", () => {

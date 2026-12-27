@@ -49,20 +49,39 @@ export function usable(text: string) {
 }
 
 let next = 0;
-// Serialize request starts (including retries), allowing reads to overlap.
-async function request(url: string, form: string) {
-  for (let attempt = 0; ; attempt++) {
+let queue = Promise.resolve();
+
+// Enforce spacing at actual request start, even after a slow parse or backoff.
+function permit() {
+  queue = queue.then(async () => {
+    while (next > Date.now()) await Bun.sleep(Math.max(1, next - Date.now()));
+    next = Date.now() + 130;
+  });
+  return queue;
+}
+
+export function locations(f: Filing) {
+  const envelope = urlFor({ ...f, filename: "" });
+  const alternate = envelope.replace(f.accession + ".txt", f.accession.replaceAll("-", "") + "/" + f.accession + ".txt");
+  return [...new Set([urlFor(f), envelope, alternate])];
+}
+
+export async function fromSEC(f: Filing) {
+  const urls = locations(f);
+  const missing = new Set<string>();
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const url = urls[attempt % urls.length];
+    if (missing.has(url)) continue;
     try {
-      const at = next = Math.max(Date.now(), next + 150);
-      await Bun.sleep(at - Date.now());
+      await permit();
       const response = await fetch(url, { headers: { "User-Agent": "Corpus Sys hello@runcorpus.com" },
         signal: AbortSignal.timeout(90000), redirect: "error" });
-      if (response.status === 404) {
-        await response.body?.cancel();
-        return;
-      }
       if (!response.ok) {
         await response.body?.cancel();
+        if (response.status === 404) {
+          missing.add(url);
+          continue;
+        }
         if ([403,429].includes(response.status)) next = Math.max(next, Date.now() + 60000);
         throw Error("HTTP " + response.status);
       }
@@ -70,25 +89,19 @@ async function request(url: string, form: string) {
       let content: string;
       try { content = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
       catch { content = new TextDecoder("windows-1252").decode(bytes); }
-      const text = primary(content, form);
-      if (typeof text !== "string") return text;
-      if (!usable(text)) throw Error("Missing SEC text");
+      if (url.endsWith("/" + f.accession + ".txt")) {
+        const accession = /ACCESSION NUMBER:\s*(\d{10}-\d\d-\d{6})/i.exec(content)?.[1]
+          ?? /<(?:SEC|IMS)-DOCUMENT>\s*(\d{10}-\d\d-\d{6})/i.exec(content)?.[1];
+        if (accession !== f.accession) throw Error("SEC submission identity mismatch");
+      }
+      const text = primary(content, f.form);
+      if (typeof text === "string" && !usable(text)) throw Error("Missing SEC text");
+      if (attempt) console.error("Recovered SEC filing", f.accession, "on attempt", attempt + 1);
       return text;
     } catch (error) {
-      if (attempt >= 4) throw Error(url + " " + error);
-      await Bun.sleep(1500 * 2 ** attempt);
+      if (attempt === 5) throw Error(url + " " + error);
+      await Bun.sleep(1000 * 2 ** attempt);
     }
   }
-}
-
-export async function fromSEC(f: Filing) {
-  const url = urlFor(f);
-  const text = await request(url, f.form);
-  if (text !== undefined) return text;
-  const envelope = urlFor({ ...f, filename: "" });
-  if (url !== envelope) {
-    const fallback = await request(envelope, f.form);
-    if (fallback !== undefined) return fallback;
-  }
-  throw Error("SEC filing unavailable " + url);
+  throw Error("SEC filing unavailable " + f.accession);
 }
