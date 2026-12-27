@@ -8,6 +8,7 @@
     "rebuild": "corpus build -t fda/drugs:latest",
     "push": "corpus push fda/drugs:latest --readme",
     "evals": "corpusevals corpusqa -t fda/drugs:latest",
+    "test": "bun test",
     "typecheck": "bun check"
   },
   "devDependencies": {

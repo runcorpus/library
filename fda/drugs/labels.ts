@@ -1,6 +1,6 @@
 import { rename } from "node:fs/promises";
 import { cache, plain } from "../_lib/common";
-import { doc, openFDAParts, rows, type Release } from "../_lib/snapshot";
+import { doc, openFDAParts, rows, type Partition } from "../_lib/snapshot";
 
 export const labelPrefix = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=";
 type Label = {
@@ -40,34 +40,56 @@ function project(row: Label) {
 }
 
 type Summary = ReturnType<typeof project>;
+const summaryPath = (part: Partition) => cache + "/labels/" + part.offset + ".json";
 
-// A source-relative position and release date are part of the checkpoint.
-// Reuse only whole, validated ZIPs, even when an import stops mid-archive.
-async function summaries(part: Release) {
-  const key = [part.digest, part.date, part.total, part.offset, part.count].join("-");
-  const path = cache + "/labels/" + part.offset + ".json";
+// A checked projection belongs to the ZIP and its exact range. The
+// original header was validated by rows() before the cache was written.
+function summaryKey(part: Partition, date: string) {
+  return JSON.stringify([part.url, part.digest, part.offset, part.count, date]);
+}
+
+// Older Actions caches included the original manifest entry in both the
+// validator and the summary checksum. Only a 304 supplies that entry.
+function legacyKey(part: Partition) {
+  if (!part.previousVersion) return;
+  const [date, total, offset, count] = part.previousVersion.split("/");
+  if (date <= part.date && offset === String(part.offset) && count === String(part.count))
+    return [part.digest, date, total, offset, count].join("-");
+}
+
+async function summaries(part: Partition) {
+  const path = summaryPath(part);
   const file = Bun.file(path);
   if (await file.exists()) {
     try {
-      const { payload, checksum } = await file.json();
-      if (Bun.SHA256.hash(key + payload, "hex") === checksum) {
+      const { date, payload, checksum } = await file.json();
+      const key = date === undefined ? legacyKey(part) : date <= part.date && summaryKey(part, date);
+      if (key && Bun.SHA256.hash(key + payload, "hex") === checksum) {
         const saved: Summary[] = JSON.parse(payload);
-        if (saved.length === part.count) return saved;
+        if (Array.isArray(saved) && saved.length === part.count) return saved;
       }
     } catch {
       console.error("Rebuilding damaged label cache", path);
     }
   }
+  return projectArchive(part);
+}
+
+// Always check a new download against the current manifest, including
+// when the server no longer supplies a usable HTTP validator.
+async function projectArchive(part: Partition) {
+  const path = summaryPath(part);
   const list: Summary[] = [];
   for await (const row of rows<Label>(part)) list.push(project(row));
   const payload = JSON.stringify(list);
   const tmp = path + "." + crypto.randomUUID();
-  await Bun.write(tmp, JSON.stringify({ payload, checksum: Bun.SHA256.hash(key + payload, "hex") }));
+  const checksum = Bun.SHA256.hash(summaryKey(part, part.date) + payload, "hex");
+  await Bun.write(tmp, JSON.stringify({ date: part.date, payload, checksum }));
   await rename(tmp, path);
   return list;
 }
 
-export async function* labels(parts: Release[]) {
+export async function* labels(parts: Partition[]) {
   const latest = new Map<string, Summary>();
   let count = 0;
   for (const part of parts) {
@@ -100,6 +122,6 @@ export async function* labels(parts: Release[]) {
 export async function labelSource() {
   // Project each downloaded ZIP before checking the next one. On a partial
   // change the remaining partitions can use their validated summaries.
-  const release = await openFDAParts("drug/label", async (part) => { await summaries(part); });
+  const release = await openFDAParts("drug/label", async (part) => { await projectArchive(part); });
   return { release, documents: labels(release.parts) };
 }

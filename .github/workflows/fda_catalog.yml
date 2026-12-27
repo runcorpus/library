@@ -38,6 +38,7 @@ jobs:
             bun run --cwd "fda/$name" typecheck
             bun run check:collection "fda/$name"
           done
+          bun run --cwd fda/drugs test
 
   refresh:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

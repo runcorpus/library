@@ -40,16 +40,27 @@ export type Release = {
   offset?: number;
 };
 
-export async function input(file: string, url: string, version = "") {
+export type Partition = Required<Release> & {
+  url: string;
+  previousVersion?: string;
+};
+
+export async function input(
+  file: string,
+  url: string,
+  version: string | null = "",
+  prepare?: (bytes: Uint8Array, digest: string) => Promise<void>,
+) {
   const local = Bun.file(cache + "/" + file);
   // An explicitly supplied cache is an offline input directory for a pinned release.
   if (process.env.FDA_CACHE && await local.exists()) {
     const digest = Bun.SHA256.hash(await local.bytes(), "hex");
     return { digest, bytes: () => local.bytes() };
   }
-  const checked = await checkArchive(file, url, version);
+  const checked = await checkArchive(file, url, version, prepare);
   const digest = checked.digest;
   if (process.env.FDA_CACHE && checked.bytes) await Bun.write(local, checked.bytes);
+  if (prepare) checked.bytes = undefined;
   // A validator may come from a dry run newer than the published snapshot.
   // Materialize the ZIP only if reconciliation actually needs its records.
   async function bytes() {
@@ -58,12 +69,12 @@ export async function input(file: string, url: string, version = "") {
       checked.bytes = undefined;
       return data;
     }
-    console.error("FDA archive required for reconciliation", file);
     const data = await download(url);
+    console.error("FDA archive downloaded", file, data.length, "bytes for reconciliation");
     if (Bun.SHA256.hash(data, "hex") !== digest) throw new Error("Archive changed during refresh: " + file);
     return data;
   }
-  return { digest, bytes, discard: checked.bytes ? () => { checked.bytes = undefined; } : undefined };
+  return { digest, bytes, previousVersion: checked.previousVersion };
 }
 
 type Export = { export_date: string; total_records: number; partitions: { file: string; records: number }[] };
@@ -74,26 +85,25 @@ async function readManifest() {
 }
 
 let manifest: ReturnType<typeof readManifest> | undefined;
-export async function openFDAParts(endpoint: string, prepare: (part: Release) => Promise<void>) {
+export async function openFDAParts(endpoint: string, prepare: (part: Partition) => Promise<void>) {
   const [category, name] = endpoint.split("/");
   const release: Export = (await (manifest ??= readManifest())).results[category][name];
   const date = release.export_date;
   const number = (n: number) => String(n).padStart(4, "0");
   const count = release.partitions.length;
   if (!count || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Invalid release for " + endpoint);
-  const parts: Release[] = [];
+  const parts: Partition[] = [];
   let offset = 0;
   for (const [i, { file, records }] of release.partitions.entries()) {
     const filename = category + "-" + name + "-" + number(i + 1) + "-of-" + number(count) + ".json.zip";
     if (file !== "https://download.open.fda.gov/" + endpoint + "/" + filename ||
         !Number.isSafeInteger(records) || records <= 0) throw new Error("Invalid partition " + file);
-    const version = [date, release.total_records, offset, records].join("/");
-    const part = { ...(await input(filename, file, version)), date, count: records, total: release.total_records, offset };
-    if (part.discard) {
-      await prepare(part);
-      part.discard();
-    }
-    parts.push(part);
+    const range = { url: file, date, count: records, total: release.total_records, offset };
+    // Only commit an HTTP validator after the whole ZIP passes validation.
+    // Otherwise retrying a rejected header could turn it into a cache hit.
+    const source = await input(filename, file, null, (data, digest) =>
+      prepare({ ...range, digest, bytes: async () => data }));
+    parts.push({ ...range, ...source });
     offset += records;
   }
   if (offset !== release.total_records) throw new Error("Incomplete release for " + endpoint);

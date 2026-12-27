@@ -10,7 +10,8 @@ LABEL name="FDA Drugs" region=US language=en \
 # exclusivity, NDC listings, UNII names and shortages by package code.
 # Store released FDA response letters by file, date and application.
 # For labels retain factual fields from the latest version per SPL set ID
-# and link to DailyMed. Cache validated ZIP projections for interrupted runs.
+# and link to DailyMed. Revalidate each ZIP by URL and reuse checked label
+# projections only for unchanged content at the same offset and row count.
 # Scan the shared index by URL and checkpoint each complete source separately.
 # Example document (application without submission history)
 # {
