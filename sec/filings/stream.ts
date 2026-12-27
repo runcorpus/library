@@ -13,25 +13,27 @@ const journal = path("coverage.sqlite");
 const mapping = "filings/1/" + revision;
 let derived = 0, shortened = 0, notices = 0;
 
-export function documentFor(f: Filing, text: string) {
+export function documentFor(f: Filing, text: string | null) {
   const { accession, form, filed, cik, issuer, period, items, size, accepted } = f;
   const suffix = " · " + form + " · " + filed;
   const title = titleFor(issuer, suffix);
   const kind = form === "8-K" ? "Current" : form === "10-K" ? "Annual" : "Quarterly";
   const when = period ? (form === "8-K" ? " dated " : " for the period ended ") + period : "";
-  const paper = /generated as part of a paper submission/i.test(text);
-  const description = (paper ? "SEC paper filing notice. " : "") + kind + " report" + when + ". SEC accession " + accession + ".";
-  if (!issuer || !usable(text) || !/^\d{10}-\d\d-\d{6}$/.test(accession) ||
+  const paper = text !== null && /generated as part of a paper submission/i.test(text);
+  const notice = text === null ? "SEC primary text section is empty. " : paper ? "SEC paper filing notice. " : "";
+  const description = notice + kind + " report" + when + ". SEC accession " + accession + ".";
+  if (!issuer || (text !== null && !usable(text)) || !/^\d{10}-\d\d-\d{6}$/.test(accession) ||
       [title, description].some(s => !s.trim() || Array.from(s).length > 255 || /[\p{Cc}]/u.test(s)))
     throw Error("Invalid SEC document " + accession);
   // Legacy fixed-width loan tables can exceed the V1 stored-body limit.
   // Collapse horizontal padding only. Keep every line and every field.
-  if (Buffer.byteLength(text) > 16 * 1024 * 1024) {
+  if (text !== null && Buffer.byteLength(text) > 16 * 1024 * 1024) {
     text = text.replace(/[ \t]{2,}/g, " ");
     if (Buffer.byteLength(text) > 16 * 1024 * 1024)
       throw Error("Filing exceeds stored body limit after removing padding " + accession);
     console.error("Normalized fixed-width padding", accession, Buffer.byteLength(text));
   }
+  if (text === null) console.error("Empty primary text section", accession);
   derived++;
   if (paper) notices++;
   if (title !== issuer + suffix) shortened++;
@@ -40,7 +42,7 @@ export function documentFor(f: Filing, text: string) {
     meta: { title, description, accession, form, filed, cik, issuer,
       ...(period && { period }), ...(items && { items }), ...(size && { submissionBytes: size }),
       ...(accepted && { accepted }), ...(paper && { paper: true }) },
-    body: { filetype: "txt", data_type: "text/plain", data: text },
+    ...(text !== null && { body: { filetype: "txt", data_type: "text/plain", data: text } }),
   };
 }
 

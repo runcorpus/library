@@ -39,5 +39,14 @@ test("a graphic listed before the report is never the filing body or URL", () =>
 </DOCUMENT>`, "10-K");
   const doc = documentFor({ ...filing, filename: "map.jpg" }, text);
   expect(doc.url).toEndWith("/1234/0000001234-00-000001.txt");
-  expect(doc.body.data).toBe("Annual report");
+  expect(doc.body?.data).toBe("Annual report");
+});
+
+test("only a confirmed empty SEC section permits a metadata-only record", () => {
+  const empty = primary("<DOCUMENT>\n<TYPE>10-K\n<TEXT>\n\n</TEXT>\n</DOCUMENT>", "10-K");
+  const doc = documentFor(filing, empty);
+  expect(doc.meta.description).toContain("text section is empty");
+  expect(doc.body).toBeUndefined();
+  expect(() => documentFor(filing, "")).toThrow();
+  expect(() => primary("<DOCUMENT>\n<TYPE>EX-99\n<TEXT></TEXT>", "10-K")).toThrow();
 });

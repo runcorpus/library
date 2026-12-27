@@ -10,6 +10,8 @@ export function primary(content: string, form: string) {
       /^<TYPE>\s*([^\r\n<]+)/im.exec(p)?.[1]?.trim().toUpperCase() === form);
     const match = part && /<TEXT>([\s\S]*?)<\/TEXT>/i.exec(part);
     if (!match) throw Error("No primary " + form + " in SEC submission");
+    // Only a verified primary section can establish an empty source.
+    if (!match[1].trim()) return null;
     content = match[1];
   }
   if (!/<(?:html|body|div|p|head|!doctype)\b/i.test(content)) return content.trim();
@@ -57,6 +59,7 @@ async function request(url: string, form: string) {
       try { content = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
       catch { content = new TextDecoder("windows-1252").decode(bytes); }
       const text = primary(content, form);
+      if (text === null) return null;
       if (!usable(text)) throw Error("Missing SEC text");
       return text;
     } catch (error) {
@@ -69,11 +72,11 @@ async function request(url: string, form: string) {
 export async function fromSEC(f: Filing) {
   const url = urlFor(f);
   const text = await request(url, f.form);
-  if (text) return text;
+  if (text !== undefined) return text;
   const envelope = urlFor({ ...f, filename: "" });
   if (url !== envelope) {
     const fallback = await request(envelope, f.form);
-    if (fallback) return fallback;
+    if (fallback !== undefined) return fallback;
   }
   throw Error("SEC filing unavailable " + url);
 }

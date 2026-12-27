@@ -6,7 +6,7 @@ Annual and quarterly reports describe how companies operate, the risks they face
 
 The collection covers original Forms 10-K, 10-Q and 8-K in the [SEC EDGAR master indexes](https://www.sec.gov/Archives/edgar/full-index/) from 1994 onward. Search the stored text of the primary report alongside the issuer, form, filing date, Central Index Key and accession number. Reporting periods and 8-K item numbers are searchable when available.
 
-Each accession appears once, including joint filings. Links lead to the primary document or, for older filings, the original submission. Where EDGAR provides only a notice for a paper filing, the record identifies the notice and preserves the reference to the paper original. Amendments, separate exhibits and attachments are excluded. An earnings release filed only as an exhibit will therefore be absent.
+Each accession appears once, including joint filings. Links lead to the primary document or, for older filings, the original submission. Where EDGAR provides only a notice for a paper filing, the record identifies the notice and preserves the reference to the paper original. If the SEC submission has an empty primary text section, its description says so and only the filing details are searchable. Amendments, separate exhibits and attachments are excluded. An earnings release filed only as an exhibit will therefore be absent.
 
 ## Sources and updates
 
