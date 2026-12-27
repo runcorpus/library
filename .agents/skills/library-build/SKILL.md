@@ -210,6 +210,9 @@ remain directly accessible:
 4. Remove any temporary pilot scaffolding (`Pilot.Corpusfile`, `pilot*.ts`),
    stop isolated test daemons, and delete finished `.scratch/` worktrees/stores
    once merged.
-5. Pivot to the full build (unless blocked) and finish with one concise handoff
-   table: pinned source release/date, total documents, excluded counts,
-   snapshot size, checks run, and commit/publish readiness.
+5. Pivot to the full build (unless blocked) and finish by running
+   `bun run check:collection <org/name> --card` per
+   [corpus-card](../corpus-card/SKILL.md), presenting the completed 6-section
+   Corpus Card (pinned source release/date, full vs. partial scope, document
+   and excluded counts, snapshot size, streaming/resume status, sample records,
+   checks/evals, hygiene, and READY/BLOCKED verdict).

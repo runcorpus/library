@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkCollection, codePointLength } from "./check-collection";
+import { checkCollection, codePointLength, formatCorpusCard, generateCorpusCard } from "./check-collection";
 
 const tempDirs: string[] = [];
 
@@ -190,5 +190,138 @@ describe("check-collection", () => {
 
     const goodRes = checkCollection({ collectionDir: good, ndjsonText: "" });
     expect(goodRes.issues.filter((i) => i.scope === "stream")).toEqual([]);
+  });
+
+  test("follows relative ../_lib imports when checking STREAM stdin resume and flush checkpoints", () => {
+    const dir = makeCollection("fda", "sample");
+    const libDir = join(dir, "..", "_lib");
+    mkdirSync(libDir, { recursive: true });
+    writeFileSync(
+      join(libDir, "common.ts"),
+      "export async function context() { return JSON.parse(await Bun.stdin.text()); }\n",
+    );
+    writeFileSync(
+      join(libDir, "snapshot.ts"),
+      'import { context } from "./common";\nexport async function run() { await context(); console.log(JSON.stringify({ op: "flush" })); }\n',
+    );
+    writeFileSync(
+      join(dir, "Corpusfile"),
+      [
+        'LABEL name="FDA Sample" description="Sample FDA feed."',
+        "# Example document",
+        '# {"url":"https://example.invalid/1","meta":{"title":"One","description":"First item."}}',
+        "STREAM bun stream.ts",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(join(dir, "README.md"), "# FDA Sample\n\nCovers sample FDA records.\n");
+    writeFileSync(join(dir, "stream.ts"), 'import { run } from "../_lib/snapshot";\nawait run();\n');
+
+    const res = checkCollection({ collectionDir: dir, ndjsonText: "" });
+    expect(res.issues.filter((i) => i.scope === "stream")).toEqual([]);
+
+    const card = generateCorpusCard({ collectionDir: dir, ndjsonText: "", skipLiveCli: true });
+    expect(card.verdict).toBe("READY");
+    expect(card.stream?.readsStdin).toBe(true);
+    expect(card.stream?.emitsFlush).toBe(true);
+  });
+
+  test("generates a 6-section Corpus Card with eval counts, workflow cron, hygiene flags, and READY/BLOCKED verdicts", () => {
+    const dir = makeCollection("acme", "widgets");
+    const repoRoot = join(dir, "..", "..");
+    mkdirSync(join(repoRoot, ".github", "workflows"), { recursive: true });
+    writeFileSync(
+      join(repoRoot, ".github", "workflows", "acme_widgets.yml"),
+      [
+        "name: Acme Widgets",
+        "on:",
+        "  schedule:",
+        "    - cron: '15 4 * * *'",
+        "jobs:",
+        "  refresh:",
+        "    steps:",
+        "      - run: bun run --cwd acme/widgets push",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      join(dir, "Corpusfile"),
+      [
+        "META store=true",
+        "BODY store=false",
+        "LEXICAL body=false meta=title,description positions=none",
+        'LABEL name="Acme Widgets" description="Search Acme widget specifications." language=en region=US',
+        "# Example document",
+        '# {"url":"https://acme.invalid/w1","meta":{"title":"Widget 1","description":"Standard steel widget."}}',
+        "STREAM bun stream.ts",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      join(dir, "README.md"),
+      "# Acme Widgets\n\nTechnical catalog of Acme industrial widgets.\nIncludes dimensions and ratings.\n",
+    );
+    writeFileSync(
+      join(dir, "package.json"),
+      JSON.stringify({ name: "@acme/widgets", scripts: { typecheck: "bun check", build: "corpus build", push: "corpus push" } }),
+    );
+    writeFileSync(
+      join(dir, "stream.ts"),
+      'const ctx = JSON.parse(await Bun.stdin.text());\nconsole.log(JSON.stringify({ op: "flush", sha: ctx.sha256 }));\n',
+    );
+    mkdirSync(join(dir, "evals", "corpusqa", ".evals", "runs", "2026-12-27-01"), { recursive: true });
+    writeFileSync(
+      join(dir, "evals", "corpusqa", "suite.yaml"),
+      [
+        "name: CorpusQA",
+        "evals:",
+        '  - question: "What material is Widget 1?"',
+        '    answer: "Steel."',
+        '  - question: "What is Widget 2?"',
+        '    answer: "Brass."',
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      join(dir, "evals", "corpusqa", ".evals", "runs", "2026-12-27-01", "evals-summary.json"),
+      JSON.stringify({ summary: { accuracy: 0.95, passed: 19, total: 20, errors: 0 } }),
+    );
+
+    // Clean card -> READY
+    const cleanCard = generateCorpusCard({ collectionDir: dir, skipLiveCli: true });
+    expect(cleanCard.verdict).toBe("READY");
+    expect(cleanCard.evals).toHaveLength(1);
+    expect(cleanCard.evals[0]?.caseCount).toBe(2);
+    expect(cleanCard.evals[0]?.latestRun?.accuracy).toBe(0.95);
+    expect(cleanCard.workflows).toHaveLength(1);
+    expect(cleanCard.workflows[0]?.crons).toEqual(["15 4 * * *"]);
+    expect(cleanCard.hygieneFlags).toEqual([]);
+
+    const md = formatCorpusCard(cleanCard);
+    expect(md).toContain("## Corpus Card — Acme Widgets (`acme/widgets:latest`)");
+    expect(md).toContain("**Verdict:** READY");
+    expect(md).toContain("### 1. Identity & Discovery");
+    expect(md).toContain("### 2. Scale & Snapshot");
+    expect(md).toContain("### 3. Streaming, Partitioning & Incremental Refresh");
+    expect(md).toContain("### 4. Sample Records");
+    expect(md).toContain("### 5. Verification & Evals");
+    expect(md).toContain("### 6. Hygiene");
+    expect(md).toContain("cron `15 4 * * *`");
+    expect(md).toContain("2 cases — run `2026-12-27-01`, accuracy 95.0%, 19/20, 0 errors");
+
+    // Leftover pilot + sqlite files -> READY (with warnings)
+    writeFileSync(join(dir, "Pilot.Corpusfile"), "STREAM bun pilot.ts\n");
+    writeFileSync(join(dir, "cache.sqlite"), "");
+    const dirtyCard = generateCorpusCard({ collectionDir: dir, skipLiveCli: true });
+    expect(dirtyCard.verdict).toBe("READY (with warnings)");
+    expect(dirtyCard.hygieneFlags).toEqual([
+      "Leftover build/cache artifact: cache.sqlite",
+      "Leftover pilot file: Pilot.Corpusfile",
+    ]);
+
+    // Missing README -> BLOCKED
+    rmSync(join(dir, "README.md"));
+    const blockedCard = generateCorpusCard({ collectionDir: dir, skipLiveCli: true });
+    expect(blockedCard.verdict).toBe("BLOCKED");
   });
 });

@@ -3,6 +3,9 @@
 Use [library-build](.agents/skills/library-build/SKILL.md) when creating,
 changing, reviewing or resuming a collection build, and when writing or
 reviewing a collection README.
+Use [corpus-card](.agents/skills/corpus-card/SKILL.md) before publishing or
+handing off a collection to produce a standardized 6-section pre-publication
+review card (`bun run check:collection <org/name> --card`).
 Use [library-corpusqa](.agents/skills/library-corpusqa/SKILL.md) to create,
 review, run or report a collection's CorpusQA evaluations.
 
