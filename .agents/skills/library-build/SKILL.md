@@ -32,18 +32,13 @@ only. Once your internal sample confirms the mapping, metadata, and resume
 behavior, pivot directly to the full build plan instead of stopping at a toy
 pilot unless blocked on cost, credentials, or an unresolved scope decision.
 
-## Worktree and scratch isolation
+## Build scratch files
 
-- If you are already inside a dedicated git worktree for this collection, work
-  there.
-- If you are on the shared `main` checkout alongside other uncommitted or
-  parallel collection builds, create a dedicated git worktree under
-  `.scratch/wt-<org>-<name>` (standard `git worktree add`) so parallel sessions
-  never collide on `main` or `bun.lock`.
-- Keep temporary source downloads, build caches, and isolated test
-  `CORPUS_HOME` directories under `.scratch/` — never inside `.git/` and never
-  as multi-GB dumps in `/tmp/`. Stop any temporary daemon and remove finished
-  `.scratch/` worktrees and stores before handoff.
+- Keep temporary downloads, build caches and isolated test `CORPUS_HOME`
+  directories in `.scratch/` at the repository root. Never put them in
+  `.git/` or `/tmp/`.
+- Stop temporary daemons before removing their stores. Preserve any inputs
+  and checkpoints needed to resume the build.
 
 ## Map the source
 
@@ -207,9 +202,8 @@ remain directly accessible:
    shortened examples against their sources, confirming counts reconcile. For
    resumable builds, interrupt and resume once and repeat on unchanged input
    to confirm zero missing or duplicate documents.
-4. Remove any temporary pilot scaffolding (`Pilot.Corpusfile`, `pilot*.ts`),
-   stop isolated test daemons, and delete finished `.scratch/` worktrees/stores
-   once merged.
+4. Remove temporary pilot scaffolding (`Pilot.Corpusfile`, `pilot*.ts`) and
+   stop pilot-owned daemons. Preserve inputs needed for the full build.
 5. Pivot to the full build (unless blocked) and finish by running
    `bun run check:collection <org/name> --card` per
    [corpus-card](../corpus-card/SKILL.md), presenting the completed 6-section
