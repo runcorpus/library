@@ -8,6 +8,11 @@ export function primary(content: string, form: string) {
   if (/^<DOCUMENT>\s*$/im.test(content)) {
     const part = content.split(/^<DOCUMENT>\s*$/im).find(p =>
       /^<TYPE>\s*([^\r\n<]+)/im.exec(p)?.[1]?.trim().toUpperCase() === form);
+    // Some complete SEC envelopes contain only another form. A missing
+    // header or truncated download is not evidence of a missing primary.
+    if (!part && /CONFORMED SUBMISSION TYPE:\s*\S+/i.test(content) &&
+        /^<TYPE>[^\r\n]+/im.test(content) && /<\/(?:SEC|IMS)-DOCUMENT>/i.test(content))
+      return { missing: "SEC submission contains no matching document type." };
     const match = part && /<TEXT>([\s\S]*?)<\/TEXT>/i.exec(part);
     if (!match) throw Error("No primary " + form + " in SEC submission");
     // Only a verified primary section can establish an empty source.
@@ -59,7 +64,7 @@ async function request(url: string, form: string) {
       try { content = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
       catch { content = new TextDecoder("windows-1252").decode(bytes); }
       const text = primary(content, form);
-      if (text === null) return null;
+      if (typeof text !== "string") return text;
       if (!usable(text)) throw Error("Missing SEC text");
       return text;
     } catch (error) {

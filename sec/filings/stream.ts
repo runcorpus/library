@@ -13,14 +13,16 @@ const journal = path("coverage.sqlite");
 const mapping = "filings/1/" + revision;
 let derived = 0, shortened = 0, notices = 0;
 
-export function documentFor(f: Filing, text: string | null) {
+export function documentFor(f: Filing, content: string | null | { missing: string }) {
+  let text = typeof content === "string" ? content : null;
   const { accession, form, filed, cik, issuer, period, items, size, accepted } = f;
   const suffix = " · " + form + " · " + filed;
   const title = titleFor(issuer, suffix);
   const kind = form === "8-K" ? "Current" : form === "10-K" ? "Annual" : "Quarterly";
   const when = period ? (form === "8-K" ? " dated " : " for the period ended ") + period : "";
   const paper = text !== null && /generated as part of a paper submission/i.test(text);
-  const notice = text === null ? "SEC primary text section is empty. " : paper ? "SEC paper filing notice. " : "";
+  const notice = content === null ? "SEC primary text section is empty. " :
+    typeof content === "object" ? content.missing + " " : paper ? "SEC paper filing notice. " : "";
   const description = notice + kind + " report" + when + ". SEC accession " + accession + ".";
   if (!issuer || (text !== null && !usable(text)) || !/^\d{10}-\d\d-\d{6}$/.test(accession) ||
       [title, description].some(s => !s.trim() || Array.from(s).length > 255 || /[\p{Cc}]/u.test(s)))
@@ -33,7 +35,7 @@ export function documentFor(f: Filing, text: string | null) {
       throw Error("Filing exceeds stored body limit after removing padding " + accession);
     console.error("Normalized fixed-width padding", accession, Buffer.byteLength(text));
   }
-  if (text === null) console.error("Empty primary text section", accession);
+  if (text === null) console.error("No body", accession, notice);
   derived++;
   if (paper) notices++;
   if (title !== issuer + suffix) shortened++;
@@ -123,12 +125,17 @@ export async function initial(db: Catalog, labels: Context["labels"]) {
   count = phase === "sec" ? Number(labels["source.count"]) : count;
   if (count + remaining !== total) throw Error("SEC cursor and covered accessions disagree");
   console.error("SEC fallback", remaining, "of", total);
+  const quarter = (date: string) => date.slice(0, 4) + "-" + Math.ceil(Number(date.slice(5, 7)) / 3);
   const day = db.query<Filing,[string]>("SELECT * FROM gaps WHERE filed=? ORDER BY accession");
-  for (const { filed } of db.query<{filed:string},[string]>("SELECT DISTINCT filed FROM gaps WHERE filed>? ORDER BY filed").all(after)) {
+  const days = db.query<{filed:string},[string]>("SELECT DISTINCT filed FROM gaps WHERE filed>? ORDER BY filed").all(after);
+  for (const [i, { filed }] of days.entries()) {
     const rows = day.all(filed);
     await fetchRows(rows);
     count += rows.length;
-    if (count < total) await checkpoint(digest, "sec", filed, count);
+    // Sparse historical repairs follow master-index quarters. After the
+    // archive cutoff, checkpoint whole filing days instead.
+    if (count < total && (filed >= "2025-07-01" || quarter(filed) !== quarter(days[i + 1].filed)))
+      await checkpoint(digest, "sec", filed, count);
   }
   if (count !== total) throw Error("Missing SEC documents");
 }

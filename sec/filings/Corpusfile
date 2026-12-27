@@ -10,7 +10,8 @@ LABEL name="SEC Filings" region=US language=en \
 # Join SEC Submissions for the primary URL, period and reported items.
 # Use TeraflopAI text where it matches, otherwise read the SEC document
 # or the primary section of the original submission. Identify paper notices.
-# Resume against the pinned inventory after each Parquet file or SEC day.
+# Resume against the pinned inventory after each Parquet file, historical
+# SEC quarter or recent filing day. Disclose missing primary text.
 # Apply nightly additions, corrections and withdrawals in one transaction.
 # Example document
 # {

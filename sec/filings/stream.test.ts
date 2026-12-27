@@ -42,11 +42,13 @@ test("a graphic listed before the report is never the filing body or URL", () =>
   expect(doc.body?.data).toBe("Annual report");
 });
 
-test("only a confirmed empty SEC section permits a metadata-only record", () => {
+test("distinguish an empty or mismatched SEC report from a failed download", () => {
   const empty = primary("<DOCUMENT>\n<TYPE>10-K\n<TEXT>\n\n</TEXT>\n</DOCUMENT>", "10-K");
   const doc = documentFor(filing, empty);
   expect(doc.meta.description).toContain("text section is empty");
   expect(doc.body).toBeUndefined();
+  const mismatch = primary("CONFORMED SUBMISSION TYPE: 10-K\n<DOCUMENT>\n<TYPE>U-3A-2\n<TEXT>Other filing</TEXT>\n</DOCUMENT>\n</IMS-DOCUMENT>", "10-K");
+  expect(documentFor(filing, mismatch).body).toBeUndefined();
   expect(() => documentFor(filing, "")).toThrow();
   expect(() => primary("<DOCUMENT>\n<TYPE>EX-99\n<TEXT></TEXT>", "10-K")).toThrow();
 });
