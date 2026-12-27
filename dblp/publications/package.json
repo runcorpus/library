@@ -1,0 +1,21 @@
+{
+  "name": "@library/dblp-publications",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t dblp/publications:latest",
+    "rebuild": "corpus build -t dblp/publications:latest",
+    "refresh": "bun refresh.ts",
+    "push": "corpus push dblp/publications:latest --readme README.md",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "entities": "^7.0.1",
+    "saxes": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

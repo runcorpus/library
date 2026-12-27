@@ -1,0 +1,64 @@
+name: dblp/publications
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-dblp-publications
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CORPUS_V1_BUILD_MEMTABLE: "134217728"
+    defaults:
+      run:
+        working-directory: dblp/publications
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-collection
+        with:
+          directory: dblp/publications
+      - if: github.event_name == 'schedule'
+        run: bun run typecheck
+      - name: Publish only a newer monthly release
+        run: bun run refresh
+      # A no-change refresh never pushes. Manual runs also check that
+      # Corpus will grant this workflow permission for the next release.
+      - name: Verify publishing permission without uploading
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          bun - <<'JS'
+          const login = "https://login.runcorpus.com";
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set("audience", login + "/github-actions");
+          const oidc = await fetch(url, {
+            headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+            redirect: "error",
+          });
+          if (!oidc.ok) throw Error("GitHub OIDC failed: HTTP " + oidc.status);
+          const { value } = await oidc.json();
+          const grant = await fetch(login + "/v1/auth/token", {
+            method: "POST",
+            redirect: "error",
+            headers: { Authorization: "GitHubOIDC " + value, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              resource: "https://library.runcorpus.com",
+              access: [{ resource: "dblp/publications", actions: ["write"] }],
+            }),
+          });
+          if (!grant.ok || !(await grant.json()).token)
+            throw Error("Check the dblp/publications trusted publisher: HTTP " + grant.status);
+          console.log("Verified write access to dblp/publications");
+          JS

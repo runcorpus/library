@@ -29,7 +29,7 @@ const TRACKING_PARAMS = new Set([
   "_hsmi",
 ]);
 
-const HTML_TAG_PATTERN = /<\/?(?:p|div|span|br|a|ul|ol|li|table|tr|td|th|h[1-6]|script|style|img|em|strong)\b[^>]*>/i;
+const HTML_TAG_PATTERN = /<\/?(?:p|div|span|br|a|ul|ol|li|table|tr|td|th|h[1-6]|script|style|img|em|strong)(?=[\s/>])[^>]*>/i;
 const HTML_ENTITY_PATTERN = /&(?:nbsp|amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/i;
 const WIKITEXT_PATTERN = /\[\[[^\]\n]{1,120}\]\]|\{\{[^}\n]{1,120}\}\}/;
 const BARE_PLACEHOLDER_PATTERN = /^(?:n\/a|na|none|null|undefined|untitled|todo|tbd|placeholder|-+|\.+)$/i;

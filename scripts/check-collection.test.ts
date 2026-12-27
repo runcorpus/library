@@ -35,7 +35,7 @@ describe("check-collection", () => {
         "# {",
         '#   "url": "https://example.invalid/one",',
         '#   "meta": {',
-        '#     "title": "First record",',
+        '#     "title": "<A, V>-Spear",',
         '#     "description": "Concise summary explaining what the first record covers."',
         "#   },",
         '#   "body": { "filetype": "md", "data_type": "text/markdown", "data": "Body text." }',
@@ -53,7 +53,7 @@ describe("check-collection", () => {
       [
         "---",
         'url: "https://example.invalid/one"',
-        'title: "First record"',
+        'title: "<A, V>-Spear"',
         'description: "Concise summary explaining what the first record covers."',
         "---",
         "Body text.",
@@ -96,7 +96,7 @@ describe("check-collection", () => {
       JSON.stringify({ url: "https://example.invalid/ok-emoji", meta: { title: emoji255, description: "Valid 255 code point title." } }),
       JSON.stringify({ url: "https://example.invalid/too-long", meta: { title: "Long desc", description: emoji256 } }),
       JSON.stringify({ url: "https://example.invalid/dup", meta: { title: "Repeated Title!", description: "repeated title" } }),
-      JSON.stringify({ url: "https://example.invalid/dup", meta: { title: "Second", description: "Has <b>HTML</b> &amp; [[wikitext]]." } }),
+      JSON.stringify({ url: "https://example.invalid/dup", meta: { title: '<a href="/record">Second</a>', description: "Has <b>HTML</b> &amp; [[wikitext]]." } }),
       JSON.stringify({ url: "https://example.invalid/tracked?id=1&utm_source=rss", meta: { title: "Tracked", description: "" } }),
       JSON.stringify({ op: "flush" }),
     ].join("\n");
@@ -107,7 +107,7 @@ describe("check-collection", () => {
     expect(errors.some((m) => m.includes("meta.description exceeds 255 Unicode code points (256)"))).toBe(true);
     expect(errors.some((m) => m.includes("meta.description repeats meta.title"))).toBe(true);
     expect(errors.some((m) => m.includes('Duplicate document URL "https://example.invalid/dup"'))).toBe(true);
-    expect(errors.some((m) => m.includes("unstripped HTML/wikitext markup"))).toBe(true);
+    expect(errors.filter((m) => m.includes("unstripped HTML/wikitext markup"))).toHaveLength(2);
     expect(errors.some((m) => m.includes("unstripped tracking parameter(s) [utm_source]"))).toBe(true);
     expect(errors.some((m) => m.includes("Missing or blank meta.description"))).toBe(true);
     // The 255-emoji title (510 UTF-16 units) must NOT trigger a length error:

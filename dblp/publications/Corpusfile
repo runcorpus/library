@@ -1,0 +1,30 @@
+META store=true
+LEXICAL body=false meta=all positions=none
+
+LABEL name="DBLP Computer Science Publications" \
+  description="Find computer science journal articles and conference papers by title, author, venue, year or DOI."
+
+# Stream the pinned monthly DBLP XML with its local DTD (curl and gzip).
+# DBLP_SNAPSHOT selects a dated release. DBLP_SOURCE_DIR can supply both
+# verified files. Keep journal articles and conference papers unless
+# marked informal. Each paper uses its DBLP key, title or citation,
+# and a description derived from authors and publication details.
+# Preserve original titles separately when shortened or replaced.
+# The dump is one partition. Retry from the beginning until final stop.
+# Skip a completed release, rebuild from empty when the pin changes.
+# Example document
+# {
+#   "url": "https://dblp.org/rec/conf/valuetools/Coppa14",
+#   "meta": {
+#     "title": "An interactive visualization framework for performance analysis.",
+#     "description": "Journal article by Emilio Coppa · EAI Endorsed Trans. Ubiquitous Environ., 2015, vol. 2, no. 7, pp. e5",
+#     "authors": ["Emilio Coppa"],
+#     "venue": "EAI Endorsed Trans. Ubiquitous Environ.",
+#     "year": "2015",
+#     "volume": "2",
+#     "issue": "7",
+#     "pages": "e5",
+#     "doi": "10.4108/icst.valuetools.2014.258172"
+#   }
+# }
+STREAM bun stream.ts
