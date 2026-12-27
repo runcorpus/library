@@ -22,6 +22,8 @@ export function primary(content: string, form: string) {
     if (!match) throw Error("No primary " + form + " in SEC submission");
     // Only a verified primary section can establish an empty source.
     if (!match[1].trim()) return null;
+    if (/^\[\.[\w.-]+\]\d+(?:-\d+)?$/i.test(match[1].trim()))
+      return { missing: "SEC primary section contains only a page reference." };
     content = match[1];
   }
   if (!/<(?:html|body|div|p|head|!doctype)\b/i.test(content)) return content.trim();

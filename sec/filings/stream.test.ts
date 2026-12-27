@@ -52,6 +52,9 @@ test("distinguish an empty or mismatched SEC report from a failed download", () 
   expect(documentFor(filing, mismatch).body).toBeUndefined();
   const header = "ACCESSION NUMBER: " + filing.accession + "\n</SEC-HEADER>\n";
   expect(documentFor(filing, primary(header + "</SEC-DOCUMENT>", "10-K")).body).toBeUndefined();
+  expect(primary("<DOCUMENT>\n<TYPE>8-K\n<TEXT>[.tx]1-4</TEXT>", "8-K")).toEqual({
+    missing: "SEC primary section contains only a page reference.",
+  });
   expect(() => documentFor(filing, "")).toThrow();
   expect(() => primary("<DOCUMENT>\n<TYPE>EX-99\n<TEXT></TEXT>", "10-K")).toThrow();
 });
