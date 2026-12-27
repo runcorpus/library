@@ -8,7 +8,8 @@ export function primary(content: string, form: string) {
   if (/<\/(?:SEC|IMS)-HEADER>\s*<\/(?:SEC|IMS)-DOCUMENT>/i.test(content) &&
       /ACCESSION NUMBER:\s*\d{10}-\d\d-\d{6}/i.test(content))
     return { missing: "SEC submission contains a header only." };
-  if (/^<DOCUMENT>\s*$/im.test(content)) {
+  const envelope = /^<DOCUMENT>\s*$/im.test(content);
+  if (envelope) {
     const part = content.split(/^<DOCUMENT>\s*$/im).find(p =>
       /^<TYPE>\s*([^\r\n<]+)/im.exec(p)?.[1]?.trim().toUpperCase() === form);
     // Some complete SEC envelopes contain only another form. A missing
@@ -21,8 +22,7 @@ export function primary(content: string, form: string) {
     const match = part && /<TEXT>([\s\S]*?)(?:<\/TEXT>|^\/TEXT[ \t]*\r?$|<\/DOCUMENT>)/im.exec(part);
     if (!match) throw Error("No primary " + form + " in SEC submission");
     // Only a verified primary section can establish an empty source.
-    // Some early reports contain just an opening HTML tag.
-    if (!match[1].replace(/<\/?(?:html|body|p|br)\s*\/?>/gi, "").trim()) return null;
+    if (!match[1].trim()) return null;
     if (/^\[\.[\w.-]+\]\d+(?:-\d+)?$/i.test(match[1].trim()))
       return { missing: "SEC primary section contains only a page reference." };
     content = match[1];
@@ -41,7 +41,10 @@ export function primary(content: string, form: string) {
     if (tag === "td" || tag === "th") chunks.push(" ");
   }
   collect(parse(content));
-  return chunks.join("").replace(/ +/g, " ").replace(/ *\n[\s]*/g, "\n").trim();
+  const text = chunks.join("").replace(/ +/g, " ").replace(/ *\n[\s]*/g, "\n").trim();
+  // Some complete primary sections contain just a document head or HTML tags.
+  if (envelope && !text) return { missing: "SEC primary HTML has no visible body text." };
+  return text;
 }
 
 export function usable(text: string) {
