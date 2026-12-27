@@ -26,13 +26,16 @@ export async function latestRelease() {
     // DataCite can identify releases during a DROPS outage. Only the
     // publisher's verified artifact can supply the actual records.
     console.warn("DBLP listing unavailable, checking registered release DOIs");
+    // The XML and RDF releases share a collection. Check recent registrations
+    // and use the date in the XML DOI, independent of the catalog's total count.
     const query = new URLSearchParams({
       query: 'relatedIdentifiers.relatedIdentifier:"' + doi + '"',
-      "page[size]": "1000",
+      sort: "-created",
+      "page[size]": "24",
       "fields[dois]": "doi",
     });
-    const { data, meta } = JSON.parse(await read("https://api.datacite.org/dois?" + query));
-    if (!Array.isArray(data) || data.length !== meta.total) throw Error("Incomplete DBLP DOI listing");
+    const { data } = JSON.parse(await read("https://api.datacite.org/dois?" + query));
+    if (!Array.isArray(data)) throw Error("Invalid DBLP DOI listing");
     for (const { id } of data) {
       const match = /^10\.4230\/dblp\.xml\.(\d{4}-\d{2}-\d{2})$/.exec(id);
       if (match) dates.push(match[1]);
