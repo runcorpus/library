@@ -16,7 +16,9 @@ export function primary(content: string, form: string) {
     if (!part && /CONFORMED SUBMISSION TYPE:\s*\S+/i.test(content) &&
         /^<TYPE>[^\r\n]+/im.test(content) && /<\/(?:SEC|IMS)-DOCUMENT>/i.test(content))
       return { missing: "SEC submission contains no matching document type." };
-    const match = part && /<TEXT>([\s\S]*?)<\/TEXT>/i.exec(part);
+    // Older submissions sometimes spell the closing tag as a bare /TEXT.
+    // Never cross the primary DOCUMENT boundary into a separate exhibit.
+    const match = part && /<TEXT>([\s\S]*?)(?:<\/TEXT>|^\/TEXT[ \t]*\r?$|<\/DOCUMENT>)/im.exec(part);
     if (!match) throw Error("No primary " + form + " in SEC submission");
     // Only a verified primary section can establish an empty source.
     if (!match[1].trim()) return null;

@@ -17,6 +17,7 @@ test("only the visible primary document is stored from a submission", () => {
 <TEXT>Exhibit</TEXT>
 </DOCUMENT>`, filing.form);
   expect(text).toEqual("Annual report");
+  expect(primary("<DOCUMENT>\n<TYPE>8-K\n<TEXT>Current report\n/TEXT\n<PAGE>\n</DOCUMENT>\n<DOCUMENT>\n<TYPE>EX-4\n<TEXT>Note</TEXT>", "8-K")).toBe("Current report");
   expect(documentFor(filing, text).url).toEndWith("/1234/0000001234-00-000001.txt");
 });
 
