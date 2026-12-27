@@ -12,16 +12,27 @@ LABEL name="SEC Filings" region=US language=en \
 # or the primary section of the original submission. Identify paper notices.
 # Resume against the pinned inventory after each Parquet file or SEC day.
 # Apply nightly additions, corrections and withdrawals in one transaction.
-# Example document (body shortened)
+# Example document
 # {
-#   "url": "https://www.sec.gov/Archives/edgar/data/20212/000002021226000093/chdn-20261223.htm",
+#   "url": "https://www.sec.gov/Archives/edgar/data/925601/9999999997-02-007346.txt",
 #   "meta": {
-#     "title": "Churchill Downs Inc · 8-K · 2026-12-23",
-#     "description": "Current report dated 2026-12-23. SEC accession 0000020212-26-000093.",
-#     "accession": "0000020212-26-000093", "form": "8-K", "filed": "2026-12-23",
-#     "cik": "0000020212", "issuer": "Churchill Downs Inc", "period": "2026-12-23",
-#     "items": "7.01,9.01", "submissionBytes": 198976, "accepted": "2026-12-23T17:49:35.000Z"
+#     "title": "CABLETEL COMMUNICATIONS CORP · 8-K · 2002-02-05",
+#     "description": "SEC paper filing notice. Current report dated 2002-02-04. SEC accession 9999999997-02-007346.",
+#     "accession": "9999999997-02-007346",
+#     "form": "8-K",
+#     "filed": "2002-02-05",
+#     "cik": "0000925601",
+#     "issuer": "CABLETEL COMMUNICATIONS CORP",
+#     "period": "2002-02-04",
+#     "items": "5,7",
+#     "submissionBytes": 1692,
+#     "accepted": "2002-02-05T05:00:00.000Z",
+#     "paper": true
 #   },
-#   "body": {"filetype": "txt", "data_type": "text/plain", "data": "UNITED STATES…"}
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "This document was generated as part of a paper submission.\nPlease reference the Document Control Number 02012475 for access to the original document."
+#   }
 # }
 STREAM bun stream.ts
