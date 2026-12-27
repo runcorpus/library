@@ -8,6 +8,7 @@
     "build": "bun inventory.ts && SPENDING_BACKUP=0 corpus build --resume -t usagov/usaspending:latest",
     "rebuild": "bun inventory.ts && SPENDING_BACKUP=0 corpus build -t usagov/usaspending:latest",
     "push": "corpus push usagov/usaspending:latest --readme",
+    "evals": "corpusevals corpusqa -t usagov/usaspending:latest",
     "typecheck": "bun check",
     "test": "bun test"
   },
