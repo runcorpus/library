@@ -48,6 +48,7 @@ test("a graphic listed before the report is never the filing body or URL", () =>
 
 test("distinguish an empty or mismatched SEC report from a failed download", () => {
   const empty = primary("<DOCUMENT>\n<TYPE>10-K\n<TEXT>\n\n</TEXT>\n</DOCUMENT>", "10-K");
+  expect(primary("<DOCUMENT>\n<TYPE>8-K\n<TEXT>\n<HTML>\n</TEXT>\n</DOCUMENT>", "8-K")).toBeNull();
   const doc = documentFor(filing, empty);
   expect(doc.meta.description).toContain("text section is empty");
   expect(doc.body).toBeUndefined();

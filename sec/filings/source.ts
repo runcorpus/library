@@ -21,7 +21,8 @@ export function primary(content: string, form: string) {
     const match = part && /<TEXT>([\s\S]*?)(?:<\/TEXT>|^\/TEXT[ \t]*\r?$|<\/DOCUMENT>)/im.exec(part);
     if (!match) throw Error("No primary " + form + " in SEC submission");
     // Only a verified primary section can establish an empty source.
-    if (!match[1].trim()) return null;
+    // Some early reports contain just an opening HTML tag.
+    if (!match[1].replace(/<\/?(?:html|body|p|br)\s*\/?>/gi, "").trim()) return null;
     if (/^\[\.[\w.-]+\]\d+(?:-\d+)?$/i.test(match[1].trim()))
       return { missing: "SEC primary section contains only a page reference." };
     content = match[1];
