@@ -1,0 +1,27 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=all positions=none
+
+LABEL name="SEC Filings" region=US language=en \
+  description="Search annual, quarterly and current reports filed with the SEC by company, accession, reporting period and filing text."
+
+# One primary report per original 10-K, 10-Q or 8-K accession in the
+# SEC master indexes. Use the lowest indexed CIK for joint filings.
+# Join SEC Submissions for the primary URL, period and reported items.
+# Use TeraflopAI text where it matches, otherwise read the SEC document
+# or the primary section of the original submission. Identify paper notices.
+# Resume against the pinned inventory after each Parquet file or SEC day.
+# Apply nightly additions, corrections and withdrawals in one transaction.
+# Example document (body shortened)
+# {
+#   "url": "https://www.sec.gov/Archives/edgar/data/20212/000002021226000093/chdn-20261223.htm",
+#   "meta": {
+#     "title": "Churchill Downs Inc · 8-K · 2026-12-23",
+#     "description": "Current report dated 2026-12-23. SEC accession 0000020212-26-000093.",
+#     "accession": "0000020212-26-000093", "form": "8-K", "filed": "2026-12-23",
+#     "cik": "0000020212", "issuer": "Churchill Downs Inc", "period": "2026-12-23",
+#     "items": "7.01,9.01", "submissionBytes": 198976, "accepted": "2026-12-23T17:49:35.000Z"
+#   },
+#   "body": {"filetype": "txt", "data_type": "text/plain", "data": "UNITED STATES…"}
+# }
+STREAM bun stream.ts
