@@ -1,0 +1,43 @@
+import { expect, test } from "bun:test";
+import { archived } from "./archive";
+import { primary } from "./source";
+import { documentFor } from "./stream";
+
+const filing = { issuer: "Example Inc", cik: "0000001234", form: "10-K", filed: "2000-02-11",
+  accession: "0000001234-00-000001", filename: "", items: "", period: "", size: 0, accepted: "" };
+
+test("only the visible primary document is stored from a submission", () => {
+  const text = primary(`<DOCUMENT>
+<TYPE>10-K
+<TEXT><html><head><title>omit</title></head><body><ix:header>hidden</ix:header>
+<div style="display:none">duplicate</div><p>Annual <ix:nonNumeric>report</ix:nonNumeric></p></body></html></TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>EX-99
+<TEXT>Exhibit</TEXT>
+</DOCUMENT>`, filing.form);
+  expect(text).toEqual("Annual report");
+  expect(documentFor(filing, text).url).toEndWith("/1234/0000001234-00-000001.txt");
+});
+
+test("mismatched archive reports stay in the SEC gap set", () => {
+  const row = { metadata_documents: '[{"type":"10-K","filename":"report.htm"}]', text: "Annual report" };
+  expect(archived(filing, row)).toBe(row.text);
+  expect(archived({ ...filing, filename: "different.htm" }, row)).toBeUndefined();
+  expect(archived({ ...filing, form: "8-K" }, row)).toBeUndefined();
+  expect(archived(filing, { ...row, "metadata_filing-date": "20000212" })).toBeUndefined();
+});
+
+test("a graphic listed before the report is never the filing body or URL", () => {
+  const text = primary(`<DOCUMENT>
+<TYPE>GRAPHIC
+<TEXT>image data</TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>10-K
+<TEXT>Annual report</TEXT>
+</DOCUMENT>`, "10-K");
+  const doc = documentFor({ ...filing, filename: "map.jpg" }, text);
+  expect(doc.url).toEndWith("/1234/0000001234-00-000001.txt");
+  expect(doc.body.data).toBe("Annual report");
+});

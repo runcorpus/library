@@ -1,0 +1,22 @@
+{
+  "name": "@library/sec-filings",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t sec/filings:latest",
+    "push": "corpus push sec/filings:latest --readme",
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "@types/yauzl": "^3.4.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "hyparquet": "1.33.1",
+    "parse5": "8.1.0",
+    "yauzl": "^3.4.0"
+  }
+}
