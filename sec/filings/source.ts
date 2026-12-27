@@ -5,6 +5,9 @@ const omitted = new Set(["head", "script", "style", "noscript", "svg", "ix:heade
 const blocks = new Set(["br", "div", "p", "section", "li", "tr", "table", "h1", "h2", "h3", "h4", "h5", "h6"]);
 
 export function primary(content: string, form: string) {
+  if (/<\/(?:SEC|IMS)-HEADER>\s*<\/(?:SEC|IMS)-DOCUMENT>/i.test(content) &&
+      /ACCESSION NUMBER:\s*\d{10}-\d\d-\d{6}/i.test(content))
+    return { missing: "SEC submission contains a header only." };
   if (/^<DOCUMENT>\s*$/im.test(content)) {
     const part = content.split(/^<DOCUMENT>\s*$/im).find(p =>
       /^<TYPE>\s*([^\r\n<]+)/im.exec(p)?.[1]?.trim().toUpperCase() === form);
