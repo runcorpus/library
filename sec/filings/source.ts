@@ -59,7 +59,7 @@ let next = 0;
 let queue = Promise.resolve();
 
 // Enforce spacing at actual request start, even after a slow parse or backoff.
-function permit() {
+export function permit() {
   queue = queue.then(async () => {
     while (next > Date.now()) await Bun.sleep(Math.max(1, next - Date.now()));
     next = Date.now() + 130;

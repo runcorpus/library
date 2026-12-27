@@ -3,6 +3,7 @@ import { copyFile, rename, rm } from "node:fs/promises";
 import { titleFor } from "../shared";
 import { archived, manifest, readShard, revision } from "./archive";
 import { inventory, openCatalog, path, urlFor, type Filing } from "./inventory";
+import { feeds, readFeed } from "./feed";
 import { fromSEC, usable } from "./source";
 
 type Catalog = ReturnType<typeof openCatalog>;
@@ -68,10 +69,10 @@ async function checkpoint(digest: string, phase: string, cursor: string, count: 
   console.error(phase, cursor, count, "documents");
 }
 
-async function fetchRows(rows: Filing[]) {
+async function fetchRows(rows: Filing[], texts?: Map<string, string>) {
   // Refill one slot at a time. Keep at most eight responses in memory
   // and emit in accession order, even when later requests finish first.
-  const read = (f: Filing) => fromSEC(f).then(
+  const read = (f: Filing) => Promise.resolve(texts?.get(f.accession) ?? fromSEC(f)).then(
     content => ({ content }),
     error => ({ error }),
   );
@@ -135,10 +136,15 @@ export async function initial(db: Catalog, labels: Context["labels"]) {
   console.error("SEC fallback", remaining, "of", total);
   const quarter = (date: string) => date.slice(0, 4) + "-" + Math.ceil(Number(date.slice(5, 7)) / 3);
   const day = db.query<Filing,[string]>("SELECT * FROM gaps WHERE filed=? ORDER BY accession");
-  const days = db.query<{filed:string},[string]>("SELECT DISTINCT filed FROM gaps WHERE filed>? ORDER BY filed").all(after);
-  for (const [i, { filed }] of days.entries()) {
+  const days = db.query<{filed:string; n:number},[string]>("SELECT filed, count(*) n FROM gaps WHERE filed>? GROUP BY filed ORDER BY filed").all(after);
+  for await (const { filed, file, i } of feeds(days)) {
     const rows = day.all(filed);
-    await fetchRows(rows);
+    const texts = file ? await readFeed(file, rows).catch(error => {
+      console.error("Unreadable daily feed, using individual SEC filings", filed, String(error));
+      return undefined;
+    }) : undefined;
+    if (texts) console.error("SEC daily feed", filed, texts.size, "of", rows.length);
+    await fetchRows(rows, texts);
     count += rows.length;
     // Sparse historical repairs follow master-index quarters. After the
     // archive cutoff, checkpoint whole filing days instead.

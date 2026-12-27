@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { report } from "./feed";
 import { archived } from "./archive";
 import { locations, primary } from "./source";
 import { documentFor } from "./stream";
@@ -27,6 +28,13 @@ test("mismatched archive reports stay in the SEC gap set", () => {
   expect(archived({ ...filing, filename: "different.htm" }, row)).toBeUndefined();
   expect(archived({ ...filing, form: "8-K" }, row)).toBeUndefined();
   expect(archived(filing, { ...row, "metadata_filing-date": "20000212" })).toBeUndefined();
+
+  const f = { ...filing, filename: "report.htm" };
+  const submission = "<ACCESSION-NUMBER>" + f.accession + "\r<FILING-DATE>20000211\r<DOCUMENT>\r" +
+    "<TYPE>10-K\r<FILENAME>report.htm\r<TEXT><XBRL>Annual report</XBRL></TEXT>\r</DOCUMENT>";
+  expect(report(f, submission)).toBe("Annual report");
+  expect(report({ ...f, accession: "0000001234-00-000002" }, submission)).toBeUndefined();
+  expect(report(f, submission.replace("report.htm", "exhibit.htm"))).toBeUndefined();
 });
 
 test("a graphic listed before the report is never the filing body or URL", () => {
