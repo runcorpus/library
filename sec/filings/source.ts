@@ -22,10 +22,13 @@ export function primary(content: string, form: string) {
     const match = part && /<TEXT>([\s\S]*?)(?:<\/TEXT>|^\/TEXT[ \t]*\r?$|<\/DOCUMENT>)/im.exec(part);
     if (!match) throw Error("No primary " + form + " in SEC submission");
     // Only a verified primary section can establish an empty source.
-    if (!match[1].trim()) return null;
-    if (/^\[\.[\w.-]+\]\d+(?:-\d+)?$/i.test(match[1].trim()))
+    const section = match[1].trim();
+    if (!section) return null;
+    if (section.length < 3 && !section.includes("\0"))
+      return { missing: "SEC primary section contains fewer than three characters." };
+    if (/^\[\.[\w.-]+\]\d+(?:-\d+)?$/i.test(section))
       return { missing: "SEC primary section contains only a page reference." };
-    content = match[1];
+    content = section;
   }
   if (!/<(?:html|body|div|p|head|!doctype)\b/i.test(content)) return content.trim();
   const chunks: string[] = [];

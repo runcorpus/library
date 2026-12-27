@@ -64,6 +64,9 @@ test("distinguish an empty or mismatched SEC report from a failed download", () 
   expect(primary("<DOCUMENT>\n<TYPE>8-K\n<TEXT>[.tx]1-4</TEXT>", "8-K")).toEqual({
     missing: "SEC primary section contains only a page reference.",
   });
+  const short = primary("<DOCUMENT>\n<TYPE>8-K\n<TEXT>ss</TEXT>\n</DOCUMENT>", "8-K");
+  expect(documentFor(filing, short).meta.description).toContain("fewer than three characters");
+  expect(() => documentFor(filing, "ss")).toThrow();
   expect(() => documentFor(filing, "")).toThrow();
   expect(() => primary("<DOCUMENT>\n<TYPE>EX-99\n<TEXT></TEXT>", "10-K")).toThrow();
 });
