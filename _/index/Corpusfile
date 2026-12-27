@@ -1,7 +1,6 @@
-# Search all metadata and the published README. Only metadata is stored.
-# README edits still change the document hash.
+# Store and search all metadata and the published README when available.
 META store=true
-BODY store=false
+BODY store=true
 LEXICAL body=true meta=all positions=none
 
 LABEL name="Corpus Index" \
@@ -21,17 +20,18 @@ LABEL name="Corpus Index" \
 #
 # Example document (README shortened)
 # {
-#   "url": "https://library.runcorpus.com/v1/_/news",
+#   "url": "https://library.runcorpus.com/v1/fda/recalls",
 #   "meta": {
-#     "title": "News",
-#     "description": "Search recent news articles across major outlets by headline, summary, author, topic, and publisher.",
-#     "corpus": "_/news",
+#     "title": "FDA Recalls",
+#     "description": "Search drug, food and medical device recalls by product, firm, hazard, recall number, lot or device model.",
+#     "corpus": "fda/recalls",
+#     "region": "US",
 #     "language": "en"
 #   },
 #   "body": {
 #     "filetype": "md",
 #     "data_type": "text/markdown",
-#     "data": "# News\n\nNews (`_/news`) is a rolling English-language news corpus…"
+#     "data": "# FDA Recalls\n\nA single recall can cover several products, lots or device models. Each\nentry describes one recalled product…"
 #   }
 # }
 STREAM bun stream.ts

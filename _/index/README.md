@@ -6,6 +6,8 @@ Corpus Index is a searchable catalog of the [Corpus Library](https://runcorpus.c
 
 Start with the subject and the kind of source you need. A region, language or time period can help narrow the results. Search includes the full text of published READMEs, so a collection can surface even when its name says little about its scope.
 
+You can read the indexed copy of a collection’s README to check coverage and exclusions before adding it.
+
 Use the collection identifier in a result to add that collection and search its documents. A catalog match tells you where to look. The documents themselves provide the evidence for an answer.
 
 ## How collections become discoverable

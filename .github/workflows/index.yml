@@ -59,11 +59,17 @@ jobs:
       - name: Sign in with GitHub OIDC
         run: corpus auth login --github-oidc
 
-      - name: Add published V1 index
-        run: corpus add _/index:latest
-
-      - name: Resume one batch
-        run: corpus build --resume -t _/index:latest
+      - name: Build one catalog batch
+        run: |
+          # Storage is immutable. Rebuild the old metadata-only index once.
+          digest=$(corpus add _/index:latest --json | jq -er .sha256)
+          stores_body=$(curl -fsS --retry 3 "https://library.runcorpus.com/v1/_/index/manifests/$digest" |
+            jq -r '.roots | has("body")')
+          if [[ "$stores_body" == true ]]; then
+            bun run build
+          else
+            bun run rebuild
+          fi
 
       - name: Publish V1 index
         run: bun run push
