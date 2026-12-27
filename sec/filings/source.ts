@@ -30,8 +30,8 @@ export function primary(content: string, form: string) {
 }
 
 export function usable(text: string) {
-  return !!text && /[a-z]{3}/i.test(text) &&
-    !/Your Request Originates from an Undeclared Automated Tool|Request Rate Threshold Exceeded|^Access Denied|^%PDF-|^-----BEGIN PRIVACY-ENHANCED MESSAGE/i.test(text);
+  return !!text && !text.includes("\0") && /[a-z]{3}/i.test(text) &&
+    !/Your Request Originates from an Undeclared Automated Tool|Request Rate Threshold Exceeded|^Access Denied|^(?:%PDF-|GIF8[79]a|begin 644 )|^-----BEGIN PRIVACY-ENHANCED MESSAGE/i.test(text);
 }
 
 let next = 0;

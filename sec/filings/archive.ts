@@ -38,6 +38,7 @@ export async function readShard(shard: Shard) {
 
 // Ambiguous or mismatched rows stay in the SEC fetch queue.
 export function archived(f: Filing, row: Record<string, unknown>) {
+  if (f.accession.startsWith("9999999997-")) return;
   if (row["metadata_filing-date"] && row["metadata_filing-date"] !== f.filed.replaceAll("-", "")) return;
   if (typeof row.text !== "string" || !usable(row.text)) return;
   let docs;

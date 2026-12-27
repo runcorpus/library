@@ -27,3 +27,17 @@ test("mismatched archive reports stay in the SEC gap set", () => {
   expect(archived({ ...filing, form: "8-K" }, row)).toBeUndefined();
   expect(archived(filing, { ...row, "metadata_filing-date": "20000212" })).toBeUndefined();
 });
+
+test("a graphic listed before the report is never the filing body or URL", () => {
+  const text = primary(`<DOCUMENT>
+<TYPE>GRAPHIC
+<TEXT>image data</TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>10-K
+<TEXT>Annual report</TEXT>
+</DOCUMENT>`, "10-K");
+  const doc = documentFor({ ...filing, filename: "map.jpg" }, text);
+  expect(doc.url).toEndWith("/1234/0000001234-00-000001.txt");
+  expect(doc.body.data).toBe("Annual report");
+});

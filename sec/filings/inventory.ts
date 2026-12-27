@@ -12,10 +12,18 @@ export type Filing = {
   filename: string; period: string; items: string; size: number; accepted: string;
 };
 
+// Some historical Submissions records point to the first attachment
+// (even a graphic) instead of the report. Select by TYPE in the envelope.
+export function useEnvelope(filename: string, filed: string) {
+  return !filename || /\.(?:paper|gif|jpe?g|xfd|frm)$/i.test(filename) ||
+    (filed < "2002" && /^0+1\.txt$/i.test(filename)) ||
+    (filed < "2004" && /^ex(?:hibit|h)?[-_. ]*\d/i.test(filename));
+}
+
 export function urlFor(f: Filing) {
   const root = "https://www.sec.gov/Archives/edgar/data/" + Number(f.cik) + "/";
   // Early EDGAR filings are served in their original SGML envelope.
-  if (!f.filename || (f.filed < "2002" && /^0+1\.txt$/i.test(f.filename)))
+  if (useEnvelope(f.filename, f.filed))
     return root + f.accession + ".txt";
   return root + f.accession.replaceAll("-", "") + "/" + encodeURIComponent(f.filename);
 }
@@ -73,7 +81,7 @@ export async function inventory() {
       const file = h.primaryDocument[i] || "";
       if (/[/\\\x00-\x1F]/.test(file) || file === "." || file === "..")
         throw Error("Invalid primary path for " + h.accessionNumber[i]);
-      update.run(file, h.reportDate[i] || "", h.items[i] || "", h.size[i] || 0,
+      update.run(useEnvelope(file, h.filingDate[i]) ? "" : file, h.reportDate[i] || "", h.items[i] || "", h.size[i] || 0,
         h.acceptanceDateTime[i] || "", h.accessionNumber[i], cik, h.form[i], h.filingDate[i]);
     }
   };
