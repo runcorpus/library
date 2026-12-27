@@ -19,7 +19,6 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CORPUS_V1_METADATA_CACHE: "1073741824"
-      CORPUS_V1_CACHE_CAPACITY: "4294967296"
     timeout-minutes: 350
     defaults:
       run:
