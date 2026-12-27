@@ -1,9 +1,9 @@
 # USAspending Federal Awards
 
-A federal award can gain funding in one year and return part of it in
-another. This collection brings the actions recorded by
-[USAspending.gov](https://www.usaspending.gov/) together under each prime
-award, including contracts, grants, loans, insurance and direct payments.
+This collection traces US federal government spending through contracts,
+grants, loans, insurance and direct payments. It groups the actions recorded
+by [USAspending.gov](https://www.usaspending.gov/) under each prime award
+so you can follow changes in funding across fiscal years.
 
 ## Following an award
 
@@ -17,9 +17,10 @@ These records are marked as aggregate assistance and can cover several
 programs.
 
 Amounts are in US dollars. The net obligation sums signed changes during
-the covered period, including reductions. An unreported obligation leaves
-the net amount unknown. Loan face values and subsidy costs are shown
-separately. Obligations can differ from payments.
+the covered period, including reductions. An agency can reduce its funding
+commitment before it pays out the money, so a reduction does not necessarily
+mean the recipient returned funds. An unreported obligation leaves the net
+amount unknown. Loan face values and subsidy costs are shown separately.
 
 ## Source and updates
 
