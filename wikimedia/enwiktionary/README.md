@@ -11,7 +11,8 @@ Search covers spellings, language names, parts of speech, definitions and
 word origins. Senses stay together under their grammatical headings, with
 numbered etymologies where the editors distinguish different origins.
 Entries for inflected forms often point to the corresponding headword.
-The collection also includes reconstructed forms and sign glosses.
+The collection also includes reconstructed forms, sign glosses and
+individual entries for languages whose dictionaries appear in appendices.
 
 The text comes from the dictionary source. Some entries consist of a
 cross-reference or lack a definition. Language-specific abbreviations and
@@ -24,7 +25,7 @@ references are best consulted on the linked page.
 Each edition draws on a complete [Wikimedia export](https://dumps.wikimedia.org/enwiktionary/).
 A new export brings in additions and edits and removes obsolete entries.
 The live dictionary may have changed since the export. Redirects, blank
-pages, translation subpages, discussion, appendices and earlier revisions
+pages, translation subpages, discussion, topic lists and earlier revisions
 are outside the collection.
 
 ## Attribution

@@ -81,7 +81,10 @@ function extract(source: string) {
   const lines: string[] = [];
   const parts = new Set<string>(), topics = new Set<string>();
   let heading = "", skip = false, first = "", count = 0;
-  for (const raw of source.split("\n")) {
+  // A template parameter such as <ref:...> is not an HTML reference.
+  // Strip citations only inside the current language section.
+  const prose = source.replace(/<ref(?=[\s/>])[^>]*?\/>|<ref(?=[\s>])[^>]*>[\s\S]*?<\/ref\s*>/gi, "");
+  for (const raw of prose.split("\n")) {
     const line = raw.trim();
     if (!line) continue;
     const match = /^={3,}\s*([^=]+?)\s*={3,}$/.exec(line);
@@ -89,6 +92,16 @@ function extract(source: string) {
       heading = plain(match[1]);
       skip = skipHeading.test(heading);
       if (!skip && heading) { lines.push(heading); topics.add(heading); }
+      continue;
+    }
+    // Some entries have a headword template instead of a numbered gloss.
+    const form = /^\{\{(?:pl|szl|zlw-opl|rsk)-head\|([^|{}]+) form\|([^|{}]+)(?:\||\}\})/.exec(line);
+    if (form && !skip) {
+      const meaning = form[1] + " form of " + plain(form[2]);
+      first ||= meaning;
+      if (heading) parts.add(heading);
+      lines.push("• " + meaning);
+      count++;
       continue;
     }
     const sense = /^(#+)(?![#*:])\s*(.*)/.exec(line);
@@ -111,7 +124,7 @@ export type Page = { title: string; page: number; revision: number; text: string
 
 export function* entries({ title, page, revision, text }: Page) {
   const base = "https://en.wiktionary.org/wiki/" + encodeURIComponent(title.replaceAll(" ", "_")).replaceAll("%2F", "/").replaceAll("%3A", ":");
-  const clean = text.replace(/<!--[\s\S]*?-->|<ref\b[^>]*?\/>|<ref\b[^>]*>[\s\S]*?<\/ref\s*>/gi, "");
+  const clean = text.replace(/<!--[\s\S]*?-->/g, "");
   const headings = [...clean.matchAll(/^==[ \t]*([^=\n]+?)[ \t]*==[ \t]*$/gm)];
   const seen = new Map<string, number>();
   for (let i = 0; i < Math.max(1, headings.length); i++) {
@@ -125,7 +138,8 @@ export function* entries({ title, page, revision, text }: Page) {
     const { lines, first, parts, topics, count } = extract(source);
     const type = parts.length ? parts.join(", ") : "Dictionary entry";
     const label = language || "Wiktionary";
-    const name = preview(title + " (" + label + ")");
+    const term = title.replace(/^(?:Appendix|Reconstruction):[^/]+\//, "");
+    const name = preview((term.trim() || title) + " (" + label + ")");
     const link = lines.find(line => line.startsWith("See "));
     const fallback = link || (topics.length ? "Entry sections include " + topics.join(", ")
       : label + " entry with a link to the original Wiktionary page.");

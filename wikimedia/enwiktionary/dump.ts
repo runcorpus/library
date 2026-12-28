@@ -48,7 +48,7 @@ export async function download(archive: Archive) {
 
 export function counters() {
   return { pages: 0, outside: 0, redirects: 0, empty: 0, translations: 0, main: 0, reconstructed: 0,
-    signs: 0, sections: 0, senses: 0, unheaded: 0, sparse: 0, shortened: 0 };
+    signs: 0, appendix: 0, sections: 0, senses: 0, unheaded: 0, sparse: 0, shortened: 0 };
 }
 
 // MediaWiki XML escapes every angle bracket in revision text. Frame pages
@@ -69,7 +69,7 @@ export async function* pages(input: AsyncIterable<Uint8Array>, range: Pick<Archi
       if (page <= previous || page < range.first || page > range.last) throw new Error("Unexpected page " + page);
       previous = page;
       stats.pages++;
-      if (![0, 116, 118].includes(ns)) { stats.outside++; continue; }
+      if (![0, 100, 116, 118].includes(ns)) { stats.outside++; continue; }
       if (part.includes("<redirect ")) { stats.redirects++; continue; }
       const title = decodeXML(head[1]);
       if (/\/translations(?:\/\d+)?$/.test(title)) { stats.translations++; continue; }
@@ -79,7 +79,16 @@ export async function* pages(input: AsyncIterable<Uint8Array>, range: Pick<Archi
       if (!body && !/<text\b[^>]*\/>/.test(part)) throw new Error("Missing text at " + title);
       const text = body ? decodeXML(body[2]) : "";
       if (!text.trim()) { stats.empty++; continue; }
-      if (ns === 0) stats.main++;
+      // Some languages have dictionaries only under Appendix:Language/term.
+      // Require a matching language heading to exclude grammar and topic lists.
+      if (ns === 100) {
+        const language = /^Appendix:([^/]+)\/.+/.exec(title)?.[1];
+        if (!language || ![...text.matchAll(/^==([^=\n]+)==[ \t]*$/gm)].some(m => m[1].trim() === language)) {
+          stats.outside++;
+          continue;
+        }
+        stats.appendix++;
+      } else if (ns === 0) stats.main++;
       else if (ns === 118) stats.reconstructed++;
       else stats.signs++;
       yield { title, page, revision: +rev[1], text };

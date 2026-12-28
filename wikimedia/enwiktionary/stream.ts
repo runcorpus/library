@@ -4,7 +4,7 @@ import { archives, counters, digest, download, pages, snapshot, url } from "./du
 import { entries } from "./entry";
 
 type Labels = Record<string, string>;
-const parser = "enwiktionary/1";
+const parser = "enwiktionary/2";
 const identity = {
   "source.snapshot": snapshot, "source.manifest": digest, "source.url": url, "source.parser": parser,
 };
@@ -76,7 +76,10 @@ async function main() {
         for (const { language, count, ...doc } of entries(page)) {
           stats.sections++;
           stats.senses += count;
-          if (!language) stats.unheaded++;
+          if (!language) {
+            stats.unheaded++;
+            console.error("No language heading", doc.url);
+          }
           else languages.set(language, (languages.get(language) ?? 0) + 1);
           if (!count) stats.sparse++;
           if (doc.meta.description.endsWith("…") || doc.meta.title.endsWith("…")) stats.shortened++;
@@ -100,7 +103,7 @@ async function main() {
       old[i].clear();
     }
     const { pages: total, main, signs, reconstructed, outside, empty, redirects, translations } = stats;
-    if (total !== main + signs + reconstructed + outside + empty + redirects + translations) throw new Error("Page count mismatch");
+    if (total !== main + stats.appendix + signs + reconstructed + outside + empty + redirects + translations) throw new Error("Page count mismatch");
     console.error(JSON.stringify({ archive: archive.file, stats, languages: Object.fromEntries(languages) }));
     const complete = i + 1 === archives.length;
     await emit({ op: "label", labels: {
