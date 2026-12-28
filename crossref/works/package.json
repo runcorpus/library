@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "corpus build --resume -t crossref/works:2026-03",
-    "push": "corpus push crossref/works:2026-03 --readme README.md && corpus push crossref/works:2026-03 crossref/works:latest",
+    "push": "corpus push crossref/works:2026-03 --readme README.md && corpus push crossref/works:2026-03 crossref/works:latest --readme README.md",
     "typecheck": "bun check",
     "test": "bun test"
   },
