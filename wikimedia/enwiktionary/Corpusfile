@@ -1,0 +1,22 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=title,description positions=none weights=12,2,1 b=1,0.65,0.75
+
+LABEL name="English Wiktionary" language=en \
+  description="Look up words and phrases across languages, with English definitions, word origins, parts of speech, alternative spellings and inflected forms." \
+  license="CC BY-SA 4.0" \
+  attribution="English Wiktionary contributors. Entry text adapted under CC BY-SA 4.0. Additional terms may apply to material from other sources. Entry histories identify contributors. https://creativecommons.org/licenses/by-sa/4.0/ https://en.wiktionary.org/wiki/Wiktionary:Copyrights"
+
+# Source: https://dumps.wikimedia.org/enwiktionary/ (articlesdump).
+# Pin all page ranges and checksums in snapshot.json. Resume after each
+# verified file. A newer pin reconciles revision IDs and removed sections.
+# Include main entries, sign glosses, reconstructions and individual
+# dictionary entries and roots in language appendices. Exclude
+# unsectioned maintenance notices and redirects.
+# One document per language heading, or one per page without headings.
+# Use the spelling and language for the title, then parts of speech and
+# the first sense for the description. Fall back to cross-references or
+# section names. Store senses, explicit forms and etymologies together.
+# Example document (body shortened)
+# {"url":"https://en.wiktionary.org/wiki/criteria#English","meta":{"title":"criteria (English)","description":"Noun — plural of criterion","page":40434,"revision":92202814},"body":{"filetype":"txt","data_type":"text/plain","data":"Etymology\nThe plural form of criterion, …"}}
+STREAM bun stream.ts
