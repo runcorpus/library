@@ -1,0 +1,107 @@
+name: CorpusQA
+evals:
+  - question: >-
+      Are paracetamol and acetaminophen the same compound in PubChem?
+      Which CID should I use?
+    answer: Yes, both names refer to CID 1983.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/1983
+    provenance:
+      sources:
+        - https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen
+      note: FDA guidance on recognizing an active ingredient prompted a synonym check.
+
+  - question: >-
+      Which molecular formula and InChIKey does PubChem give for caffeine?
+    answer: C8H10N4O2 and RYYVLZVUVIJVGH-UHFFFAOYSA-N.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/2519
+    provenance:
+      sources:
+        - https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much
+      note: FDA coverage of caffeine in different drinks prompted a structure lookup.
+
+  - question: >-
+      My fuel inventory lists ethanol and dimethyl ether as C2H6O.
+      What are their separate PubChem CIDs and SMILES strings?
+    answer: Ethanol is CID 702 (CCO) and dimethyl ether is CID 8254 (COC).
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/702
+      - https://pubchem.ncbi.nlm.nih.gov/compound/8254
+    provenance:
+      sources:
+        - https://afdc.energy.gov/fuels/emerging-dme
+      note: The alternative fuels guide motivated distinguishing two isomers.
+
+  - question: >-
+      What is PubChem’s computed IUPAC name for aspirin?
+    answer: 2-acetyloxybenzoic acid.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/2244
+    provenance:
+      sources:
+        - https://www.nhs.uk/medicines/aspirin/
+      note: The NHS guide uses a familiar name that can be matched to a systematic one.
+
+  - question: >-
+      An emissions table gives the key VNWKTOKETHGBQD-UHFFFAOYSA-N.
+      What gas is this and what is its molecular formula?
+    answer: Methane, CH4.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/297
+    provenance:
+      sources:
+        - https://www.epa.gov/gmi/importance-methane
+      note: The EPA discussion of methane emissions inspired a reverse lookup.
+
+  - question: >-
+      What is the exact mass in daltons of carbon dioxide in PubChem,
+      rounded to four decimal places?
+    answer: 43.9898 Da.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/280
+    provenance:
+      sources:
+        - https://www.epa.gov/ghgemissions/overview-greenhouse-gases
+      note: The greenhouse gas overview prompted a comparison of mass conventions.
+
+  - question: >-
+      Which CID and IUPAC name identify the sterilant ethylene oxide in PubChem?
+    answer: CID 6354, oxirane.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/6354
+    provenance:
+      sources:
+        - https://www.fda.gov/medical-devices/general-hospital-devices-and-supplies/sterilization-medical-devices
+      note: FDA guidance on device sterilization prompted a check of the chemical name.
+
+  - question: >-
+      What molecular formula and heavy atom count does PubChem list for D-glucose?
+    answer: C6H12O6 and 12 heavy atoms.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/5793
+    provenance:
+      sources:
+        - https://medlineplus.gov/lab-tests/blood-glucose-test/
+      note: The MedlinePlus guide to glucose testing suggested a sugar structure lookup.
+
+  - question: >-
+      Which InChIKey identifies formaldehyde itself in an indoor air inventory?
+    answer: WSFSSNUMVMOOMR-UHFFFAOYSA-N.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/712
+    provenance:
+      sources:
+        - https://www.epa.gov/indoor-air-quality-iaq/what-should-i-know-about-formaldehyde-and-indoor-air-quality
+      note: EPA indoor air guidance prompted identifying the individual compound.
+
+  - question: >-
+      I need to distinguish methanol from ethanol on a sanitizer ingredient list.
+      What PubChem CID and molecular formula belong to methanol?
+    answer: CID 887 and CH4O.
+    urls:
+      - https://pubchem.ncbi.nlm.nih.gov/compound/887
+    provenance:
+      sources:
+        - https://www.cdc.gov/mmwr/volumes/69/wr/mm6932e1.htm
+      note: A CDC report on methanol in hand sanitizers prompted the identity check.

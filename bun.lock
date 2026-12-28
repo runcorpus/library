@@ -83,6 +83,17 @@
         "typescript": "^7.0.2",
       },
     },
+    "pubchem/compounds": {
+      "name": "@library/pubchem-compounds",
+      "dependencies": {
+        "entities": "^7.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "sec/companyfacts": {
       "name": "@library/sec-companyfacts",
       "dependencies": {
@@ -184,6 +195,8 @@
     "@library/news": ["@library/news@workspace:_/news"],
 
     "@library/overturemaps-places": ["@library/overturemaps-places@workspace:overturemaps/places"],
+
+    "@library/pubchem-compounds": ["@library/pubchem-compounds@workspace:pubchem/compounds"],
 
     "@library/sec-companyfacts": ["@library/sec-companyfacts@workspace:sec/companyfacts"],
 
