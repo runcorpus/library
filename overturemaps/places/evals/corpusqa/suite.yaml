@@ -1,0 +1,152 @@
+name: CorpusQA
+evals:
+  - question: >-
+      I'm picking up orders from UNIQLO and Decathlon at Waterway Point in
+      Punggol, Singapore. What's the unit number for each shop?
+    answer: >-
+      UNIQLO is at #01-21 and Decathlon is at #01-11.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.e8b6a060-b125-407d-9cd7-21a58aa7c5f9
+      - https://explore.overturemaps.org/?feature=places.place.86679d9d-fafe-47c8-a808-b34cc7107b97
+    provenance:
+      sources:
+        - https://www.uniqlo.com/sg/en/special-feature/cp/uniqlo-waterwaypoint
+        - https://www.decathlon.sg/s/our-stores
+        - https://www.waterwaypoint.com.sg/visit
+      note: >-
+        UNIQLO's reopening announcement and the two store directories
+        prompted a check of two pickups at the same street address.
+
+  - question: >-
+      My itinerary just says 62 route du Mont-Saint-Michel, 50170 Beauvoir,
+      France. Which animal attraction is there, and what kind of place
+      does the directory call it?
+    answer: >-
+      Alligator Bay, listed as a zoo.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.b762ed40-dbba-437d-a5da-a7c992ca7f69
+    provenance:
+      sources:
+        - https://www.alligator-bay.com/le-parc/venir-au-parc/
+      note: >-
+        The park's driving directions suggested identifying a destination
+        from its address and checking its category.
+
+  - question: >-
+      I'm putting Cassidy International Airport in Kiribati on a map.
+      What latitude and longitude does Overture give for it, in signed
+      decimal degrees rounded to three decimal places?
+    answer: >-
+      Latitude 1.986, longitude -157.350.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.18e371a3-5ad0-4263-8422-4b9381400d40
+    provenance:
+      sources:
+        - https://kiribatitourism.gov.ki/journey-with-us
+      note: >-
+        Kiribati's travel guide distinguishes the two international
+        airports. The Cassidy listing supplies a point but no street address.
+
+  - question: >-
+      横浜市立金沢動物園の郵便番号と、釜利谷東の後に続く番地を教えてください。
+    answer: >-
+      郵便番号は236-0042、番地は5-15-1です。
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.20dcfe93-da13-4a42-93a3-9ef03a63b059
+    provenance:
+      sources:
+        - https://www.hama-midorinokyokai.or.jp/zoo/kanazawa/access.php
+      note: >-
+        The zoo's Japanese directions prompted a request for the postal
+        code and the numeric part of its address in the local script.
+
+  - question: >-
+      After the November 2026 fire in Wandre, what operating status did
+      the December 2026 Overture listing show for the ALDI on Rue de Visé
+      in Belgium, and what street numbers did it give?
+    answer: >-
+      Temporarily closed, at 553/555 Rue de Visé.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.bf88ac67-284b-4c4e-b718-f17a27f7c215
+    provenance:
+      sources:
+        - https://businessliege.com/2026/11/25/ep-129-eoliennes-malmedy-aldi-wandre-porcherie-burdinne-25-nov-2026/
+      note: >-
+        Local reporting on the fire prompted a check of the branch's
+        recorded status in the following release.
+
+  - question: >-
+      I want to address a letter to Kyabobo National Park in Ghana's Oti
+      Region. Which post box number and town are listed for the park?
+    answer: >-
+      Post Box 65, Nkwanta.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.d01b0edb-8dea-4139-9472-e11db17d9f13
+    provenance:
+      sources:
+        - https://visitghana.com/kyabobo-national-park/
+      note: >-
+        Ghana's tourism guide describes the park. The question asks for
+        the mailing details of the park itself.
+
+  - question: >-
+      ¿Qué calle y código postal figuran en el directorio para el Jardín
+      Botánico Alberto Roth de Posadas, Argentina?
+    answer: >-
+      Calle 51B, código postal N3300.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.c82af346-fd21-4e61-b562-1d139ce7ef6d
+    provenance:
+      sources:
+        - https://www.turismoposadas.tur.ar/favoritos/jardin-botanico
+      note: >-
+        The city's visitor guide prompted a Spanish address lookup using
+        the accented name of the garden.
+
+  - question: >-
+      I'm sorting two lighthouse stops from south to north. Which comes
+      first, Hooper Strait Lighthouse in Maryland or Hereford Inlet
+      Lighthouse in New Jersey? Give the latitude of each to two decimal places.
+    answer: >-
+      Hooper Strait comes first at 38.79° N. Hereford Inlet is at 39.01° N.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.92813a49-d7af-41fa-a79a-8104ef340318
+      - https://explore.overturemaps.org/?feature=places.place.ec58a126-3fe8-4876-91d3-baec2ddfb9b0
+    provenance:
+      sources:
+        - https://cbmm.org/hooper-strait-lighthouse/
+        - https://herefordinletlighthouse.com/
+      note: >-
+        The two visitor sites prompted an itinerary based on the mapped
+        locations of the structures, including the relocated Maryland lighthouse.
+
+  - question: >-
+      I'm cleaning up a bookstore directory. In the December 2026 Overture
+      release, what status and ZIP+4 does the Toadstool Bookshops entry
+      at 375 Amherst Street in Nashua, New Hampshire, have under that name?
+    answer: >-
+      Permanently closed, ZIP+4 03063-1216.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.7b846301-4b43-40db-83ff-c37e1cead193
+    provenance:
+      sources:
+        - https://balinbooks.com/about-us-0
+        - https://www.cabinet.com/news/cabinet-news/2019/10/10/toadstool-moving-to-new-location/
+      note: >-
+        The store history and relocation coverage prompted a check of the
+        former name. The status applies only to that listing.
+
+  - question: >-
+      I'm driving to Dignity Health Sports Park for a match. What street
+      address, city and five-digit ZIP code should I enter for the stadium
+      in California?
+    answer: >-
+      18400 Avalon Boulevard, Carson, CA 90746.
+    urls:
+      - https://explore.overturemaps.org/?feature=places.place.152f676c-747e-475d-84a4-537615ec4dd3
+    provenance:
+      sources:
+        - https://www.dignityhealthsportspark.com/directions-parking
+      note: >-
+        The stadium's navigation guidance prompted a check of the venue
+        address as distinct from nearby parking lots and training facilities.
