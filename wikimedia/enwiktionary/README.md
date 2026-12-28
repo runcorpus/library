@@ -12,7 +12,7 @@ word origins. Senses stay together under their grammatical headings, with
 numbered etymologies where the editors distinguish different origins.
 Entries for inflected forms often point to the corresponding headword.
 The collection also includes reconstructed forms, sign glosses and
-individual entries for languages whose dictionaries appear in appendices.
+individual entries and roots filed in language appendices.
 
 The text comes from the dictionary source. Some entries consist of a
 cross-reference or lack a definition. Language-specific abbreviations and
@@ -25,12 +25,16 @@ references are best consulted on the linked page.
 Each edition draws on a complete [Wikimedia export](https://dumps.wikimedia.org/enwiktionary/).
 A new export brings in additions and edits and removes obsolete entries.
 The live dictionary may have changed since the export. Redirects, blank
-pages, translation subpages, discussion, topic lists and earlier revisions
-are outside the collection.
+pages, maintenance notices without entries, translation subpages,
+discussion, topic lists and earlier revisions are outside the collection.
 
 ## Attribution
 
-English Wiktionary contributors wrote the entries. The collection converts
-the source text to plain text. Each linked page has a revision history with
-contributor credits. See [Wiktionary’s copyright notice](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)
+English Wiktionary contributors. Entry text adapted under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Additional terms may apply to material from other sources. Entry histories
+identify contributors.
+
+The collection converts wikitext to plain text. See
+[Wiktionary’s copyright notice](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)
 and the [Wikimedia terms of use](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use).

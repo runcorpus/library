@@ -122,6 +122,13 @@ function extract(source: string) {
 
 export type Page = { title: string; page: number; revision: number; text: string };
 
+// Pages without headings sometimes contain only a deletion request or
+// soft redirect. Retain genuine definitions even under a maintenance banner.
+export function noticeOnly(data: string) {
+  return !data || /^(?:d|db|delete|move|soft redirect|• redirect|reconstructed$)(?:\s|$)/i.test(data)
+    && !/^• (?!redirect\b)/im.test(data);
+}
+
 export function* entries({ title, page, revision, text }: Page) {
   const base = "https://en.wiktionary.org/wiki/" + encodeURIComponent(title.replaceAll(" ", "_")).replaceAll("%2F", "/").replaceAll("%3A", ":");
   const clean = text.replace(/<!--[\s\S]*?-->/g, "");
@@ -136,6 +143,8 @@ export function* entries({ title, page, revision, text }: Page) {
     seen.set(anchor, occurrence);
     const url = base + (anchor ? "#" + encodeURIComponent(anchor) + (occurrence > 1 ? "_" + occurrence : "") : "");
     const { lines, first, parts, topics, count } = extract(source);
+    const data = lines.join("\n") || plain(source);
+    if (!match && noticeOnly(data)) return;
     const type = parts.length ? parts.join(", ") : "Dictionary entry";
     const label = language || "Wiktionary";
     const term = title.replace(/^(?:Appendix|Reconstruction):[^/]+\//, "");
@@ -143,14 +152,13 @@ export function* entries({ title, page, revision, text }: Page) {
     const link = lines.find(line => line.startsWith("See "));
     const fallback = link || (topics.length ? "Entry sections include " + topics.join(", ")
       : label + " entry with a link to the original Wiktionary page.");
-    const summary = first ? type + " — " + first : fallback;
+    const summary = first ? type + " — " + first : !match ? "Dictionary entry — " + data : fallback;
     const description = preview(summary.replace(/<[^<>]*>|\[\[|\{\{|&(?:amp|lt|gt|nbsp|quot|#\d+);/gi, " ").replace(/\s+/g, " ").trim());
     if (!name.trim() || !description || comparable(name) === comparable(description) ||
         [name, description].some(v => /\[\[|\{\{|<\/?[a-z]+(?:\s[^<>]*)?>|&(?:amp|lt|gt|nbsp|quot|#\d+);/i.test(v) || Array.from(v).length > 255)) {
       throw new Error("Invalid entry metadata at " + url + ": " + JSON.stringify({ name, description }));
     }
     const meta = { title: name, description, page, revision };
-    const data = lines.join("\n") || plain(source);
     yield { url, meta, ...(data && { body: { filetype: "txt", data_type: "text/plain", data } }), count, language };
   }
 }

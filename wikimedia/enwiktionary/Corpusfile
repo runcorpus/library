@@ -4,13 +4,15 @@ LEXICAL body=true meta=title,description positions=none weights=12,2,1 b=1,0.65,
 
 LABEL name="English Wiktionary" language=en \
   description="Look up words and phrases across languages, with English definitions, word origins, parts of speech, alternative spellings and inflected forms." \
-  attribution="English Wiktionary contributors. Wikitext converted to plain text. See entry histories and https://en.wiktionary.org/wiki/Wiktionary:Copyrights"
+  license="CC BY-SA 4.0" \
+  attribution="English Wiktionary contributors. Entry text adapted under CC BY-SA 4.0. Additional terms may apply to material from other sources. Entry histories identify contributors. https://creativecommons.org/licenses/by-sa/4.0/ https://en.wiktionary.org/wiki/Wiktionary:Copyrights"
 
 # Source: https://dumps.wikimedia.org/enwiktionary/ (articlesdump).
 # Pin all page ranges and checksums in snapshot.json. Resume after each
 # verified file. A newer pin reconciles revision IDs and removed sections.
 # Include main entries, sign glosses, reconstructions and individual
-# dictionary pages filed under Appendix:Language/term.
+# dictionary entries and roots in language appendices. Exclude
+# unsectioned maintenance notices and redirects.
 # One document per language heading, or one per page without headings.
 # Use the spelling and language for the title, then parts of speech and
 # the first sense for the description. Fall back to cross-references or

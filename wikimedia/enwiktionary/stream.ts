@@ -4,7 +4,7 @@ import { archives, counters, digest, download, pages, snapshot, url } from "./du
 import { entries } from "./entry";
 
 type Labels = Record<string, string>;
-const parser = "enwiktionary/2";
+const parser = "enwiktionary/3";
 const identity = {
   "source.snapshot": snapshot, "source.manifest": digest, "source.url": url, "source.parser": parser,
 };
@@ -73,14 +73,14 @@ async function main() {
     const languages = new Map<string, number>();
     try {
       for await (const page of pages(child.stdout, archive, stats)) {
+        const prior = stats.sections;
         for (const { language, count, ...doc } of entries(page)) {
           stats.sections++;
           stats.senses += count;
           if (!language) {
             stats.unheaded++;
             console.error("No language heading", doc.url);
-          }
-          else languages.set(language, (languages.get(language) ?? 0) + 1);
+          } else languages.set(language, (languages.get(language) ?? 0) + 1);
           if (!count) stats.sparse++;
           if (doc.meta.description.endsWith("…") || doc.meta.title.endsWith("…")) stats.shortened++;
           if (old) {
@@ -90,6 +90,7 @@ async function main() {
           }
           await emit(doc);
         }
+        if (stats.sections === prior) stats.maintenance++;
         if (stats.pages % 100000 === 0) console.error("Pages", stats.pages, "sections", stats.sections);
       }
       if (await child.exited !== 0) throw new Error("Invalid compressed archive " + archive.file);

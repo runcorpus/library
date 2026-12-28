@@ -48,7 +48,7 @@ export async function download(archive: Archive) {
 
 export function counters() {
   return { pages: 0, outside: 0, redirects: 0, empty: 0, translations: 0, main: 0, reconstructed: 0,
-    signs: 0, appendix: 0, sections: 0, senses: 0, unheaded: 0, sparse: 0, shortened: 0 };
+    signs: 0, appendix: 0, sections: 0, senses: 0, unheaded: 0, maintenance: 0, sparse: 0, shortened: 0 };
 }
 
 // MediaWiki XML escapes every angle bracket in revision text. Frame pages
@@ -79,10 +79,14 @@ export async function* pages(input: AsyncIterable<Uint8Array>, range: Pick<Archi
       if (!body && !/<text\b[^>]*\/>/.test(part)) throw new Error("Missing text at " + title);
       const text = body ? decodeXML(body[2]) : "";
       if (!text.trim()) { stats.empty++; continue; }
-      // Some languages have dictionaries only under Appendix:Language/term.
+      // Include Appendix:Language/term and Appendix:Language roots/root.
       // Require a matching language heading to exclude grammar and topic lists.
       if (ns === 100) {
-        const language = /^Appendix:([^/]+)\/.+/.exec(title)?.[1];
+        const language = /^Appendix:([^/]+)\/.+/.exec(title)?.[1].replace(/ roots$/, "");
+        if (language && ["Bibliography", "Letters", "Etymology"].includes(language)) {
+          stats.outside++;
+          continue;
+        }
         if (!language || ![...text.matchAll(/^==([^=\n]+)==[ \t]*$/gm)].some(m => m[1].trim() === language)) {
           stats.outside++;
           continue;

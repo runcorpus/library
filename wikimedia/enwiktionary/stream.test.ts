@@ -21,7 +21,7 @@ test("a saved cursor cannot skip an incomplete page range", () => {
   const labels = {
     ...Object.fromEntries(Object.keys(counters()).map(k => ["source." + k, "0"])),
     "source.snapshot": snapshot, "source.manifest": digest, "source.url": url,
-    "source.parser": "enwiktionary/2", "source.cursor": "1", "source.refresh": "false",
+    "source.parser": "enwiktionary/3", "source.cursor": "1", "source.refresh": "false",
     "source.complete": String(archives.length === 1), "source.pages": String(archives[0].pages),
   };
   expect(resume(base, labels).start).toBe(1);
