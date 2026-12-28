@@ -1,5 +1,7 @@
 META store=true
-LEXICAL body=false meta=title,description,aliases,country,admin1,admin2,admin3,admin4 positions=none
+# Search division names once through the description. Favor the place's
+# own names and avoid penalizing places with many multilingual spellings.
+LEXICAL body=false meta=title,description,aliases,country positions=none weights=8,1,5 b=0.5,0,0
 
 LABEL name="GeoNames Cities" \
   description="Find cities, towns and villages worldwide by local name, alternate spelling, country or administrative division."

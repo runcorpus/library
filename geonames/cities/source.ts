@@ -52,8 +52,9 @@ export async function readPlaces(dir: string, visit: (row: string[]) => void | P
 }
 
 export function keys(row: string[]) {
-  const [country, , a, b, c, d] = row.slice(8, 14);
-  return [country, country+"."+a, country+"."+a+"."+b, country+"."+a+"."+b+"."+c, country+"."+a+"."+b+"."+c+"."+d];
+  const result = [row[8]];
+  for (let i = 10; i <= 13; i++) result.push(result.at(-1) + "." + row[i]);
+  return result;
 }
 
 export async function geography(dir: string) {
