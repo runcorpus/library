@@ -71,6 +71,22 @@
         "typescript": "^7.0.2",
       },
     },
+    "musicbrainz/albums": {
+      "name": "@library/musicbrainz-albums",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "musicbrainz/releases": {
+      "name": "@library/musicbrainz-releases",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "overturemaps/places": {
       "name": "@library/overturemaps-places",
       "dependencies": {
@@ -191,6 +207,10 @@
     "@library/helloworld": ["@library/helloworld@workspace:_/helloworld"],
 
     "@library/index": ["@library/index@workspace:_/index"],
+
+    "@library/musicbrainz-albums": ["@library/musicbrainz-albums@workspace:musicbrainz/albums"],
+
+    "@library/musicbrainz-releases": ["@library/musicbrainz-releases@workspace:musicbrainz/releases"],
 
     "@library/news": ["@library/news@workspace:_/news"],
 
