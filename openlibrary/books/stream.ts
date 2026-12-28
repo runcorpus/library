@@ -179,9 +179,10 @@ function document(part: Section, key: string, r: Raw, db: Catalog, counts: Stats
     (/^\d{4}-\d\d-\d\d$/.test(created) ? ", cataloged " + created : "") + ".";
   const comparison = normalizeComparable(title);
   const different = (s: string) => useful(s) && normalizeComparable(s) !== normalizeComparable(full) &&
-    normalizeComparable(shorten(s)) !== comparison;
+    useful(shorten(s)) && normalizeComparable(shorten(s)) !== comparison;
   const original = different(source);
-  const summary = original ? source : different(facts) ? facts : catalog;
+  const summary = original ? source : different(facts) ? facts : different(catalog) ? catalog :
+    "Catalog entry for " + kind[part] + " " + id + ".";
   const description = shorten(summary);
   if (!useful(title)) counts.title.missing++;
   if (!useful(description) || normalizeComparable(description) === comparison) counts.description.missing++;
@@ -236,7 +237,7 @@ async function processPart(path: string, part: Section, db: Catalog, previous: C
         db.save(part, counts.rows);
         db.db.exec("COMMIT; BEGIN");
         if (counts.rows > skip && counts.rows % checkpointSize === 0) {
-          console.error(part, counts.rows, "rows at", new Date().toISOString());
+          console.error(part, counts.rows, "rows at", new Date().toISOString(), JSON.stringify({ skip, ...counts }));
           await checkpoint(counts.rows);
         }
       }
