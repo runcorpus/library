@@ -1,0 +1,19 @@
+{
+  "name": "@library/catalogueoflife-species",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t catalogueoflife/species:latest",
+    "rebuild": "corpus build -t catalogueoflife/species:latest",
+    "push": "corpus push catalogueoflife/species:latest --readme README.md",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "entities": "^7.0.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}
