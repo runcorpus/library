@@ -87,6 +87,18 @@
         "typescript": "^7.0.2",
       },
     },
+    "overturemaps/places": {
+      "name": "@library/overturemaps-places",
+      "dependencies": {
+        "entities": "^7.0.1",
+        "hyparquet": "1.33.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "sec/companyfacts": {
       "name": "@library/sec-companyfacts",
       "dependencies": {
@@ -190,6 +202,8 @@
     "@library/musicbrainz-releases": ["@library/musicbrainz-releases@workspace:musicbrainz/releases"],
 
     "@library/news": ["@library/news@workspace:_/news"],
+
+    "@library/overturemaps-places": ["@library/overturemaps-places@workspace:overturemaps/places"],
 
     "@library/sec-companyfacts": ["@library/sec-companyfacts@workspace:sec/companyfacts"],
 

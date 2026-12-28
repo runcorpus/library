@@ -1,0 +1,21 @@
+{
+  "name": "@library/overturemaps-places",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t overturemaps/places:latest",
+    "push": "corpus push overturemaps/places:latest --readme",
+    "evals": "corpusevals corpusqa -t overturemaps/places:latest",
+    "test": "bun test",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "entities": "^7.0.1",
+    "hyparquet": "1.33.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}
