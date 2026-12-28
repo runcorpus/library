@@ -1,17 +1,18 @@
 ---
 name: corpus-card
-description: Generate and verify a concise pre-publication Corpus Card summarizing identity, scale, streaming/incremental design, sample records, verification/evals, and hygiene before pushing or handing off a collection.
+description: Generate, verify and show a six-section Corpus Card in the final chat reply after every Library collection build or refresh, including build-only work and deferred publication. Use for pre-publication reviews and blocked handoffs too.
 ---
 
 # Corpus Card
 
-Use this skill before publishing a collection, when reviewing a finished build,
-or whenever a human asks for a quick pre-publish summary ("is it incremental?",
-"how big is it?", "does the README look right?", "is it ready to push?").
+Use this skill automatically after each collection build or refresh, before
+publishing a collection, and on request for a readiness review.
 
 ## Generate the card
 
-Run the deterministic generator from the repository root:
+After validation and before pushing or cleaning up, run the generator for
+each collection from the repository root on the build host. Keep the build
+daemon running so the generator can inspect the snapshot and sample records.
 
 ```sh
 bun run check:collection <org/name> --card
@@ -82,13 +83,23 @@ or judgment before presenting the card:
 
 ## Handoff format
 
-Present the finished 6-section Markdown card directly in chat with an explicit
-top-line verdict:
+Include the complete six-section Markdown card for each collection inline in
+the final chat reply, even for build-only work, refreshes or deferred
+publication. Update hygiene after cleanup. On a blocked handoff, use the
+available evidence even if the generator could not run. Keep all six sections,
+mark unknown fields `unverified` and explain what prevented verification.
+
+Report publication status separately from the top-line readiness verdict.
+Before reporting a collection as published, verify that the registry tag
+resolves to the reviewed snapshot and link that tag. Otherwise state whether
+publication was deferred, skipped, blocked or unverified.
+
+Check the generated verdict against the build evidence before reporting it.
 
 - **READY** — 0 validation errors, 0 unresolved warnings, clean hygiene, and
   verified full-scope snapshot ready to push.
 - **READY (with warnings)** — 0 validation errors, but list each remaining
   warning or hygiene item and why it is acceptable or pending cleanup.
 - **BLOCKED** — 1 or more validation errors, missing required build/README
-  fields, or unverified partial snapshot; list the exact blockers to fix before
-  publishing.
+  fields, or a missing or unverified snapshot. List the exact blockers to fix
+  before publishing.
