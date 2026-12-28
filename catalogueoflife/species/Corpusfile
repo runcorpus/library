@@ -1,5 +1,7 @@
 META store=true
-LEXICAL body=false meta=all positions=none
+# Favor the name over mentions in the lineage. Search each usage by its
+# own ID. Keep related IDs and links available for navigation in metadata.
+LEXICAL body=false meta=title,description,id,rank,status,classification,dataset,fullName positions=none weights=12,2,1 b=1,0,0.75
 
 LABEL name="Catalogue of Life" \
   description="Find scientific names of living and extinct species, resolve synonyms and compare taxonomic ranks, classification and source checklists."

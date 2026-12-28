@@ -27,7 +27,7 @@ const identity = {
   "source.snapshot": release.date,
   "source.doi": release.doi,
   "source.sha256": release.digest,
-  "source.mapping": "col-name-usage-1",
+  "source.mapping": "col-name-usage-2",
   "source.records": String(release.records),
 };
 
