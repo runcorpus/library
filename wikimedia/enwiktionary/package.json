@@ -1,0 +1,19 @@
+{
+  "name": "@library/wikimedia-enwiktionary",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t wikimedia/enwiktionary:latest",
+    "push": "corpus push wikimedia/enwiktionary:latest --readme",
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "entities": "^7.0.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

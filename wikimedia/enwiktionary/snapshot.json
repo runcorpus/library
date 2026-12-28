@@ -1,0 +1,62 @@
+[
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p1p1500000.bz2",
+    "bytes": 329169645,
+    "sha1": "f0d40a1de194e4c717d459e0a1a18a661036aaeb",
+    "pages": 1207523
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p1500001p3000000.bz2",
+    "bytes": 155640616,
+    "sha1": "b5bdfb6465e47eecafa1a3525e3538fdd260f4dd",
+    "pages": 1341220
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p3000001p4500000.bz2",
+    "bytes": 170335597,
+    "sha1": "20adb3ca36da75fdc4e24b27859ddf9d1c84ec64",
+    "pages": 1356214
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p4500001p6000000.bz2",
+    "bytes": 164725689,
+    "sha1": "a09ea90ac62f9101b65f036820aca33ebd025ed6",
+    "pages": 1386042
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p6000001p7500000.bz2",
+    "bytes": 190247068,
+    "sha1": "45410788210ab1221777f7270b970352c3ea07e8",
+    "pages": 1382345
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p7500001p9000000.bz2",
+    "bytes": 199378962,
+    "sha1": "a2f2333f3ba5a09328245352503636c5e7c4ce16",
+    "pages": 1392525
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p9000001p10500000.bz2",
+    "bytes": 274123982,
+    "sha1": "9ef538534b8aa8460e4a3d21c22bd8e5e361192f",
+    "pages": 1402386
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p10500001p12000000.bz2",
+    "bytes": 161898188,
+    "sha1": "30c85384d5c6a3b38172a7e1781e35b25a19e8b6",
+    "pages": 1382515
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p12000001p13500000.bz2",
+    "bytes": 46038823,
+    "sha1": "59fd9b14944c9aa74509da3abae74082929c39e0",
+    "pages": 1490417
+  },
+  {
+    "file": "enwiktionary-20261201-pages-articles1.xml-p13500001p13656721.bz2",
+    "bytes": 9932617,
+    "sha1": "94261a91abd84e219ffe6f4231fe7f95ede74f08",
+    "pages": 154526
+  }
+]
