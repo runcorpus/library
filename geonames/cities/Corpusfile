@@ -1,0 +1,25 @@
+META store=true
+LEXICAL body=false meta=title,description,aliases,country,admin1,admin2,admin3,admin4 positions=none
+
+LABEL name="GeoNames Cities" \
+  description="Find cities, towns and villages worldwide by local name, alternate spelling, country or administrative division."
+
+# One document per class P ID in the GeoNames allCountries export.
+# Use the place name, qualifying ambiguous placeholders with the country
+# or deriving a title from type and coordinates when the name is unknown.
+# Describe the feature and its administrative hierarchy. Omit zero population.
+# Pin the ZIP and three lookup tables together. Replay an interrupted export,
+# diff later exports against stored metadata and flush after reconciling IDs.
+# Example document
+# {
+#   "url": "https://www.geonames.org/2764178",
+#   "meta": {
+#     "title": "Straßgang",
+#     "description": "Section of a populated place in Straßgang, Graz, Graz Stadt, Styria, Austria",
+#     "feature": "PPLX", "country": "AT", "admin1": "Styria",
+#     "admin2": "Graz Stadt", "admin3": "Graz", "admin4": "Straßgang",
+#     "latitude": 47.03333, "longitude": 15.4,
+#     "population": 16268, "aliases": ["Strassgang"]
+#   }
+# }
+STREAM bun stream.ts

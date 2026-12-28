@@ -71,6 +71,14 @@
         "typescript": "^7.0.2",
       },
     },
+    "geonames/cities": {
+      "name": "@library/geonames-cities",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "overturemaps/places": {
       "name": "@library/overturemaps-places",
       "dependencies": {
@@ -176,6 +184,8 @@
     "@library/fda-recalls": ["@library/fda-recalls@workspace:fda/recalls"],
 
     "@library/gdelt-news": ["@library/gdelt-news@workspace:gdelt/news"],
+
+    "@library/geonames-cities": ["@library/geonames-cities@workspace:geonames/cities"],
 
     "@library/helloworld": ["@library/helloworld@workspace:_/helloworld"],
 
