@@ -46,12 +46,18 @@ function display(value: string) {
 export function identity(raw: unknown) {
   if (typeof raw !== "string") throw Error("Missing Crossref DOI");
   let doi = raw.trim().replace(/^doi:\s*/i, "");
-  if (/^https?:\/\/(dx\.)?doi\.org\//i.test(doi))
-    doi = decodeURIComponent(new URL(doi).pathname.slice(1));
+  // Read resolver paths before URL parsing can remove a literal /./ or /../.
+  const resolver = /^https?:\/\/(?:dx\.)?doi\.org\/([^?#]*)/i.exec(doi);
+  if (resolver) doi = decodeURIComponent(resolver[1]);
   doi = doi.toLowerCase();
   if (!/^10\.\d+(?:\.\d+)*\/.+$/u.test(doi)) throw Error(`Invalid DOI: ${raw}`);
   // A literal #, ? or % in a deposited suffix is part of the identifier.
-  const path = doi.split("/").map(encodeURIComponent).join("/");
+  const parts = doi.split("/");
+  let path = parts.map(encodeURIComponent).join("/");
+  if (parts.some(part => part === "." || part === "..")) {
+    const suffix = encodeURIComponent(doi.slice(parts[0].length + 1));
+    path = suffix === "." || suffix === ".." ? encodeURIComponent(doi) : parts[0] + "/" + suffix;
+  }
   const url = "https://doi.org/" + path;
   if (new URL(url).pathname !== "/" + path) throw Error(`Ambiguous DOI path: ${doi}`);
   return { doi, url };

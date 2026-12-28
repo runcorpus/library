@@ -7,6 +7,12 @@ test("DOI resolver variants share one URL without losing literal suffix punctuat
   expect(id.url).toBe("https://doi.org/10.1234/a%3Fb%23c%25");
   expect(identity("https://dx.doi.org/10.1234/A%3FB%23C%25?utm_source=x")).toEqual(id);
   expect(identity(id.url)).toEqual(id);
+  for (const doi of ["10.5555//./-;()", "10.5555//./-;()/", "10.5555/..", "10.5555/a/../b"]) {
+    const escaped = identity(doi);
+    expect(identity("https://doi.org/" + doi)).toEqual(escaped);
+    expect(decodeURIComponent(new URL(escaped.url).pathname.slice(1))).toBe(doi);
+    expect(identity(escaped.url)).toEqual(escaped);
+  }
 });
 
 test("nested bibliographic data cannot reintroduce excluded content", () => {
