@@ -44,12 +44,30 @@ or judgment before presenting the card:
    `residency`, and `source.*` manifest labels. Explicitly state whether the
    snapshot is **full or partial**, the pinned source release/date, total
    document count, and any meaningful exclusions.
-3. **Streaming, Partitioning & Incremental Refresh** — Confirm `INGEST` vs.
-   `STREAM`, stream-through execution (no separate `download.ts` pre-stage or
-   SQLite monolith), stdin resume support (`{ sha256, labels }`), partition
-   `{"op":"flush"}` checkpoints, and scheduled workflow cron (if any). If a
-   `STREAM` warning is present, either fix it or document the verified upstream
-   reason (for example, an unpartitioned single-file upstream release).
+3. **Streaming, Partitioning & Incremental Refresh** — Confirm `INGEST` or
+   `STREAM`, stream-through execution, any separate download stage or SQLite
+   staging, and the schedule (cron or manual). Verify the importer against
+   source documentation and available run evidence. Report each item separately.
+
+   - **Source incremental** — Does the importer fetch only new or changed
+     source data? Distinguish what the publisher offers (partitions, change
+     feeds, byte ranges) from what the importer actually uses.
+   - **Download size per refresh** — Give the typical bytes transferred with
+     units, including lookup files. Mark measured or estimated, and give the
+     full-download fallback size and trigger if different. Use `unknown` with
+     a reason when evidence is missing, or `N/A` for local-only input.
+   - **Download resume** — Can an interrupted transfer continue from a byte
+     offset? State which files must be downloaded again on retry.
+   - **Smallest resumable partition** — Name the smallest completed unit the
+     importer can skip after restart, what it must replay, and whether it can
+     skip downloading that unit. Say `whole export` if there is no finer
+     checkpoint. Verify how stdin `{ sha256, labels }` and `{"op":"flush"}`
+     checkpoints are used. Their presence alone does not prove resume support.
+   - **Index incremental** — Does the importer apply only additions, changes
+     and deletions, or rebuild the index? A full download followed by a diff
+     means source incremental **No** and index incremental **Yes**.
+
+   Resolve each `STREAM` warning or document the verified upstream reason.
 4. **Sample Records** — Inspect 2–3 real records (from live `corpus scan` or
    sampled `--records` NDJSON) and verify `url`, `meta.title`, and
    `meta.description` against their upstream source: clean plain text, <= 255
