@@ -23,9 +23,14 @@ references are best consulted on the linked page.
 ## Source and updates
 
 Each edition draws on a complete [Wikimedia export](https://dumps.wikimedia.org/enwiktionary/).
-A new export brings in additions and edits and removes obsolete entries.
-The live dictionary may have changed since the export. Redirects, blank
-pages, maintenance notices without entries, translation subpages,
+Hourly updates follow [recent changes](https://en.wiktionary.org/wiki/Special:RecentChanges)
+and [public logs](https://en.wiktionary.org/wiki/Special:Log) for moves,
+deletions and restorations. Each changed page is checked for added and
+removed language sections. A monthly comparison with Wikimedia’s page
+list checks for missing and obsolete titles. The live dictionary may
+have changed since the last update.
+
+Redirects, blank pages, maintenance notices without entries, translation subpages,
 discussion, topic lists and earlier revisions are outside the collection.
 
 ## Attribution

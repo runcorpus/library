@@ -9,7 +9,11 @@ LABEL name="English Wiktionary" language=en \
 
 # Source: https://dumps.wikimedia.org/enwiktionary/ (articlesdump).
 # Pin all page ranges and checksums in snapshot.json. Resume after each
-# verified file. A newer pin reconciles revision IDs and removed sections.
+# verified file. On a completed dump, plan.ts reads RecentChanges and
+# public move and deletion logs, or compares the monthly page table.
+# WIKTIONARY_PLAN selects one verified window for the exact parent.
+# Replace sections by URL. Commit the cursor only with the entire window.
+# Dump counts describe the baseline. source.live_sections tracks updates.
 # Include main entries, sign glosses, reconstructions and individual
 # dictionary entries and roots in language appendices. Exclude
 # unsectioned maintenance notices and redirects.

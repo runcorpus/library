@@ -79,24 +79,22 @@ export async function* pages(input: AsyncIterable<Uint8Array>, range: Pick<Archi
       if (!body && !/<text\b[^>]*\/>/.test(part)) throw new Error("Missing text at " + title);
       const text = body ? decodeXML(body[2]) : "";
       if (!text.trim()) { stats.empty++; continue; }
-      // Include Appendix:Language/term and Appendix:Language roots/root.
-      // Require a matching language heading to exclude grammar and topic lists.
-      if (ns === 100) {
-        const language = /^Appendix:([^/]+)\/.+/.exec(title)?.[1].replace(/ roots$/, "");
-        if (language && ["Bibliography", "Letters", "Etymology"].includes(language)) {
-          stats.outside++;
-          continue;
-        }
-        if (!language || ![...text.matchAll(/^==([^=\n]+)==[ \t]*$/gm)].some(m => m[1].trim() === language)) {
-          stats.outside++;
-          continue;
-        }
-        stats.appendix++;
-      } else if (ns === 0) stats.main++;
+      if (!included(ns, title, text)) { stats.outside++; continue; }
+      if (ns === 100) stats.appendix++;
+      else if (ns === 0) stats.main++;
       else if (ns === 118) stats.reconstructed++;
       else stats.signs++;
       yield { title, page, revision: +rev[1], text };
     }
   }
   if (!previous || (tail + decoder.decode()).trim() !== "</mediawiki>") throw new Error("Incomplete XML archive");
+}
+
+// Use the same scope for dump rows and live revisions.
+export function included(ns: number, title: string, text: string) {
+  if (!text.trim() || /\/translations(?:\/\d+)?$/.test(title)) return false;
+  if (ns !== 100) return ns === 0 || ns === 116 || ns === 118;
+  const language = /^Appendix:([^/]+)\/.+/.exec(title)?.[1].replace(/ roots$/, "");
+  return !!language && !["Bibliography", "Letters", "Etymology"].includes(language)
+    && [...text.matchAll(/^==([^=\n]+)==[ \t]*$/gm)].some(m => m[1].trim() === language);
 }

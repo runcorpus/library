@@ -1,0 +1,147 @@
+name: wikimedia/enwiktionary
+
+on:
+  pull_request:
+    paths: [wikimedia/enwiktionary/**, bun.lock, package.json, .github/actions/prepare-collection/**, .github/workflows/wikimedia_enwiktionary.yml]
+  push:
+    branches: [main]
+    paths: [wikimedia/enwiktionary/**, bun.lock, package.json, .github/actions/prepare-collection/**, .github/workflows/wikimedia_enwiktionary.yml]
+  schedule:
+    - cron: '37 * * * *'
+    # Retry until Wikimedia finishes the monthly page table and the cursor catches up.
+    - cron: '9 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check the collection and CLI without building or publishing
+        type: boolean
+        default: false
+      reconcile:
+        description: Check the monthly page inventory instead of collecting edits
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || inputs.dry_run
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-collection
+        with:
+          directory: wikimedia/enwiktionary
+      - if: inputs.dry_run
+        run: corpus --version
+
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.dry_run) ||
+       (github.event_name == 'schedule' && vars.ENWIKTIONARY_SCHEDULE_ENABLED != 'false'))
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: publish-wikimedia-enwiktionary
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: wikimedia/enwiktionary
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-collection
+        with:
+          directory: wikimedia/enwiktionary
+      - name: Pin the published snapshot
+        id: base
+        run: |
+          registry=https://library.runcorpus.com/v1/wikimedia/enwiktionary
+          base=$(corpus add wikimedia/enwiktionary:latest --json | jq -er .sha256)
+          [[ $base =~ ^[a-f0-9]{64}$ ]]
+          echo "BASE=$base" >> "$GITHUB_ENV"
+          echo "REGISTRY=$registry" >> "$GITHUB_ENV"
+          curl -fsS --retry 3 "$registry/manifests/$base" -o "$RUNNER_TEMP/manifest"
+          echo "$base  $RUNNER_TEMP/manifest" | sha256sum -c -
+          for field in url_inventory url_changes; do
+            key=$(jq -r --arg field "source.$field" '.labels[$field] // ""' "$RUNNER_TEMP/manifest")
+            [[ -z $key || $key =~ ^[a-f0-9]{64}$ ]]
+            echo "$field=$key" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Restore section URLs
+        id: urls
+        if: steps.base.outputs.url_inventory != ''
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .scratch/enwiktionary/urls
+          key: enwiktionary-urls-${{ steps.base.outputs.url_inventory }}
+      - name: Restore section additions and removals
+        id: changes
+        if: steps.base.outputs.url_changes != ''
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .scratch/enwiktionary/changes
+          key: enwiktionary-changes-${{ steps.base.outputs.url_changes }}
+
+      - name: Collect edits or reconcile the monthly inventory
+        env:
+          WIKTIONARY_RECONCILE: ${{ github.event.schedule == '9 4 * * *' || inputs.reconcile == true }}
+        run: |
+          plan=$(bun plan.ts "$BASE" < "$RUNNER_TEMP/manifest")
+          echo "WIKTIONARY_PLAN=$plan" >> "$GITHUB_ENV"
+
+      - name: Build and verify the new snapshot
+        id: build
+        if: env.WIKTIONARY_PLAN != ''
+        run: |
+          built=$(bun run build --json | jq -er 'select(.done and .aborted == false) | .sha256')
+          [[ $built =~ ^[a-f0-9]{64}$ && $built != "$BASE" ]]
+          echo "BUILT=$built" >> "$GITHUB_ENV"
+          corpus list --json | jq -e --arg built "$built" '.items[] | select(.sha256 == $built) | .labels' > "$RUNNER_TEMP/labels"
+          tail -n 1 "$WIKTIONARY_PLAN" | jq -e --slurpfile actual "$RUNNER_TEMP/labels" '.labels as $want | ($actual[0] | .["source.complete"] == "true") and ($actual[0] + $want == $actual[0])'
+          for name in urls changes; do
+            echo "$name=$(sha256sum "../../.scratch/enwiktionary/$name" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          done
+          corpus get-body "$built" 'https://en.wiktionary.org/wiki/criteria#English' | grep -i 'criterion' >/dev/null
+
+      - name: Save the URL inventory
+        if: env.BUILT != '' && (steps.urls.outputs.cache-hit != 'true' || steps.build.outputs.urls != steps.base.outputs.url_inventory)
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .scratch/enwiktionary/urls
+          key: enwiktionary-urls-${{ steps.build.outputs.urls }}
+      - name: Save the section changes
+        if: env.BUILT != '' && (steps.changes.outputs.cache-hit != 'true' || steps.build.outputs.changes != steps.base.outputs.url_changes)
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .scratch/enwiktionary/changes
+          key: enwiktionary-changes-${{ steps.build.outputs.changes }}
+
+      - name: Publish only over the verified base
+        if: env.BUILT != ''
+        run: |
+          corpus auth login --github-oidc
+          current=$(curl -fsS --retry 3 "$REGISTRY/tags/latest" | jq -er .digest)
+          [[ $current == "$BASE" ]] || { echo "::error::Published snapshot changed during the build."; exit 1; }
+          published=$(bun run push --json | jq -er .sha256)
+          [[ $published == "$BUILT" ]]
+          for attempt in {1..10}; do
+            if [[ $(curl -fsS --retry 3 "$REGISTRY/tags/latest" | jq -er .digest) == "$BUILT" ]] &&
+              curl -fsS --retry 3 "$REGISTRY/readme" | cmp -s - README.md; then
+              echo "Verified Wiktionary $BUILT and README"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published tag or README does not match the local build."
+          exit 1
