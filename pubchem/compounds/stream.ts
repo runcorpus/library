@@ -1,7 +1,7 @@
 import { decodeHTMLStrict } from "entities";
 import { compounds, prepare, releases, type Compound, type Release } from "./source";
 
-const mapping = "compounds-v1";
+const mapping = "compounds-v2";
 const url = (cid: number) => `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}`;
 const control = /[\u0000-\u001f\u007f-\u009f]/g;
 const markup = /<\/?[a-z][^>]*>|&(?:[a-z]+|#\d+|#x[0-9a-f]+);|\[\[[^\]\n]{1,120}\]\]|\{\{[^}\n]{1,120}\}\}/i;
@@ -52,9 +52,22 @@ export function document(c: Compound) {
   const shortFormula = formula && formula.length <= 100 && !markup.test(formula) ? formula : "";
   const fallback = shortFormula ? `Compound with formula ${shortFormula} (CID ${cid})`
     : inchikey ? `Compound with InChIKey ${inchikey}` : "";
-  const title = candidate(name) || candidate(iupac) || synonyms.find(s => candidate(s) === s) || fallback;
-  const facts = [`PubChem CID ${cid}`, shortFormula, exact_mass_da && `exact mass ${exact_mass_da} Da`,
-    inchikey && `InChIKey ${inchikey}`].filter(Boolean);
+  const preferred = candidate(name) || candidate(iupac) || synonyms.find(s => candidate(s) === s) || fallback;
+  // Analyzed text loses charge signs and isotope distinctions. Keep all
+  // formulas searchable, but feature the uncharged, unlabeled form in
+  // descriptions. Numeric masses stay in their own fields so CID lookups
+  // don't match the integer part of a mass.
+  const special = /[+-]/.test(shortFormula) ? "Ion"
+    : smiles?.includes(".") ? "Multicomponent structure"
+    : /\[\d/.test(smiles ?? "") ? "Isotope-labeled structure" : "";
+  // Some ions and mixtures inherit the unqualified name of a component.
+  const title = special && /^[a-z]{1,120}$/i.test(preferred)
+    ? `${preferred} (${special.toLowerCase()})` : preferred;
+  const alternate = !special && /^[a-z]+$/i.test(title) && synonyms[0]?.toLowerCase() === title.toLowerCase()
+    ? synonyms.slice(1, 4).find(s => /^[a-z]{4,40}$/i.test(s) && s.toLowerCase() !== title.toLowerCase())
+    : undefined;
+  const facts = [`PubChem CID ${cid}`, special && inchikey ? special : shortFormula,
+    alternate && `also called ${alternate}`, inchikey && `InChIKey ${inchikey}`].filter(Boolean);
   const description = facts.join(" · ");
   if (facts.length < 2 || !comparable(title) || comparable(title) === comparable(description) ||
       placeholder.test(title) || [title, description].some(v => markup.test(v) || Array.from(v).length > 255))

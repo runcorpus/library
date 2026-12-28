@@ -1,5 +1,5 @@
 META store=true
-LEXICAL body=false meta=title,description,cid,formula,inchikey,name,iupac,synonyms positions=none weights=8,32,1 b=0.9,0,0.1 k1=5
+LEXICAL body=false meta=title,description,cid,formula,inchikey,name,iupac,synonyms positions=none weights=3,64,0.02 b=0.99,0,0 k1=30
 
 LABEL name="PubChem Compounds" \
   description="Find chemical structures by compound name, synonym, molecular formula, PubChem CID or InChIKey and compare computed properties."
@@ -7,7 +7,8 @@ LABEL name="PubChem Compounds" \
 # Join the pinned PubChem Compound Extras tables by live CID. Keep filtered
 # synonyms, structure identifiers and computed properties from the same CID.
 # Fall back from the summary title to IUPAC, a synonym or a structure fact.
-# Describe each compound by CID, formula, exact mass and InChIKey when present.
+# Qualify shared single-word names for ions, isotope labels and mixtures.
+# Describe the CID, formula or structure type, a leading alias and InChIKey.
 # Resume by ordinal and CID within the verified release. Compare a new export
 # with its cached predecessor to update changed records and delete retired CIDs.
 # Example document
@@ -16,7 +17,7 @@ LABEL name="PubChem Compounds" \
 #   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/19243",
 #   "meta": {
 #     "title": "cis-(2R,5R)-5-methyl-2-propan-2-ylcyclohexan-1-ol",
-#     "description": "PubChem CID 19243 · C10H20O · exact mass 156.151415257 Da · InChIKey NOOLISFMXDJSKH-MGRQHWMJSA-N",
+#     "description": "PubChem CID 19243 · C10H20O · InChIKey NOOLISFMXDJSKH-MGRQHWMJSA-N",
 #     "cid": 19243,
 #     "formula": "C10H20O",
 #     "inchikey": "NOOLISFMXDJSKH-MGRQHWMJSA-N",
