@@ -71,6 +71,17 @@
         "typescript": "^7.0.2",
       },
     },
+    "openlibrary/books": {
+      "name": "@library/openlibrary-books",
+      "dependencies": {
+        "entities": "^7.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "sec/companyfacts": {
       "name": "@library/sec-companyfacts",
       "dependencies": {
@@ -170,6 +181,8 @@
     "@library/index": ["@library/index@workspace:_/index"],
 
     "@library/news": ["@library/news@workspace:_/news"],
+
+    "@library/openlibrary-books": ["@library/openlibrary-books@workspace:openlibrary/books"],
 
     "@library/sec-companyfacts": ["@library/sec-companyfacts@workspace:sec/companyfacts"],
 

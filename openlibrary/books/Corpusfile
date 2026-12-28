@@ -1,0 +1,15 @@
+META store=true
+LEXICAL body=false meta=title,description,full_title,alternate_titles,subtitle,authors,aliases,isbn,publishers,date,languages,edition,format,id,work_ids,author_ids,archive_ids positions=none weights=6,2,1 b=0.85,0.5,0.75
+
+LABEL name="Open Library Books" \
+  description="Find books, translations and individual editions by title, author, pen name, ISBN, publisher, language or publication date."
+
+# Open Library monthly dumps at https://openlibrary.org/developers/dumps
+# OPENLIBRARY_DATE selects a complete dated release. Resolve redirects and
+# join author names and works before indexing editions. Use the source key
+# for identity, names or publication facts for sparse titles and descriptions.
+# Keep one verified gzip at a time and cache join keys and fingerprints.
+# Resume at source.cursor. Diff against the last complete release on refresh.
+# Example document
+# {"url":"https://openlibrary.org/authors/OL10000228A","meta":{"id":"OL10000228A","kind":"author","title":"Federick Merk","description":"Open Library author record OL10000228A, cataloged 2021-12-26."}}
+STREAM bun stream.ts
