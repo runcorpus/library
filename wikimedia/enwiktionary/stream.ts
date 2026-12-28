@@ -2,6 +2,7 @@ import { once } from "node:events";
 import { unlink } from "node:fs/promises";
 import { archives, counters, digest, download, pages, snapshot, url } from "./dump";
 import { entries } from "./entry";
+import { apply } from "./plan";
 
 type Labels = Record<string, string>;
 const parser = "enwiktionary/3";
@@ -16,6 +17,9 @@ export function resume(sha256: string, labels: Labels) {
   const previous = labels["source.snapshot"];
   const complete = labels["source.complete"] === "true";
   if (labels["source.parser"] !== parser || !/^\d{8}$/.test(previous)) throw new Error("Wrong Wiktionary base");
+  if (complete && previous < snapshot && labels["source.updated_through"]) {
+    throw new Error("Reconcile the live corpus against the monthly inventory or start a fresh dump");
+  }
   if (complete && previous < snapshot) return { start: 0, refresh: true, stats };
   const start = Number(labels["source.cursor"]);
   if (Object.entries(identity).some(([key, value]) => labels[key] !== value)
@@ -62,6 +66,12 @@ async function inventory(base: string, start: number) {
 async function main() {
   const { sha256, labels } = JSON.parse(await Bun.stdin.text());
   const { start, stats, refresh } = resume(sha256, labels);
+  const plan = process.env.WIKTIONARY_PLAN;
+  if (plan !== undefined) {
+    if (start !== archives.length) throw new Error("Wiktionary changes require a completed dump");
+    for await (const op of apply(plan, sha256, labels)) await emit(op);
+    return;
+  }
   if (start === archives.length) return;
   const old = refresh ? await inventory(sha256, start) : undefined;
   for (let i = start; i < archives.length; i++) {

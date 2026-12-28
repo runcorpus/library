@@ -129,8 +129,13 @@ export function noticeOnly(data: string) {
     && !/^• (?!redirect\b)/im.test(data);
 }
 
+export const root = "https://en.wiktionary.org/wiki/";
+export function key(title: string) {
+  return encodeURIComponent(title.replaceAll(" ", "_")).replaceAll("%2F", "/").replaceAll("%3A", ":");
+}
+
 export function* entries({ title, page, revision, text }: Page) {
-  const base = "https://en.wiktionary.org/wiki/" + encodeURIComponent(title.replaceAll(" ", "_")).replaceAll("%2F", "/").replaceAll("%3A", ":");
+  const base = root + key(title);
   const clean = text.replace(/<!--[\s\S]*?-->/g, "");
   const headings = [...clean.matchAll(/^==[ \t]*([^=\n]+?)[ \t]*==[ \t]*$/gm)];
   const seen = new Map<string, number>();
