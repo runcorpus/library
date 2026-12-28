@@ -212,11 +212,11 @@ function document(part: Section, key: string, r: Raw, db: Catalog, counts: Stats
 }
 
 type Context = { sha256: string; labels: Record<string, string> };
-type Emit = (line: string) => void;
-const checkpointSize = 500_000;
+type Emit = (line: string) => void | Promise<void>;
+const checkpointSize = 2_000_000;
 
 async function processPart(path: string, part: Section, db: Catalog, previous: Catalog | undefined,
-    skip: number, emit: Emit, checkpoint: (offset: number) => void) {
+    skip: number, emit: Emit, checkpoint: (offset: number) => Promise<void>) {
   const counts = stats();
   const cached = Math.min(skip, db.offset(part));
   db.db.exec("BEGIN");
@@ -228,7 +228,8 @@ async function processPart(path: string, part: Section, db: Catalog, previous: C
       const digest = new Bun.CryptoHasher("sha256").update(json).digest();
       if (!db.record(key, counts.rows, digest, joinFacts)) counts.duplicates++;
       else if (counts.rows > skip && (!previous || previous.changed(key, digest))) {
-        emit(json);
+        const drain = emit(json);
+        if (drain) await drain;
         counts.emitted++;
       }
       if (counts.rows % 50000 === 0) {
@@ -236,7 +237,7 @@ async function processPart(path: string, part: Section, db: Catalog, previous: C
         db.db.exec("COMMIT; BEGIN");
         if (counts.rows > skip && counts.rows % checkpointSize === 0) {
           console.error(part, counts.rows, "rows at", new Date().toISOString());
-          checkpoint(counts.rows);
+          await checkpoint(counts.rows);
         }
       }
     }
@@ -246,7 +247,7 @@ async function processPart(path: string, part: Section, db: Catalog, previous: C
   db.db.exec("COMMIT");
   if (previous) {
     for (const key of db.removed(previous, part)) {
-      emit(JSON.stringify({ op: "delete", url: origin + key }));
+      await emit(JSON.stringify({ op: "delete", url: origin + key }));
       counts.deleted++;
     }
   }
@@ -291,18 +292,18 @@ export async function sync(context: Context, date: string, emit: Emit,
         if (done && db.complete > i) continue;
         const path = await getFile(dir, target, part, manifest[part]);
         const resume = cursor && i === section && !rebuild ? offset : 0;
-        const checkpoint = (index: number, row: number) => {
+        const checkpoint = async (index: number, row: number) => {
           if (done) return;
           const end = index === parts.length;
-          emit(JSON.stringify({ op: "label", labels: {
+          await emit(JSON.stringify({ op: "label", labels: {
             "source.date": end ? date : base, "source.pin": pin,
             "source.target": end ? "" : date, "source.previous": end ? "" : previousPin || "",
             "source.cursor": end ? "" : index + ":" + row,
           }}));
-          emit(JSON.stringify({ op: "flush" }));
+          await emit(JSON.stringify({ op: "flush" }));
         };
         await processPart(path, part, db, previous, resume, done ? () => {} : emit, n => checkpoint(i, n));
-        checkpoint(i + 1, 0);
+        await checkpoint(i + 1, 0);
         unlinkSync(path);
       }
       return db;
@@ -322,8 +323,18 @@ export async function sync(context: Context, date: string, emit: Emit,
 
 if (import.meta.main) {
   const context = JSON.parse(await Bun.stdin.text()) as Context;
-  const date = process.env.OPENLIBRARY_DATE || context.labels?.["source.target"] || initial;
-  const out = Bun.stdout.writer({ highWaterMark: 256 * 1024 });
-  await sync(context, date, line => { out.write(line + "\n"); });
-  await out.flush();
+  const date = process.env.OPENLIBRARY_DATE || context.labels?.["source.target"] ||
+    context.labels?.["source.date"] || initial;
+  // Await the pipe when the daemon is merging. An unbounded writer can
+  // otherwise queue millions of records ahead of the durable checkpoint.
+  let buffer = "";
+  async function drain() {
+    await Bun.stdout.write(buffer);
+    buffer = "";
+  }
+  await sync(context, date, line => {
+    buffer += line + "\n";
+    if (buffer.length >= 256 * 1024 || line === '{"op":"flush"}') return drain();
+  });
+  if (buffer) await drain();
 }
