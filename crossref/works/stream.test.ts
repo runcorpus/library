@@ -1,0 +1,37 @@
+import { expect, test } from "bun:test";
+import { document, identity, stream } from "./stream";
+import { fileCount, inventory } from "./source";
+
+test("DOI resolver variants share one URL without losing literal suffix punctuation", () => {
+  const id = identity("doi:10.1234/A?B#C%");
+  expect(id.url).toBe("https://doi.org/10.1234/a%3Fb%23c%25");
+  expect(identity("https://dx.doi.org/10.1234/A%3FB%23C%25?utm_source=x")).toEqual(id);
+  expect(identity(id.url)).toEqual(id);
+});
+
+test("nested bibliographic data cannot reintroduce excluded content", () => {
+  const { record } = document({
+    DOI: "10.1234/test", title: ["<i>Alpha</i> &amp; Beta"], description: "Alpha & Beta.",
+    abstract: "excluded", link: [{ URL: "excluded" }], publisher: "Society",
+    author: [{ family: "Li", affiliation: [{ name: "Lab", notes: "excluded" }] }],
+    reference: [{ DOI: "10.1234/other", abstract: "excluded" }],
+    "updated-by": [{ type: "retraction", DOI: "10.1234/notice", source: "retraction-watch" }],
+  });
+  expect(record.meta.title).toBe("Alpha & Beta");
+  expect(record.meta.description).toContain("Li");
+  expect(record.meta.references).toEqual([{ DOI: "10.1234/other" }]);
+  expect(record.meta.updated_by?.[0].url).toBe("https://doi.org/10.1234/notice");
+  expect(JSON.stringify(record)).not.toContain("excluded");
+  expect(record).not.toHaveProperty("body");
+});
+
+test("a checkpoint cannot skip a file on a mismatched row count", async () => {
+  const labels = {
+    "source.inventory": inventory, "source.mapping": "works-v1", "source.release": "2026-03",
+    "source.files": String(fileCount), "source.cursor": "2", "source.rows": "5000",
+    "source.native_titles": "4500", "source.native_descriptions": "0", "source.complete": "false",
+  };
+  await expect(stream({ sha256: "a".repeat(64), labels }, async function* () {
+    throw Error("unexpected read");
+  })).rejects.toThrow("Incompatible Crossref checkpoint");
+});

@@ -1,0 +1,53 @@
+META store=true
+LEXICAL body=false meta=title,description,doi,titles,subtitle,original,short_title,authors,editors,publisher,venue,short_venue,published,print,online,issued,issn,isbn,identifiers,aliases,award positions=none
+
+LABEL name="Crossref Works" \
+  description="Find scholarly works by DOI, title, author, journal or date and trace references, funding, corrections and retractions."
+
+# March 2026 annual public file (https://doi.org/10.13003/nggf-vt1j).
+# Requires python3-libtorrent 2.x for verified, bounded torrent reads.
+# One normalized DOI URL per work. Store citation metadata and update links,
+# omitting abstracts and full text. Fill missing titles from the work type,
+# venue and DOI, and descriptions from authors and publication details.
+# Resume at the next gzip in manifest order after each validated file.
+# Use a fresh base for any other release. No live updates.
+# Example document
+# {
+#   "url": "https://doi.org/10.1038/417776a",
+#   "meta": {
+#     "title": "'Dirty bomb' scare prompts clampdown on lab security",
+#     "description": "Journal article by Rex Dalton · Nature · 2002-06-20 · vol. 417 · no. 6891 · pp. 776-776 · Springer Science and Business Media LLC",
+#     "doi": "10.1038/417776a",
+#     "type": "journal-article",
+#     "authors": [
+#       {
+#         "family": "Dalton",
+#         "given": "Rex"
+#       }
+#     ],
+#     "publisher": "Springer Science and Business Media LLC",
+#     "venue": [
+#       "Nature"
+#     ],
+#     "short_venue": [
+#       "Nature"
+#     ],
+#     "volume": "417",
+#     "issue": "6891",
+#     "page": "776-776",
+#     "language": "en",
+#     "published": "2002-06-20",
+#     "issued": "2002-06-20",
+#     "print": "2002-06-20",
+#     "issn": [
+#       "0028-0836",
+#       "1476-4687"
+#     ],
+#     "identifiers": [
+#       "BF417776a"
+#     ],
+#     "citations": 1,
+#     "reference_count": 0
+#   }
+# }
+STREAM bun stream.ts
