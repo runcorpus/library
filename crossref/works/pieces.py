@@ -20,6 +20,9 @@ def stream(manifest, start, end):
         "enable_upnp": False, "enable_natpmp": False, "enable_lsd": False,
         "enable_incoming_tcp": False, "enable_incoming_utp": False,
         "choking_algorithm": 0, "unchoke_slots_limit": 0,
+        # A temporarily complete window otherwise disconnects the seeds
+        # while Bun is still indexing it. The next file needs them again.
+        "close_redundant_connections": False,
     })
     params = lt.add_torrent_params()
     params.ti = info
@@ -28,14 +31,15 @@ def stream(manifest, start, end):
     size = info.piece_length()
     first = files.file_offset(start) // size
     last = (files.file_offset(end - 1) + files.file_size(end - 1) - 1) // size
-    # Piece boundaries can straddle files. Bound read-ahead to 32 MiB.
-    wanted = min(first + 16, last + 1)
+    # Piece boundaries can straddle files. Bound read-ahead to 64 MiB.
+    window = 32
+    wanted = min(first + window, last + 1)
     params.piece_priorities = [4 if first <= p < wanted else 0 for p in range(info.num_pieces())]
     handle = session.add_torrent(params)
     for index in range(start, end):
         offset = files.file_offset(index)
         stop = (offset + files.file_size(index) - 1) // size + 1
-        limit = min(last + 1, max(stop, offset // size + 16))
+        limit = min(last + 1, max(stop, offset // size + window))
         for piece in range(wanted, limit):
             handle.piece_priority(piece, 4)
         wanted = limit
