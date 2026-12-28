@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { document, identity, stream } from "./stream";
+import { brotliDecompressSync } from "node:zlib";
+import { document, identity, serialize, stream } from "./stream";
 import { fileCount, inventory } from "./source";
 
 test("DOI resolver variants share one URL without losing literal suffix punctuation", () => {
@@ -40,4 +41,15 @@ test("a checkpoint cannot skip a file on a mismatched row count", async () => {
   await expect(stream({ sha256: "a".repeat(64), labels }, async function* () {
     throw Error("unexpected read");
   })).rejects.toThrow("Incompatible Crossref checkpoint");
+});
+
+test("oversized bibliographies round-trip all references in order", () => {
+  const { record } = document({
+    DOI: "10.1234/bibliography", title: ["Annual bibliography"], type: "journal-article",
+    reference: [{ author: "First" }, { unstructured: "文".repeat(350000) }, { author: "Last" }],
+  });
+  const { meta } = JSON.parse(serialize(record));
+  expect(Buffer.byteLength(JSON.stringify(meta))).toBeLessThanOrEqual(1048576);
+  const json = brotliDecompressSync(Buffer.from(meta.references_brotli_base64, "base64"));
+  expect(JSON.parse(json.toString())).toEqual(record.meta.references);
 });

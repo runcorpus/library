@@ -1,5 +1,5 @@
 import { decodeHTMLStrict } from "entities";
-import { gunzipSync } from "node:zlib";
+import { brotliCompressSync, constants, gunzipSync } from "node:zlib";
 import { basename } from "node:path";
 import { fileCount, files, inventory } from "./source";
 
@@ -180,6 +180,26 @@ export function document(work: Row) {
   return { record: { url, meta }, nativeTitle: Boolean(native), nativeDescription: chosen === 0 };
 }
 
+// V1 admits at most 1 MiB of metadata. References are stored but not
+// indexed. For unusually large bibliographies store the same allowlisted
+// array as UTF-8 JSON, compressed with Brotli and encoded as Base64.
+export function serialize(record: ReturnType<typeof document>["record"]) {
+  const json = JSON.stringify(record);
+  const max = 1024 * 1024;
+  if (json.length <= max / 3 || Buffer.byteLength(json) <= max) return json;
+  const { references, ...rest } = record.meta;
+  if (Buffer.byteLength(JSON.stringify(record.meta)) <= max) return json;
+  if (references?.length) {
+    const compressed = brotliCompressSync(Buffer.from(JSON.stringify(references)), {
+      params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+    });
+    const meta = { ...rest, references_brotli_base64: compressed.toString("base64") };
+    if (Buffer.byteLength(JSON.stringify(meta)) <= max)
+      return JSON.stringify({ url: record.url, meta });
+  }
+  throw Error(`Metadata exceeds 1 MiB for ${record.meta.doi} after lossless compression`);
+}
+
 export async function stream({ sha256, labels }: Context, load = files, end = fileCount) {
   const fresh = sha256 === "0".repeat(64);
   const saved = (key: string) => fresh ? 0 : Number(labels["source." + key]);
@@ -211,10 +231,7 @@ export async function stream({ sha256, labels }: Context, load = files, end = fi
         throw Error(`Invalid work at ${basename(path)}:${rows + 1}`, { cause });
       }
       const { record, nativeTitle, nativeDescription } = result;
-      const serialized = JSON.stringify(record);
-      if (serialized.length > 250000 && Buffer.byteLength(JSON.stringify(record.meta)) > 1048576)
-        throw Error(`Metadata exceeds 1 MiB for ${record.meta.doi} in ${basename(path)}`);
-      output += serialized + "\n";
+      output += serialize(record) + "\n";
       rows++;
       if (nativeTitle) nativeTitles++;
       if (nativeDescription) nativeDescriptions++;
