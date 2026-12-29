@@ -5,8 +5,7 @@ LEXICAL body=true meta=title,description,naid,level,group,localIdentifier,contro
 LABEL name="National Archives Catalog" region=US language=en \
   description="Find U.S. National Archives records by person, place, agency, record group or archival identifier. Search descriptions and available transcriptions."
 
-# NARA's dated descriptions and authority ZIPs are available at
-# https://www.archives.gov/developer/national-archives-catalog-dataset
+# Source update frequency — Twice a year ([NARA bulk catalog](https://www.archives.gov/developer/national-archives-catalog-dataset))
 # Use the catalog NAID URL. Require unrestricted access and use for
 # series, file units and items. Match authority variants by NAID and eligible
 # transcriptions by object ID. Use titles and scope notes, falling back to
