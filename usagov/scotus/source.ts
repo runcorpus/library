@@ -149,6 +149,20 @@ async function read(url: string) {
   return new TextDecoder().decode(result.bytes);
 }
 
+// An HTTP 200 can contain a different term. Recheck with a term-specific
+// query before using either the navigation links or the rows on that page.
+async function termPage(prefix: string, key: string) {
+  const year = "20" + key;
+  const url = prefix + key;
+  for (const suffix of ["", "?term=" + year, "?term=" + key]) {
+    const html = await read(url + suffix);
+    const actual = html.match(/\bTerm Year:\s*(\d{4})\b/)?.[1];
+    if (actual === year) return html;
+    console.error("Unexpected term", url + suffix, "expected", year, "received", actual ?? "no heading");
+  }
+  throw new Error("Unexpected term after retries at " + url);
+}
+
 export async function inventory() {
   const volumes = reports(await read(court + "/opinions/USReports.aspx"));
   const files = new Map(volumes.map(v => [v.url, v]));
@@ -162,12 +176,14 @@ export async function inventory() {
     ["opinions/relatingtoorders", "Opinion relating to an order", 2018],
   ] as const) {
     const prefix = court + "/" + path + "/";
-    const latest = await read(prefix + current);
+    const latest = await termPage(prefix, current);
     const terms = [...latest.matchAll(/hypTyear"[^>]*href="(\d\d)">(\d{4})</g)];
-    if (terms.length < Number("20" + current) - first + 1) throw new Error("Missing term links " + path);
+    for (let year = first; year <= Number("20" + current); year++) {
+      if (!terms.some(([, , term]) => term === String(year))) throw new Error("Missing term " + year + " " + path);
+    }
     for (const [, key, term] of terms) {
-      const html = key === current ? latest : await read(prefix + key);
-      if (!html.includes("Term Year: " + term)) throw new Error("Unexpected term " + path + "/" + key);
+      if ("20" + key !== term) throw new Error("Unexpected term link " + path + "/" + key);
+      const html = key === current ? latest : await termPage(prefix, key);
       if (type !== "Orders") opinions(html, type, term, files);
       else for (const file of orders(html, term)) {
         if (files.has(file.url)) throw new Error("Duplicate order " + file.url);
