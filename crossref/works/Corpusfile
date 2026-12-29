@@ -9,8 +9,10 @@ LABEL name="Crossref Works" \
 # One normalized DOI URL per work. Store citation metadata and update links,
 # omitting abstracts and full text. Fill missing titles from the work type,
 # venue and DOI, and descriptions from authors and publication details.
-# Oversized reference arrays use references_brotli_base64 (Base64 of
-# Brotli-compressed UTF-8 JSON). Decode to recover the ordered array.
+# Oversized references use Base64 of Brotli-compressed UTF-8 JSON.
+# references_brotli_base64 decodes to the original ordered array.
+# references_columns_brotli_base64 decodes to parallel field arrays.
+# Read each index as a citation, omitting empty strings (absent fields).
 # Validate each gzip in manifest order. Flush every 20 completed files.
 # On restart, replay only the unfinished group. Final stop seals the rest.
 # Use a fresh base for any other release. No live updates.

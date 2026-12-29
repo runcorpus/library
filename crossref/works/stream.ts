@@ -181,9 +181,15 @@ export function document(work: Row) {
   return { record: { url, meta }, nativeTitle: Boolean(native), nativeDescription: chosen === 0 };
 }
 
+function compressedJson(value: unknown) {
+  return brotliCompressSync(Buffer.from(JSON.stringify(value)), {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+  }).toString("base64");
+}
+
 // V1 admits at most 1 MiB of metadata. References are stored but not
 // indexed. For unusually large bibliographies store the same allowlisted
-// array as UTF-8 JSON, compressed with Brotli and encoded as Base64.
+// data as UTF-8 JSON, compressed with Brotli and encoded as Base64.
 export function serialize(record: ReturnType<typeof document>["record"]) {
   const json = JSON.stringify(record);
   const max = 1024 * 1024;
@@ -191,12 +197,17 @@ export function serialize(record: ReturnType<typeof document>["record"]) {
   const { references, ...rest } = record.meta;
   if (Buffer.byteLength(JSON.stringify(record.meta)) <= max) return json;
   if (references?.length) {
-    const compressed = brotliCompressSync(Buffer.from(JSON.stringify(references)), {
-      params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
-    });
-    const meta = { ...rest, references_brotli_base64: compressed.toString("base64") };
+    const meta = { ...rest, references_brotli_base64: compressedJson(references) };
     if (Buffer.byteLength(JSON.stringify(meta)) <= max)
       return JSON.stringify({ url: record.url, meta });
+
+    // Group like fields for better compression. fields() discards empty
+    // strings, so they unambiguously represent absent values here.
+    const keys = new Set(references.flatMap(r => Object.keys(r)));
+    const columns = Object.fromEntries(Array.from(keys, k => [k, references.map(r => r[k] ?? "")]));
+    const columnar = { ...rest, references_columns_brotli_base64: compressedJson(columns) };
+    if (Buffer.byteLength(JSON.stringify(columnar)) <= max)
+      return JSON.stringify({ url: record.url, meta: columnar });
   }
   throw Error(`Metadata exceeds 1 MiB for ${record.meta.doi} after lossless compression`);
 }
