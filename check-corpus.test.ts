@@ -2,12 +2,12 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkCollection, codePointLength, formatCorpusCard, generateCorpusCard } from "./check-collection";
+import { checkCollection, codePointLength, formatCorpusCard, generateCorpusCard } from "./check-corpus";
 
 const tempDirs: string[] = [];
 
 function makeCollection(org: string, name: string): string {
-  const root = mkdtempSync(join(tmpdir(), "check-collection-test-"));
+  const root = mkdtempSync(join(tmpdir(), "check-corpus-test-"));
   tempDirs.push(root);
   const dir = join(root, org, name);
   mkdirSync(dir, { recursive: true });
@@ -20,7 +20,7 @@ afterEach(() => {
   }
 });
 
-describe("check-collection", () => {
+describe("check-corpus", () => {
   test("passes on a clean INGEST collection with valid frontmatter, Corpusfile, and README", () => {
     const dir = makeCollection("example", "clean");
     mkdirSync(join(dir, "pages"), { recursive: true });

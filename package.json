@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check:corpus": "bun scripts/check-collection.ts",
-    "check:collection": "bun scripts/check-collection.ts",
+    "check:corpus": "bun ./check-corpus.ts",
+    "check:collection": "bun ./check-corpus.ts",
     "typecheck": "bun run --workspaces --if-present typecheck",
     "test": "bun run --workspaces --if-present test"
   },
