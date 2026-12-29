@@ -11,9 +11,10 @@ LABEL name="U.S. Supreme Court Opinions and Orders" region=US language=en \
 # List entries link to the complete list. Preserve report pages and separate
 # writings. Derive previews from captions, citations, dates and dispositions.
 # Resume at the last complete batch of releases or report volume part in an
-# unchanged inventory. Follow all listing changes and retire missing URLs daily.
-# Revalidate current-term PDFs daily and older PDFs on Sundays (UTC).
-# SCOTUS_RECHECK=current repeats the daily check. Use all to include history
+# unchanged inventory. Each manual run follows listing changes and retires
+# missing URLs. Check current-term PDFs once per day when run, and include
+# older PDFs on Sunday runs (UTC). Use SCOTUS_RECHECK=current to repeat
+# the check on the same day, SCOTUS_RECHECK=all to include history,
 # or comma-separated PDF URLs to force fresh reads of specific files.
 #
 # Example document (body shortened)
