@@ -5,6 +5,7 @@
   "scripts": {
     "build": "corpus build --resume -t openlibrary/books:latest",
     "push": "corpus push openlibrary/books:latest --readme README.md",
+    "search:works": "bun search-works.ts",
     "typecheck": "bun check"
   },
   "dependencies": {

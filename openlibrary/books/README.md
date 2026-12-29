@@ -13,6 +13,9 @@ An edition can be distinguished by its ISBN, publisher, language, publication
 date or edition statement. Links lead to the original catalog entries and,
 where available, to Internet Archive items.
 
+For popular titles, several results can be editions of the same work.
+Follow the work links to tell which editions belong together.
+
 Coverage varies. Some entries lack a title, a named author or a connection to
 a work. Catalog identifiers help distinguish these incomplete entries. The
 collection covers bibliographic information only and excludes scanned pages
