@@ -27,6 +27,17 @@
         "typescript": "^7.0.2",
       },
     },
+    "bhl/literature": {
+      "name": "@library/bhl-literature",
+      "dependencies": {
+        "entities": "^7.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "catalogueoflife/species": {
       "name": "@library/catalogueoflife-species",
       "dependencies": {
@@ -280,6 +291,8 @@
     },
   },
   "packages": {
+    "@library/bhl-literature": ["@library/bhl-literature@workspace:bhl/literature"],
+
     "@library/catalogueoflife-species": ["@library/catalogueoflife-species@workspace:catalogueoflife/species"],
 
     "@library/crossref-works": ["@library/crossref-works@workspace:crossref/works"],
