@@ -1,8 +1,6 @@
 name: dblp/publications
 
 on:
-  schedule:
-    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +13,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -30,14 +28,10 @@ jobs:
       - uses: ./.github/actions/prepare-collection
         with:
           directory: dblp/publications
-      - if: github.event_name == 'schedule'
-        run: bun run typecheck
       - name: Publish only a newer monthly release
         run: bun run refresh
-      # A no-change refresh never pushes. Manual runs also check that
-      # Corpus will grant this workflow permission for the next release.
+      # Check publishing access even when the release is unchanged.
       - name: Verify publishing permission without uploading
-        if: github.event_name == 'workflow_dispatch'
         run: |
           bun - <<'JS'
           const login = "https://login.runcorpus.com";
