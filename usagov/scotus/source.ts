@@ -223,7 +223,10 @@ export async function inventory() {
     }
   }
   opinions(await read(court + "/opinions/in-chambers.aspx"), "In-chambers opinion", "", files);
-  return [...files.values()].sort((a, b) => Number(!!a.volume) - Number(!!b.volume));
+  return {
+    currentTerm: "20" + current,
+    files: [...files.values()].sort((a, b) => Number(!!a.volume) - Number(!!b.volume)),
+  };
 }
 
 async function run(cmd: string[]) {
