@@ -1,6 +1,9 @@
 import { clean, type Entry, type Fields } from "./documents";
 import { plain, type Case, type Source } from "./source";
 
+// The typesetter uses private-use characters for two common ligatures.
+export const ligatures = (s: string) => s.replaceAll("\ue405", "fi").replaceAll("\ue406", "fl");
+
 const authors: Record<string, string> = {
   A: "Alito", AB: "Barrett", AK: "Kennedy", B: "Breyer", BK: "Kavanaugh", EK: "Kagan",
   G: "Ginsburg", KJ: "Jackson", NG: "Gorsuch", R: "Roberts", SS: "Sotomayor", T: "Thomas",
@@ -135,5 +138,5 @@ export function opinionEntries(file: Source, pages: string[]) {
   const item = file.cases[0];
   const fields = caseFields(item);
   fields.edition = item.original ? "Revision comparison" : /PRELIMINARY PRINT/i.test(pages[0]) ? "Preliminary print" : "Slip opinion";
-  return uniquePages(opinion(file, fields, pages.join("\f"), 1, item.holding));
+  return uniquePages(opinion(file, fields, ligatures(pages.join("\f")), 1, item.holding));
 }

@@ -1,5 +1,6 @@
+import { orderEntries } from "./orders";
 import { court, dates, download, inventory, pages, type Source } from "./source";
-import { document, orderEntries, type Entry } from "./documents";
+import { document, type Entry } from "./documents";
 
 const emit = (row: unknown) => Bun.stdout.write(JSON.stringify(row) + "\n");
 const hash = (items: unknown) => Bun.SHA256.hash(JSON.stringify(items), "hex");

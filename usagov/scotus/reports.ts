@@ -1,5 +1,5 @@
 import { clean, type Entry, type Fields } from "./documents";
-import { byline, caseFields, opinion, uniquePages } from "./opinions";
+import { byline, caseFields, ligatures, opinion, uniquePages } from "./opinions";
 import { catalogCases, earlyCases, isoDate, locate, pagination, type Marker } from "./pagination";
 import { plain, type Case, type Source } from "./source";
 
@@ -13,14 +13,18 @@ function headerDocket(s: string) {
   return asDocket(match?.[1]);
 }
 
-function fieldsFor(volume: number, mark: Marker, body: string): Fields {
+function fieldsFor(file: Source, mark: Marker, body: string): Fields {
   if (mark.item) return caseFields(mark.item);
+  const volume = file.volume!;
   const head = plain(body.slice(0, 1400));
   const delivered = byline(plain(body.slice(0, 16000)));
   const decision = head.match(/\bDecided\s+([a-z. ]+\d{1,2},?\s*\d{4})/i)?.[1];
+  const term = head.slice(0, 250).match(/\bTERM,?\s+(\d{4})\b/)?.[1];
+  const years = file.term.match(/\d{4}/g) ?? [];
   return {
     parties: mark.parties, citation: cite(volume, mark.number),
-    date: decision && isoDate(decision) || mark.date,
+    ...(term && years[0] && term >= years[0] && term <= years.at(-1)! ? { term } : {}),
+    date: mark.date || (decision && isoDate(decision)),
     docket: volume >= 90 ? headerDocket(head) : undefined,
     type: /\bPer Curiam[.:]/i.test(head) ? "Per curiam opinion" : "Reported decision",
     author: delivered,
@@ -32,7 +36,7 @@ function endMatter(page: string) {
 }
 
 const printedDocket = /^N\s*[o0]s?\s*\.\s*((?:[A-Z]-?)?\d{1,5}(?:\s*[-–—]\s*\d{1,5}|[A-Z]\d{1,5}|,\s*(?:Orig|Misc|Mise))?(?:\s*\(\d+[-–A-Z]\d+\))?)\.(?:\s|$)/i;
-const orderSection = /^(?:ORDERS(?: FOR| OF|$| \d)|DECISIONS PER CURIAM|MEMORANDUM (?:DECISIONS|CASES)|CASES DISPOSED OF|MISCELLANEOUS ORDERS|PER CURIAM DECISIONS)/;
+const orderSection = /^(?:ORDERS(?: FOR| FROM| OF|$| \d)|MEMORANDUM (?:DECISIONS|CASES)|CASES DISPOSED OF|MISCELLANEOUS ORDERS|PER CURIAM DECISIONS)|(?:OPINIONS|DECISIONS) PER CURIAM|DECISIONS ON PETITIONS FOR WRITS OF CERTIORARI/;
 
 function ordersStart(pages: string[], from: number) {
   return pages.findIndex((page, i) => {
@@ -45,7 +49,7 @@ function ordersStart(pages: string[], from: number) {
 
 function caption(s: string) {
   const text = plain(clean(s.slice(0, 520))).replace(printedDocket, "");
-  const name = text.split(/(?:\.\s+|;\s+)(?=C\. ?A\.|District Court|United States Court|U\. ?S\. (?:Dist|Sup)|Sup(?:reme)?\.? C|Court of|Ct\.|App\.|Cir\.|On (?:petition|appeal|motion)|Certiorari|Per Curiam|Report(?:ed)? below|Motion|Petition|Application|Appeal|Writ of|Justice |Order |Judgment|Mandamus|In forma|The |Solicitor|Attorney|No\.|[A-Za-z]+ \d+, *\d{4})/i)[0];
+  const name = text.split(/(?:\.\s+|;\s+)(?=C\. ?A\.|District Court|United States Court|U\. ?S\. (?:Dist|Sup)|Sup(?:reme)?\.? C|Court of|Ct\.|App\.|Cir\.|On (?:petition|appeal|motion)|Certiorari|Per Curiam|Report(?:ed)? below|Motion|Petition|Application|Appeal|(?:In )?Error to|Writ of|Justice |Order |Judgment|Mandamus|In forma|The |Solicitor|Attorney|No\.|[A-Za-z]+ \d+, *\d{4})/i)[0];
   const title = plain(name.replace(/\s+\./g, ".").replace(/\bv\s+\./gi, "v.").replace(/[;.]+$/, ""));
   return title && title.length < 205 && /\p{L}{2}/u.test(title) ? title : undefined;
 }
@@ -55,7 +59,10 @@ function reportedOrders(file: Source, pages: string[], numbers: (number | undefi
   const note = plain(pages[start].slice(0, 500));
   const firstPage = note.match(/(?:purposely numbered|begin with page) (\d+)/i)?.[1] ??
     plain(pages[0]).match(/PRELIMINARY PRINT[–—-]ORDERS .+? Pages (\d+)/i)?.[1];
-  if (/^Reporter['’]s Note/i.test(note)) start++;
+  if (/^Reporter['’]s Note/i.test(note)) {
+    start++;
+    while (start < end && !/\p{L}{3}/u.test(pages[start])) start++;
+  }
   let date: string | undefined;
   let docket: string | undefined;
   let page = start;
@@ -69,8 +76,10 @@ function reportedOrders(file: Source, pages: string[], numbers: (number | undefi
     const lines = body.split("\n");
     const row = lines.slice(Math.max(0, lines.findIndex(l => printedDocket.test(l)))).join("\n");
     const parties = docket && caption(row);
-    const inline = file.volume! <= 340 && plain(row.slice(0, 425)).match(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, *\d{4}/i);
-    const issued = inline ? isoDate(inline[0]) : date;
+    const head = plain(row.slice(0, 650));
+    const inline = file.volume! <= 340 && head.match(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, *\d{4}/i);
+    const decided = head.match(/\bDecided\s+([a-z. ]+\d{1,2},?\s*\d{4})/i);
+    const issued = (decided && isoDate(decided[1])) || (inline ? isoDate(inline[0]) : date);
     const type = /\bPer Curiam[.:]/i.test(body.slice(0, 550)) ? "Per curiam opinion" : "Reported order";
     const title = parties || (docket ? "Supreme Court order in No. " + docket : "Supreme Court orders") +
       " — " + (citation ?? "Volume " + file.volume + ", PDF page " + (page + 1));
@@ -84,7 +93,7 @@ function reportedOrders(file: Source, pages: string[], numbers: (number | undefi
     const lines = clean(pages[i]).split("\n");
     if (!docket) page = i;
     for (const line of lines) {
-      const when = line.match(/^[A-Za-z]{3,9}\.?\s+\d{1,2},\s*\d{4}\.?$/);
+      const when = line.match(/^[A-Za-z]{3,9}\.?\s+\d{1,2},\s*\d{4}[.*]?$/);
       const match = line.match(printedDocket);
       if (when && isoDate(line) && isoDate(line) !== date) {
         if (docket) flush();
@@ -141,7 +150,7 @@ function linkOrderOpinions(file: Source, pages: string[], records: Entry[]) {
 export function reportEntries(file: Source, pages: string[], guide: string[], xml?: string, related: Case[] = []) {
   const v = file.volume!;
   // Some born-digital volumes repeat typesetter job codes above every page.
-  pages = pages.map(p => p.replace(/^\s*\d{3}\S+\s+\d\d-\d\d-\d\d\s+[\d:]+[^\n]*\n/, ""));
+  pages = pages.map(p => ligatures(p).replace(/^\s*\d{3}\S+\s+\d\d-\d\d-\d\d\s+[\d:]+[^\n]*\n/, ""));
   const numbers = pagination(pages, v <= 107);
   const listed = file.cases.filter(item => !isOrder(item));
   const range = plain(pages[0]).match(/Pages (\d+)[–-](\d+);/);
@@ -193,7 +202,7 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
     const to = groups[i + 1]?.[0] ?? limit;
     const body = pages.slice(from, to).join("\f");
     const [first] = group;
-    const fields = fieldsFor(v, first.marker, body);
+    const fields = fieldsFor(file, first.marker, body);
     if (group.length > 1) {
       fields.parties = group.map(x => x.marker.parties).join(" · ");
       fields.citation = [...new Set(group.map(x => cite(v, x.marker.number)))].join(" · ");
@@ -225,7 +234,7 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
       const from = chambers + mark.number - offset;
       const to = chamberCases[i + 1] ? chambers + chamberCases[i + 1].number - offset : stop;
       const body = pages.slice(from, to).join("\f");
-      const fields = fieldsFor(v, mark, body);
+      const fields = fieldsFor(file, mark, body);
       if (!mark.number) fields.citation = undefined;
       entries.push(...opinion(file, { ...fields, type: "In-chambers opinion",
         page: String(from + 1), edition: file.type }, body, from + 1));

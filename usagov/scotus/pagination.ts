@@ -13,7 +13,7 @@ export function isoDate(s: string) {
   const m = s.match(/\b([a-z]{3,})\.? *,?\s*(\d{1,2})\s*,?\s*((?:17|18|19|20)\d\d)\b/i);
   if (!m) return;
   const month = months.indexOf(m[1].slice(0, 3).toLowerCase()) + 1;
-  if (!month || Number(m[2]) < 1 || Number(m[2]) > 31) return;
+  if (!month || Number(m[2]) < 1 || Number(m[2]) > new Date(Date.UTC(+m[3], month, 0)).getUTCDate()) return;
   return m[3] + "-" + String(month).padStart(2, "0") + "-" + m[2].padStart(2, "0");
 }
 
