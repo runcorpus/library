@@ -36,10 +36,11 @@ export function orderEntries(file: Source, pages: string[]): Entry[] {
   );
   const number = bylineBlock.match(/\bNo\.\s*(\d+[-–A-Z]\d+)/);
   if (statement && number) {
-    const [, author, parties] = statement;
+    const [, credit, parties] = statement;
+    const author = credit.replace(/, J\./g, "").replace(/\b[A-Z][A-Z]+\b/g, s => s[0] + s.slice(1).toLowerCase());
     const docket = number[1].replace("–", "-");
     return [{ title: parties, nativeTitle: true,
-      description: "Statement of " + author + " · No. " + docket + " · " + file.date,
+      description: "Statement of " + credit + " · No. " + docket + " · " + file.date,
       fields: { type: "Statement", docket, parties, author, series: file.type }, text }];
   }
   const rows: Entry[] = [];

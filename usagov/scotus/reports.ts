@@ -50,14 +50,17 @@ function fieldsFor(file: Source, mark: Marker, body: string): Fields {
   if (mark.item) return caseFields(mark.item);
   const volume = file.volume!;
   const head = plain(body.slice(0, 1400));
-  const delivered = byline(plain(body.slice(0, 16000)));
+  const delivered = byline(file, plain(body.slice(0, 16000)));
   const decision = head.match(/\bDecided\s+([a-z. ]+\d{1,2},?\s*\d{4})/i)?.[1];
   const term = head.slice(0, 250).match(/\bTERM,?\s+(\d{4})\b/)?.[1];
   const years = file.term.match(/\d{4}/g) ?? [];
   return {
     parties: mark.parties, citation: cite(volume, mark.number),
     ...(term && years[0] && term >= years[0] && term <= years.at(-1)! ? { term } : {}),
-    date: reportDate(file, mark.date) ?? reportDate(file, decision && isoDate(decision)),
+    // Check apparent year-only defaults against the Court's printed date
+    // (Perry v. Leeke, 488 U.S. 272, was decided January 10).
+    date: (mark.date?.endsWith("-01-01") ? undefined : reportDate(file, mark.date)) ??
+      reportDate(file, decision && isoDate(decision)),
     docket: volume >= 90 ? headerDocket(head) : undefined,
     type: /\bPer Curiam[.:]/i.test(head) ? "Per curiam opinion" : "Reported decision",
     author: delivered,
