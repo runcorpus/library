@@ -17,6 +17,8 @@ LABEL name="Crossref Works" \
 # identifiers and citation headings, excluding abstract continuations.
 # In oversized author lists, affiliation_from is the 1-based position
 # of the first author with the identical ordered affiliation list.
+# For repeated DOIs, the last row in manifest order replaces earlier rows.
+# Source counters include every row, including those replaced.
 # Validate each gzip in manifest order. Flush every 20 completed files.
 # On restart, replay only the unfinished group. Final stop seals the rest.
 # Use a fresh base for any other release. No live updates.

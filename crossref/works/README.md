@@ -25,4 +25,5 @@ retraction information from Retraction Watch. This edition stays fixed at
 the annual release. Later deposits and corrections are outside its scope.
 
 [Crossref’s release announcement](https://www.crossref.org/blog/2026-public-data-file-now-available/)
-describes the sources and reuse terms for the metadata.
+describes how it assembled the file. Its [metadata reuse guidance](https://www.crossref.org/documentation/retrieve-metadata/)
+distinguishes bibliographic facts from Crossref’s own data and third-party contributions.
