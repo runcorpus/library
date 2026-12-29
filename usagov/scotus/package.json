@@ -1,0 +1,19 @@
+{
+  "name": "@library/usagov-scotus",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t usagov/scotus:latest",
+    "rebuild": "corpus build -t usagov/scotus:latest",
+    "push": "corpus push usagov/scotus:latest --readme",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "entities": "^7.0.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}
