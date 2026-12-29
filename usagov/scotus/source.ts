@@ -147,7 +147,15 @@ export async function download(url: string, modified?: string) {
 async function read(url: string) {
   const result = (await download(url))!;
   console.error("Index", url, result.bytes.length);
-  return new TextDecoder().decode(result.bytes);
+  // Some Court servers wrap the same PDF and page in their viewer. Unwrap
+  // local links before counting them and validating each PDF with pdf().
+  const html = new TextDecoder().decode(result.bytes);
+  return html.replace(/(href=['"])\/pdfviewer\/viewer\.html\?file=([^'"]*)/gi, (_, href, path) => {
+    if (!/^\/(?:opinions|orders|pdfs)\/[^?&#]+\.pdf(?:#page=\d+)?$/i.test(path)) {
+      throw new Error("Unexpected PDF viewer target " + path);
+    }
+    return href + path;
+  });
 }
 
 function openingDay(year: number) {
