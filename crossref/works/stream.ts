@@ -136,14 +136,22 @@ function annotatedReference(row: Row) {
   const ref = fields(row, citation);
   const text = ref.unstructured ?? "";
   delete ref.unstructured;
-  const link = text.match(/https?:\/\/(?:dx\.)?doi\.org\/10\.\d+\/[^\s,]+/i);
+  const link = text.match(/https?:\/\/(?:dx\.)?doi\.org\/10\.\d+\/[^\s,]+/i)
+    ?? text.match(/https?:\/\/\S+?(?=,? |$)/i);
   const pmc = text.match(/\bPMC\d+\b/);
   const arxiv = text.match(/\barXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?\b/i);
-  const heading = text.match(/^([\p{L}][^()]+) \((\d{4})\) (.{1,512}?)[.?!](?: |$)/u);
+  const heading = text.match(/^\p{L}[^()]+ \(\d{4}\) .{1,512}?[.?!](?: |$)/u);
   if (link) ref.url = link[0];
   if (pmc) ref.pmc = pmc[0];
   if (arxiv) ref.arxiv = arxiv[0];
   if (heading) ref.citation = heading[0].trim();
+  else if (/^ref\d+$/.test(String(row.key))) {
+    // Undated citations can end with a language, date or resource URL.
+    const prefix = text.split(/(?<=[.?!]) (?=\d{4}\b|[a-z]{2,3}(?:,|$)|https?:\/\/)/, 1)[0];
+    const title = prefix.match(/^.{1,512}?[.?!](?: |$)/u);
+    if (prefix !== text && prefix.length <= 512) ref.citation = prefix;
+    else if (title) ref.citation = title[0].trim();
+  }
   return { ...fields(row, ["key"]), ...ref };
 }
 
