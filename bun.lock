@@ -90,6 +90,18 @@
         "typescript": "^7.0.2",
       },
     },
+    "inaturalist/taxa": {
+      "name": "@library/inaturalist-taxa",
+      "dependencies": {
+        "csv-parse": "^6.1.0",
+        "parse5": "8.1.0",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "musicbrainz/albums": {
       "name": "@library/musicbrainz-albums",
       "devDependencies": {
@@ -262,6 +274,8 @@
 
     "@library/helloworld": ["@library/helloworld@workspace:_/helloworld"],
 
+    "@library/inaturalist-taxa": ["@library/inaturalist-taxa@workspace:inaturalist/taxa"],
+
     "@library/index": ["@library/index@workspace:_/index"],
 
     "@library/musicbrainz-albums": ["@library/musicbrainz-albums@workspace:musicbrainz/albums"],
@@ -347,6 +361,8 @@
     "anynum": ["anynum@1.0.1", "", {}, "sha512-N6//FLET/tXYNM/F6ABca1oH6fWB+KlTt909Le28WMDBk8oaT4vY17DCrwg2MvmuqUKt3Ni4N5dGJ/EoBgcO6A=="],
 
     "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
+
+    "csv-parse": ["csv-parse@6.2.1", "", {}, "sha512-LRLMV+UCyfMokp8Wb411duBf1gaBKJfOfBWU9eHMJ+b+cJYZsNu3AFmjJf3+yPGd59Exz1TsMjaSFyxnYB9+IQ=="],
 
     "entities": ["entities@7.0.1", "", {}, "sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA=="],
 
