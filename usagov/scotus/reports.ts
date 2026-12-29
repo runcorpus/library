@@ -8,6 +8,30 @@ const numberOf = (c: Case) => Number(c.citation?.split(" ").at(-1));
 const isOrder = (item: Case) => item.type === "Opinion relating to an order";
 const asDocket = (s?: string) => s?.replace(/[—–−]/g, "-").replace(/\s*-\s*/g, "-").replace(/\s*,\s*/, ", ");
 
+// The GPO index interleaves rule appendices with opinions in these releases.
+// Keep the Court's promulgation orders and statements separately from the
+// revised rule books. Coordinates are the physical PDF page and printed folio.
+type Supplement = [number, number, number, string, string, string?];
+const supplements: Record<number, { leaves: number; from: number; entries: Supplement[] }> = {
+  346: { leaves: 931, from: 813, entries: [
+    [813, 814, 941, "Amendment to Federal Rule of Criminal Procedure 37", "1954-04-12"],
+    [817, 819, 945, "Order adopting revised Rules of the Supreme Court", "1954-04-12"],
+  ] },
+  404: { leaves: 1080, from: 984, entries: [
+    [984, 984, 1066, "Amendments of Rules 16 and 24 of the Supreme Court", "1971-11-22"],
+  ] },
+  409: { leaves: 1187, from: 1078, entries: [
+    [1078, 1080, 1132, "Statement on the proposed Federal Rules of Evidence", "", "Douglas"],
+  ] },
+  445: { leaves: 989, from: 877, entries: [
+    [878, 878, 976, "Order prescribing rules for misdemeanor trials before United States magistrates", "1980-04-14"],
+    [886, 886, 984, "Order adopting amendments to the Rules of the Supreme Court", "1980-04-14"],
+  ] },
+  446: { leaves: 995, from: 931, entries: [
+    [933, 937, 997, "Amendments to the Federal Rules of Civil Procedure", "1980-04-29"],
+  ] },
+};
+
 function headerDocket(s: string) {
   const match = s.match(/\bNos?\.\s*(\d{1,5}(?:\s*[-–—]\s*\d{1,6}|[A-Z]\d{1,5}|,\s*(?:Orig|Misc)\.?)?)(?=[.,\s*])/i);
   return asDocket(match?.[1]);
@@ -157,7 +181,10 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
   if (range) listed.push(...related.filter(c => numberOf(c) >= +range[1] && numberOf(c) <= +range[2]));
   const marks = v <= 107 ? earlyCases(guide, v) : xml ? catalogCases(xml, v) :
     listed.map(item => ({ number: numberOf(item), parties: item.parties, item }));
-  const opening = pages.findIndex(p => /^(?:[OC]ASES (?:ADJUDGED|DETERMINED|ARGUED)|THE DECISIONS OF THE SUPREME COURT)/.test(plain(p.slice(0, 150))));
+  // A volume spanning terms can repeat this heading hundreds of pages
+  // later. Check the printed folio before using it to locate page one.
+  const opening = pages.findIndex((p, i) => Math.abs((numbers[i] ?? 1) - 1) < 5 &&
+    /^(?:[OC]ASES (?:AD\.?JUDGED|DETERMINED|ARGUED)|THE DECISIONS OF THE SUPREME COURT)/.test(plain(p.slice(0, 150))));
   const first = opening >= 0 && v < 586 ? opening : undefined;
   // Individual Justices' opinions in the bound volumes can start at 1201
   // or 1301 after the orders, sometimes with only a single numbered page.
@@ -182,7 +209,11 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
   const back = pages.findIndex((p, i) => i > Math.max(last, orders) && (endMatter(p) ||
     (v <= 4 && /(?:SUPREME COURT OF PENNSYLVANIA|HIGH COURT OF ERRORS AND APPEALS OF PENNSYLVANIA)/.test(plain(p.slice(0, 150)))) ||
     i === chambers));
-  const end = back < 0 ? pages.length : back;
+  // In these scans a rulemaking section intervenes between orders and the
+  // index or in-chambers cases. Its first page can have no legible heading.
+  const supplement = supplements[v];
+  // 307 U.S. 661 reproduces argument summaries for Hague (p. 496).
+  const end = supplement ? supplement.from - 1 : v === 307 ? 726 : back < 0 ? pages.length : back;
   const limit = orders < 0 ? end : orders;
   const entries: Entry[] = [];
   if (v === 2) {
@@ -202,6 +233,17 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
     const to = groups[i + 1]?.[0] ?? limit;
     const body = pages.slice(from, to).join("\f");
     const [first] = group;
+    // Some terms have a second run of docket entries between sets of
+    // signed cases. GPO assigns a page reference to each category.
+    const heading = first.marker.parties;
+    if ((v === 154 && heading === "Summary Statement") || (v === 320 && heading === "Statement")) continue;
+    if (heading === "Cases Not Otherwise Reported" || (v === 358 && heading === "Orders") ||
+        (v === 320 && heading.startsWith("Decisions "))) {
+      const items = reportedOrders(file, pages, numbers, from, to);
+      if (!items.length) throw new Error("Missing docket section " + v + " " + from);
+      entries.push(...items);
+      continue;
+    }
     const fields = fieldsFor(file, first.marker, body);
     if (group.length > 1) {
       fields.parties = group.map(x => x.marker.parties).join(" · ");
@@ -224,6 +266,29 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
     entries.push(...items);
   } else if (file.cases.some(isOrder)) {
     throw new Error("Missing orders in " + file.url);
+  }
+  if (supplement) {
+    if (pages.length !== supplement.leaves || orders < 0 || orders >= end) throw new Error("Check rule pages " + v);
+    for (const [start, stop, number, title, date, author] of supplement.entries) {
+      const type = author ? "Statement" : "Rulemaking order";
+      const citation = cite(v, number);
+      const text = pages.slice(start - 1, stop).join("\f");
+      const writing = v === 446 ? { author: "Powell", type: "Dissent", at: text.search(/Mr\s*\.\s+Justice\s+Powell/i) } :
+        v === 346 && number === 945 ? { author: "Black", type: "Statement", at: text.search(/M[rU]\.\s+Justice\s+Black/i) } : undefined;
+      if (writing && writing.at < 0) throw new Error("Missing " + writing.author + " writing at " + citation);
+      entries.push({ title, fragment: "page=" + start,
+        fields: { type, author, citation, date: date || undefined, page: String(start), edition: file.type },
+        description: [author ? "Justice " + author : type, citation, date].filter(Boolean).join(" · "),
+        text: text.slice(0, writing?.at) });
+      if (writing) {
+        const page = start + text.slice(0, writing.at).split("\f").length - 1;
+        entries.push({ title: title + " — " + writing.type.toLowerCase() + " by Justice " + writing.author,
+          fragment: "page=" + page, text: text.slice(writing.at),
+          fields: { type: writing.type, author: writing.author, citation, date, page: String(page),
+            edition: file.type, opinion: file.url + "#page=" + start },
+          description: "Separate writing on a rulemaking order · " + citation + " · " + date });
+      }
+    }
   }
   if (chambers >= 0) {
     const index = pages.findIndex((p, i) => i > chambers && endMatter(p));

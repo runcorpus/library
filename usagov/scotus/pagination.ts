@@ -50,6 +50,17 @@ export function catalogCases(xml: string, volume: number) {
     if (!row.includes("<granuleClass>CASE</granuleClass>")) continue;
     const title = plain(decodeXML(row.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? ""));
     if (volume === 461 && title === "Erratum (Lind 461) ii (1982)") continue;
+    // The CASE granules also index parts of other opinions and entire
+    // sections of orders. They cannot delimit individual merits decisions.
+    if (/^Appendix(?: [AB])? to Opinion of the Court/i.test(title) ||
+        (volume === 446 && /^(?:Amendments to|Letter of Transmittal|Supreme Court of the United States,)/.test(title)) ||
+        (volume === 445 && /^Rules Of Procedure/.test(title)) ||
+        (volume === 409 && /^(?:Orders,|Reporter.s Note,)/.test(title)) ||
+        (volume === 404 && /^(?:Orders from|Amendments of Rules)/.test(title)) ||
+        (volume === 330 && /^Rehearing (?:Granted|Denied),/.test(title)) ||
+        (volume === 307 && title.startsWith("Hague v. C.I.O., 307 U.S. 496, 307 U.S. 661")) ||
+        ([118, 141].includes(volume) && /^Cases Adjudged,/.test(title)) ||
+        ([267, 289].includes(volume) && /^Decisions Per Curiam,/.test(title))) continue;
     const citation = title.match(/,?\s+\d{1,3}\s+U\.\s*S\.\s+(\d+).*$/i);
     const parties = plain(title.slice(0, citation?.index));
     const number = parseInt(row.match(/<reportNumber>([^<]+)/)?.[1] ?? citation?.[1] ?? "");

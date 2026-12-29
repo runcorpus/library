@@ -8,12 +8,12 @@ export function orderEntries(file: Source, pages: string[]): Entry[] {
   const text = pages.join("\n");
   if (file.type.startsWith("Rules of ")) {
     const order = pages.find(p => /\bORDERED\b/i.test(p) && /(?:SUPREME COURT|amend)/i.test(p));
-    if (!order) console.error("Review rule order", file.url);
+    if (!order) throw new Error("Review rule order " + file.url);
     return [{ title: file.type, nativeTitle: true, description: "Supreme Court order of " + file.date +
-      " transmitting amendments to Congress.", fields: { type: "Rulemaking order" }, text: order ?? text }];
+      " transmitting amendments to Congress.", fields: { type: "Rulemaking order" }, text: order }];
   }
   const volume = text.match(/ORDER LIST:\s*(\d+)\s*U\.\s*S\./i)?.[1];
-  const bylineBlock = plain(clean(text.slice(0, 1500))).replace(/_+/g, "").replace(/\s+/g, " ");
+  const bylineBlock = plain(clean(text.slice(0, 1500)).replace(/([A-Z])-\n(?=[A-Z])/g, "$1").replace(/_+/g, ""));
   const application = bylineBlock.match(
     /SUPREME COURT OF THE UNITED STATES No\. (\d+[-–A-Z]\d+) (.+?) ON (?:APPLICATION|PETITION|WRIT|APPEAL)\b/,
   );
@@ -83,13 +83,14 @@ export function orderEntries(file: Source, pages: string[]): Entry[] {
     }
   }
   flush();
+  const business = !rows.length && plain(text.slice(0, 1200)).match(/\b\d{4} ORDER (.+)/i)?.[1];
   if (!rows.length) console.error("No separate docket rows", file.url, plain(text).slice(0, 175));
   return [{
     title: file.type + " — " + file.date,
     description: rows.length ? "Supreme Court dispositions for " +
       (rows.length === 1 ? rows[0].title + " (No. " + rows[0].fields.docket + ")." :
         rows.length + " docket entries, including " + rows[0].title.replace(/\.$/, "") + ".") :
-      "Supreme Court business for the " + file.term + " Term, issued " + file.date + ".",
+      business || "Supreme Court business for the " + file.term + " Term, issued " + file.date + ".",
     fields: { volume }, text,
   }, ...rows];
 }
