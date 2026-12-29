@@ -11,6 +11,7 @@ const mapping = "works-v1";
 const shortFileIndex = 28788;
 const shortFileRows = 1204;
 const fileRows = 5000;
+export const checkpointFiles = 20;
 const placeholder = /^(?:n\/a|na|none|null|undefined|untitled|no title|title not available|unknown|todo|tbd|placeholder|[a-z]{0,4}[-_]?\d+|[0-9a-f]{8}-[0-9a-f-]{27}|[0-9a-f]{32,64}|10\.\d+\/.+)$/i;
 
 function plain(value: unknown): string {
@@ -216,6 +217,8 @@ export async function stream({ sha256, labels }: Context, load = files, end = fi
   ))) throw Error("Incompatible Crossref checkpoint");
   if (cursor === end) return;
 
+  // A saved one-file checkpoint may fall anywhere in manifest order.
+  const start = cursor;
   const decoder = new TextDecoder("utf-8", { fatal: true });
   for await (const path of load(cursor, end)) {
     const data = gunzipSync(await Bun.file(path).bytes());
@@ -245,14 +248,16 @@ export async function stream({ sha256, labels }: Context, load = files, end = fi
     cursor++;
     count += rows;
     const complete = cursor === end;
-    const checkpoint = {
-      "source.inventory": inventory, "source.release": "2026-03", "source.mapping": mapping,
-      "source.files": String(end), "source.cursor": String(cursor), "source.rows": String(count),
-      "source.complete": String(complete),
-      "source.native_titles": String(nativeTitles), "source.native_descriptions": String(nativeDescriptions),
-    };
-    output += JSON.stringify({ op: "label", labels: checkpoint }) + "\n";
-    if (!complete) output += JSON.stringify({ op: "flush" }) + "\n";
+    if (complete || (cursor - start) % checkpointFiles === 0) {
+      const checkpoint = {
+        "source.inventory": inventory, "source.release": "2026-03", "source.mapping": mapping,
+        "source.files": String(end), "source.cursor": String(cursor), "source.rows": String(count),
+        "source.complete": String(complete),
+        "source.native_titles": String(nativeTitles), "source.native_descriptions": String(nativeDescriptions),
+      };
+      output += JSON.stringify({ op: "label", labels: checkpoint }) + "\n";
+      if (!complete) output += JSON.stringify({ op: "flush" }) + "\n";
+    }
     await Bun.stdout.write(output);
     console.error(`Crossref: ${cursor}/${end} files, ${count} rows, ${basename(path)}`);
   }
