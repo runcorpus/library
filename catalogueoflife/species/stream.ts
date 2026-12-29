@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { decodeHTMLStrict } from "entities";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { normalizeComparable } from "../../scripts/check-collection";
+import { normalizeComparable } from "../../check-corpus";
 
 // ChecklistBank /dataset/317069/import counts include provisionally accepted taxa.
 const release = {

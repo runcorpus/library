@@ -2,7 +2,7 @@ name: sec/filings
 
 on:
   schedule:
-    - cron: '47 10 * * *'
+    - cron: '47 10 * * 2-6'
   workflow_dispatch:
 
 permissions:
@@ -10,8 +10,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: publish-sec-filings
-  cancel-in-progress: false
+  group: publish-sec-bulk
+  queue: max
 
 jobs:
   publish:

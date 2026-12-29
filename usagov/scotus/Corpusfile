@@ -1,0 +1,39 @@
+META store=true
+BODY store=true
+LEXICAL body=true meta=title,description,docket,citation,parties,term,date,type,author,section,volume positions=none weights=6,3,1 b=0,0.55,0.75
+
+LABEL name="U.S. Supreme Court Opinions and Orders" region=US language=en \
+  description="Search Supreme Court decisions, concurrences, dissents, orders and revisions by party, docket, U.S. Reports citation, term, date or text."
+
+# Supreme Court term tables, order lists, U.S. Reports and decision date guide.
+# Match the GPO USREPORTS volume index to printed pages for volumes 108–585.
+# Use Poppler pdftotext for digital PDFs and MuPDF mutool for scanned volumes.
+# List entries link to the complete list. Preserve report pages and separate
+# writings. Derive previews from captions, citations, dates and dispositions.
+# Resume at the last complete batch of releases or report volume part in an
+# unchanged inventory. Each manual run follows listing changes and retires
+# missing URLs. Check current-term PDFs once per day when run, and include
+# older PDFs on Sunday runs (UTC). Use SCOTUS_RECHECK=current to repeat
+# the check on the same day, SCOTUS_RECHECK=all to include history,
+# or comma-separated PDF URLs to force fresh reads of specific files.
+#
+# Example document (body shortened)
+# {
+#   "url": "https://www.supremecourt.gov/orders/courtorders/090426zor_22q3.pdf#order-26a75",
+#   "meta": {
+#     "title": "COMER, MARY J. V. TOLAN, DANIEL J., ET AL.",
+#     "description": "ORDERS IN PENDING CASES · No. 26A75 · 2026-09-04",
+#     "term": "2025",
+#     "date": "2026-09-04",
+#     "type": "Order",
+#     "modified": "2026-09-04T13:09:31.000Z",
+#     "docket": "26A75",
+#     "parties": "COMER, MARY J. V. TOLAN, DANIEL J., ET AL.",
+#     "section": "ORDERS IN PENDING CASES",
+#     "list": "https://www.supremecourt.gov/orders/courtorders/090426zor_22q3.pdf",
+#     "page": "1",
+#     "volume": "609"
+#   },
+#   "body": { "filetype": "txt", "data_type": "text/plain", "data": "ORDERS IN PENDING CASES\n26A75  COMER, MARY J. V. TOLAN, DANIEL J., ET AL.\nThe application for an injunction …" }
+# }
+STREAM bun stream.ts

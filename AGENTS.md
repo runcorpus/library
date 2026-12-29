@@ -1,13 +1,9 @@
 # AGENTS
 
-Use [library-build](.agents/skills/library-build/SKILL.md) when creating,
-changing, reviewing or resuming a collection build, and when writing or
-reviewing a collection README.
-Use [corpus-card](.agents/skills/corpus-card/SKILL.md) before publishing or
-handing off a collection to produce a standardized 6-section pre-publication
-review card (`bun run check:collection <org/name> --card`).
-Use [library-corpusqa](.agents/skills/library-corpusqa/SKILL.md) to create,
-review, run or report a collection's CorpusQA evaluations.
+When available, use `library-build` for collection builds and README writing
+or review, `corpus-card` for pre-publication reviews and handoffs, and
+`library-corpusqa` for creating, reviewing, running or reporting CorpusQA
+evaluations.
 
 ## Package layout
 
@@ -92,3 +88,17 @@ results, such as the documents emitted or the last safe checkpoint. Avoid
 overlapping cases and assertions about internal call order or batch sizes.
 Do not write fake-daemon mocks, CLI flag-parsing tests or tests for thin
 wrappers. Never add tests just to satisfy a script or coverage target.
+
+## Build handoff
+
+After validating each collection build or refresh, run
+`bun run check:corpus <org/name> --card` from the repository root on the
+build host before pushing or cleaning up. Keep the build daemon running and
+the snapshot available for the check.
+
+Verify the results and include the complete six-section Markdown Corpus Card
+for each collection inline in the final reply, even if the push is deferred
+or skipped. If blocked, keep all six sections and explain any fields marked
+`unverified`. Report readiness separately from publication status. For a
+published collection, verify the registry tag resolves to the reviewed
+snapshot and link the tag.

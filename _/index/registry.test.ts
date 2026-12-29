@@ -9,7 +9,7 @@ function snapshot(labels: Record<string, string> = {}) {
 
 test("a full final batch wraps even when the saved ID has disappeared", async () => {
   const ids = ["_/helloworld", "_/index", "example/a", "example/b", "example/d", "example/e"];
-  const { manifest, pointer } = snapshot();
+  const { manifest, pointer } = snapshot({ name: "Regional surveys", description: "Annual surveys of local employment." });
   const respond = async (input: Parameters<typeof fetch>[0]) => {
     const { pathname, searchParams } = new URL(String(input));
     if (pathname === "/v1/") {
@@ -23,7 +23,7 @@ test("a full final batch wraps even when the saved ID has disappeared", async ()
     if (pathname.endsWith("/tags")) return Response.json({ tags: ["latest"] });
     if (pathname.endsWith("/tags/latest")) return Response.json(pointer);
     if (pathname.endsWith(`/manifests/${pointer.digest}`)) return Response.json(manifest);
-    if (pathname.endsWith("/readme")) return new Response("# Regional surveys\n\nAnnual surveys of local employment.");
+    if (pathname.endsWith("/readme")) return new Response("# Publisher README");
     return Response.json({});
   };
   const mock = spyOn(globalThis, "fetch").mockImplementation(
@@ -45,14 +45,13 @@ test("a full final batch wraps even when the saved ID has disappeared", async ()
 });
 
 test("catalog results include region and language from the selected manifest", async () => {
-  const latest = snapshot({ name: "Current", region: "CA", language: "fr", description: "Label fallback" });
-  const first = snapshot({ name: "Older" });
+  const latest = snapshot({ name: "Current", region: "CA", language: "fr", description: "Published summary" });
+  const first = snapshot({ name: "Older", description: "Older description" });
+  let readme = "# Current";
   const responses = new Map<string, unknown>([
     ["/v1/", { corpus: [{ id: "example/current" }, { id: "example/older" }] }],
-    ["/v1/example/current/tags", { tags: ["latest"] }],
+    ["/v1/example/current/tags", { tags: ["first", "latest"] }],
     ["/v1/example/older/tags", { tags: ["first"] }],
-    ["/v1/example/current", { description: "" }],
-    ["/v1/example/older", { description: "Older description" }],
     ["/v1/example/current/tags/latest", latest.pointer],
     ["/v1/example/older/tags/first", first.pointer],
     [`/v1/example/current/manifests/${latest.pointer.digest}`, latest.manifest],
@@ -60,7 +59,7 @@ test("catalog results include region and language from the selected manifest", a
   ]);
   const respond = async (input: Parameters<typeof globalThis.fetch>[0]) => {
     const { pathname } = new URL(String(input));
-    if (pathname === "/v1/example/current/readme") return new Response("# Current");
+    if (pathname === "/v1/example/current/readme") return new Response(readme);
     if (pathname === "/v1/example/older/readme") return new Response(null, { status: 404 });
     if (!responses.has(pathname)) throw new Error(`Unexpected fixture request for ${pathname}`);
     return Response.json(responses.get(pathname));
@@ -75,7 +74,7 @@ test("catalog results include region and language from the selected manifest", a
       url: "https://library.runcorpus.com/v1/example/current",
       meta: {
         title: "Current",
-        description: "Label fallback",
+        description: "Published summary",
         corpus: "example/current",
         region: "CA",
         language: "fr",
@@ -88,8 +87,27 @@ test("catalog results include region and language from the selected manifest", a
       corpus: "example/older",
     });
     expect(older?.body).toBeUndefined();
-    responses.set("/v1/example/older", { description: "Older" });
-    await expect(loadCatalogBatch("", 2)).rejects.toThrow("example/older");
+    readme = "# Revised README";
+    const refreshed = (await loadCatalogBatch("", 2)).documents[0];
+    expect(refreshed?.meta).toEqual(current?.meta);
+    expect(refreshed?.body?.data).toBe(readme);
+
+    responses.set("/v1/example/current/tags", { tags: ["first", "second"] });
+    await expect(loadCatalogBatch("", 2)).rejects.toThrow("No unambiguous default snapshot for example/current");
+    responses.set("/v1/example/current/tags", { tags: ["first", "latest"] });
+    const invalidLabels: Record<string, string>[] = [
+      {},
+      { name: "Current", description: " " },
+      { name: "Current", description: "Current" },
+      { name: "Current", description: "x".repeat(256) },
+    ];
+    for (const labels of invalidLabels) {
+      const invalid = snapshot(labels);
+      responses.set("/v1/example/current/tags/latest", invalid.pointer);
+      responses.set(`/v1/example/current/manifests/${invalid.pointer.digest}`, invalid.manifest);
+      await expect(loadCatalogBatch("", 2)).rejects.toThrow(/label .*example\/current/);
+    }
+    responses.set("/v1/example/current/tags/latest", latest.pointer);
     responses.set(`/v1/example/current/manifests/${latest.pointer.digest}`, first.manifest);
     await expect(loadCatalogBatch("", 2)).rejects.toThrow("Manifest digest mismatch");
   } finally {
