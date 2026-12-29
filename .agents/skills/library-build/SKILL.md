@@ -187,6 +187,16 @@ remain directly accessible:
   only the next changes and that an unchanged window emits no mutations.
 - Retry transient upstream timeouts, socket errors, and HTTP 429/5xx responses
   during both fetch **and** response body reads, with bounded backoff.
+- **Eliminate obvious `stream.ts` bottlenecks before long runs:** during the
+  small-sample or early partitions, watch docs/s, CPU usage, and wait time. If
+  `stream.ts` is starving ingestion — e.g. serial one-at-a-time HTTP fetches,
+  blocking downloads/retries while `corpus build` sits idle, synchronous
+  decompression/parsing stalling stdout, or re-processing unchanged partitions
+  despite upstream validators/dates — optimize `stream.ts` with bounded
+  concurrency, prefetch/pipelining, and conditional skipping (respecting
+  upstream rate limits and deterministic partition order) before running a
+  multi-hour build. Measure before/after on the same sample and preserve exact
+  document counts and output.
 - Apply the same mapping and validation to full imports, incremental updates,
   and recovery. For change feeds, verify continuity with the saved cursor and
   handle deleted, moved, or suppressed items cleanly without stalling. If
