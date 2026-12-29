@@ -5,6 +5,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { invalidLibraryLabels } from "./library-labels";
 import { parseArgs } from "node:util";
 
 export const MAX_META_CODE_POINTS = 255;
@@ -227,7 +228,7 @@ export function parseCorpusfile(content: string): ParsedCorpusfile {
   };
 }
 
-export function checkCorpusfile(parsed: ParsedCorpusfile): CheckIssue[] {
+export function checkCorpusfile(parsed: ParsedCorpusfile, collectionId: string): CheckIssue[] {
   const issues: CheckIssue[] = [];
   if (!parsed.directives.has("INGEST") && !parsed.directives.has("STREAM")) {
     issues.push({
@@ -236,18 +237,11 @@ export function checkCorpusfile(parsed: ParsedCorpusfile): CheckIssue[] {
       message: "Corpusfile must declare at least one INGEST or STREAM directive.",
     });
   }
-  if (!parsed.labels.name?.trim()) {
+  for (const label of invalidLibraryLabels(collectionId, parsed.labels)) {
     issues.push({
       severity: "error",
       scope: "corpusfile",
-      message: 'Corpusfile LABEL is missing a non-empty "name".',
-    });
-  }
-  if (!parsed.labels.description?.trim()) {
-    issues.push({
-      severity: "error",
-      scope: "corpusfile",
-      message: 'Corpusfile LABEL is missing a non-empty "description".',
+      message: `${collectionId} has a missing or invalid LABEL ${label}. Use distinct plain text up to 255 Unicode code points.`,
     });
   }
   if (parsed.exampleParseError) {
@@ -1526,7 +1520,7 @@ export function checkCollection(options: {
     issues.push({ severity: "error", scope: "corpusfile", message: "Missing Corpusfile." });
   } else {
     corpusfile = parseCorpusfile(readFileSync(corpusfilePath, "utf8"));
-    issues.push(...checkCorpusfile(corpusfile));
+    issues.push(...checkCorpusfile(corpusfile, collectionId));
     issues.push(...checkStreamLayout(collectionDir, corpusfile));
   }
 

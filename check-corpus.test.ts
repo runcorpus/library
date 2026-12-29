@@ -21,6 +21,14 @@ afterEach(() => {
 });
 
 describe("check-corpus", () => {
+  test("reports invalid discovery labels with the publisher's collection ID", () => {
+    const dir = makeCollection("example", "books");
+    writeFileSync(join(dir, "Corpusfile"), 'LABEL name="Books" description="Books"\nINGEST pages/*.md\n');
+    const { issues } = checkCollection({ collectionDir: dir });
+    expect(issues.some(issue => issue.severity === "error" &&
+      issue.message.includes("example/books") && issue.message.includes("description"))).toBe(true);
+  });
+
   test("passes on a clean INGEST collection with valid frontmatter, Corpusfile, and README", () => {
     const dir = makeCollection("example", "clean");
     mkdirSync(join(dir, "pages"), { recursive: true });
