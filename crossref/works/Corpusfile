@@ -5,6 +5,7 @@ LABEL name="Crossref Works" \
   description="Find scholarly works by DOI, title, author, journal or date and trace references, funding, corrections and retractions."
 
 # March 2026 annual public file (https://doi.org/10.13003/nggf-vt1j).
+# Source update frequency — Annual ([Crossref release announcement](https://www.crossref.org/blog/2026-public-data-file-now-available/))
 # Requires python3-libtorrent 2.x for verified, bounded torrent reads.
 # One normalized DOI URL per work. Store citation metadata and update links,
 # omitting abstracts and full text. Fill missing titles from the work type,
