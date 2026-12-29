@@ -6,9 +6,6 @@ on:
   push:
     branches: [main]
     paths: [usagov/scotus/**, bun.lock, package.json, .github/workflows/usagov_scotus.yml]
-  schedule:
-    # Daily at 22:37 UTC, after the Court's usual daytime releases.
-    - cron: '37 22 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -33,9 +30,7 @@ jobs:
       - run: bun run check:corpus usagov/scotus
 
   refresh:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     permissions:
@@ -93,7 +88,7 @@ jobs:
         id: update
         working-directory: usagov/scotus
         env:
-          DRY_RUN: ${{ inputs.dry_run || false }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: bun run refresh
 
   verify:

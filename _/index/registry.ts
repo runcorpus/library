@@ -1,3 +1,4 @@
+import { invalidLibraryLabels } from "../../library-labels";
 const registry = "https://library.runcorpus.com/v1";
 const helloWorldId = "_/helloworld";
 const excluded = new Set(["_/index", helloWorldId]);
@@ -18,21 +19,6 @@ function record(value: unknown): Record<string, unknown> | undefined {
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
-}
-
-function preview(value: unknown, id: string) {
-  const text = typeof value === "string" ? value
-    .replace(/!?\[([^\]]*)\]\([^)]+\)/g, "$1")
-    .replace(/<\/?[a-z][^>]*>|[`*]/gi, "")
-    .replace(/\s+/gu, " ").trim() : "";
-  if (text.toLowerCase() === id) return "";
-  if (!/[\p{L}\p{N}]/u.test(text) || /^(?:\d+|https?:\/\/\S+)$/i.test(text)) return "";
-  if (/^(?:n\/?a|none|null|unknown|untitled|no (?:title|description)(?: available)?)$/i.test(text)) return "";
-  if (text.length <= 255) return text;
-  const chars = Array.from(text.slice(0, 512));
-  if (chars.length <= 255) return text;
-  const boundary = chars.lastIndexOf(" ", 254);
-  return chars.slice(0, boundary > 0 ? boundary : 254).join("") + "…";
 }
 
 export async function loadCatalogBatch(after: string, limit: number) {
@@ -117,33 +103,23 @@ export async function loadCatalogBatch(after: string, limit: number) {
     const tag = tags.includes("latest") ? "latest" : tags.length === 1 ? tags[0] : undefined;
     if (!tag) throw new Error(`No unambiguous default snapshot for ${id}`);
 
-    const [metadata, manifest, readme] = await Promise.all([
-      read(`/${id}`).then(async (response) => record(await response.json())),
+    const [manifest, readme] = await Promise.all([
       loadManifest(id, tag),
       read(`/${id}/readme`, { allowMissing: true }).then((response) =>
         response.ok ? response.text() : "",
       ),
     ]);
-    if (!metadata) throw new Error(`Invalid Library metadata for ${id}`);
     const labels = record(manifest.labels);
-    const nativeTitle = preview(labels?.name, id) || preview(metadata.name, id);
-    const title = nativeTitle || preview(readme.match(/^#\s+(.+)$/m)?.[1], id);
-    const distinct = (value: unknown) => {
-      const candidate = preview(value, id);
-      return candidate.toLowerCase() === title.toLowerCase() ? "" : candidate;
-    };
-    const nativeDescription = distinct(metadata.description) || distinct(labels?.description);
-    const description = nativeDescription || readme
-      .replace(/^# +.+$/gm, "")
-      .split(/\r?\n\s*\r?\n/)
-      .filter(block => /^[\p{L}\p{N}*\[]/u.test(block.trim()))
-      .map(distinct).find(Boolean);
-    counts.title[!title ? "missing" : nativeTitle ? "native" : "derived"]++;
-    counts.description[!description ? "missing" : nativeDescription ? "native" : "derived"]++;
-    if (!title || !description) {
+    const [invalid] = invalidLibraryLabels(id, labels);
+    if (invalid) {
+      counts[invalid === "name" ? "title" : "description"].missing++;
       console.error(JSON.stringify({ metadata: counts }));
-      throw new Error("Missing catalog metadata for " + id + " after checking registry, labels and README");
+      throw new Error(`Missing or invalid label ${invalid} for ${id}:${tag}`);
     }
+    const title = text(labels?.name);
+    const description = text(labels?.description);
+    counts.title.native++;
+    counts.description.native++;
     const region = text(labels?.region);
     const language = text(labels?.language);
     documents.push({

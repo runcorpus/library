@@ -1,0 +1,45 @@
+META store=true
+BODY store=false
+LEXICAL body=true meta=title,description,id,rank,status,lineage,commonNames positions=none weights=12,3,1 b=1,0,0.6
+
+LABEL name="iNaturalist Taxa" \
+  description="Find organisms by scientific and common names, trace taxonomic ranks and ancestry, and search selected English Wikipedia introductions." \
+  attribution="Taxonomy and common names from iNaturalist contributors. English Wikipedia contributors via Kiwix. Article links credit leads converted to plain text. https://creativecommons.org/licenses/by-sa/4.0/"
+
+# One record per AWS taxon ID, with its scientific name and a summary
+# derived from rank, lineage, ID and an English name when available. Join
+# all Darwin Core vernacular files by ID. For active names unique within
+# their rank, verify the Wikipedia taxobox before indexing the introduction.
+# Fetch with curl or set INAT_SOURCE_DIR to the pinned files by basename.
+# Checkpoint inactive IDs, then stream active taxa in article cluster
+# order followed by unmatched IDs. Reopen the sources on partial resume.
+# Skip a completed pin. Diff later releases against the previous snapshot
+# and commit replacements and deletions together at the final seal.
+# Example document (body shortened)
+# {
+#   "url": "https://www.inaturalist.org/taxa/152061",
+#   "meta": {
+#     "title": "Heterotrichea",
+#     "description": "Class · kingdom Chromista · #152061",
+#     "id": "152061",
+#     "rank": "class",
+#     "status": "active",
+#     "ancestry": "48460/48222/118996/1276097",
+#     "lineage": [
+#       "stateofmatter Life",
+#       "kingdom Chromista",
+#       "phylum Ciliophora",
+#       "subphylum Postciliodesmatophora"
+#     ],
+#     "commonNames": [
+#       "异毛纲"
+#     ],
+#     "wikipedia": "https://en.wikipedia.org/wiki/Heterotrich?oldid=1339977773"
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "The heterotrichs are a class of ciliates. …"
+#   }
+# }
+STREAM bun stream.ts

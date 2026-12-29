@@ -12,7 +12,9 @@ Use the collection identifier in a result to add that collection and search its 
 
 ## How collections become discoverable
 
-Each public collection gets one catalog entry. If a publisher offers several editions, the `latest` tag determines which one the index describes. New collections and revisions appear when the index next reads their registry entries.
+Each public collection gets one catalog entry. The index reads the name and description from the snapshot tagged `latest` or from the only tag if there is just one. Publishers set `LABEL name` and `LABEL description` in the Corpusfile and publish a new snapshot to change them. Collections with several tags need a `latest` tag for discovery.
+
+The README is shared across tags. A change to the README updates the searchable text on the next refresh without changing the snapshot’s name or description.
 
 For publishers, the README is part of the search index. Describing the source material, geographic reach and time span helps readers find a collection. Even a passing mention can produce a match, so keep the wording specific to what the collection covers.
 

@@ -1,0 +1,20 @@
+{
+  "name": "@library/inaturalist-taxa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t inaturalist/taxa:latest",
+    "rebuild": "corpus build -t inaturalist/taxa:latest",
+    "push": "corpus push inaturalist/taxa:latest --readme README.md",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "csv-parse": "^6.1.0",
+    "parse5": "8.1.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}
