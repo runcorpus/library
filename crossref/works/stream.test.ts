@@ -69,3 +69,14 @@ test("oversized bibliographies round-trip all references in order", () => {
   const json = brotliDecompressSync(Buffer.from(meta.references_brotli_base64, "base64"));
   expect(JSON.parse(json.toString())).toEqual(record.meta.references);
 });
+
+test("oversized repeated affiliations point to the first author with the same list", () => {
+  const affiliation = [{ name: "文".repeat(180000) }];
+  const { record } = document({
+    DOI: "10.1234/team", title: ["Joint study"],
+    author: [{ family: "Lee" }, { family: "A", affiliation }, { family: "B", affiliation }],
+  });
+  const { meta } = JSON.parse(serialize(record));
+  expect(meta.authors[2]).toEqual({ family: "B", affiliation_from: 2 });
+  expect(meta.authors[1].affiliation).toEqual(affiliation);
+});

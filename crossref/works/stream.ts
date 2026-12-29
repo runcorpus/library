@@ -236,6 +236,22 @@ export function serialize(record: ReturnType<typeof document>["record"]) {
     if (Buffer.byteLength(JSON.stringify(columnar)) <= max)
       return JSON.stringify({ url: record.url, meta: columnar });
   }
+  // A deposit may repeat an entire institution list under every author.
+  // Keep its first occurrence searchable and point back to it by position.
+  if (rest.authors) {
+    const first = new Map<string, number>();
+    const authors = rest.authors.map(({ affiliation, ...person }, i) => {
+      if (!affiliation) return person;
+      const key = JSON.stringify(affiliation);
+      const position = first.get(key);
+      if (position) return { ...person, affiliation_from: position };
+      first.set(key, i + 1);
+      return { ...person, affiliation };
+    });
+    const meta = { ...rest, authors, references };
+    if (Buffer.byteLength(JSON.stringify(meta)) <= max)
+      return JSON.stringify({ url: record.url, meta });
+  }
   throw Error(`Metadata exceeds 1 MiB for ${record.meta.doi} after lossless compression`);
 }
 

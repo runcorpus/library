@@ -15,6 +15,8 @@ LABEL name="Crossref Works" \
 # Read each index as a citation, omitting empty strings (absent fields).
 # For annotated references in 10.21203/rs.3.rs-6515465/v1, keep source keys,
 # identifiers and citation headings, excluding abstract continuations.
+# In oversized author lists, affiliation_from is the 1-based position
+# of the first author with the identical ordered affiliation list.
 # Validate each gzip in manifest order. Flush every 20 completed files.
 # On restart, replay only the unfinished group. Final stop seals the rest.
 # Use a fresh base for any other release. No live updates.
