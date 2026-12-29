@@ -1,0 +1,64 @@
+META store=true
+BODY store=false
+LEXICAL body=true meta=title,description,publication,authors,year,volume,issue,page,parts,otherTitles,pageId positions=none
+
+LABEL name="Biodiversity Heritage Library" \
+  description="Search natural history books, journals, field notes and expedition reports by scientific name, author or passage and open the digitized page."
+
+# https://github.com/gbhl/bhl-open-data
+# Join the monthly TSV tables by PageID, including pages found only in PartPage.
+# Keep the volume, printed numbers and all article links on a single page.
+# Use the article or book title and a page locator. Describe the edition and
+# contributors. Retain citations even when BHL supplies no usable text.
+# Verify page text against the item or standalone part listing. Checkpoint
+# after groups of complete works. Resume only on matching metadata and scope.
+# Recheck listings on refresh, reread changed works and retire removed pages.
+# BHL_ITEMS selects comma-separated item IDs for an isolated sample.
+#
+# Example document (blank page, no body)
+# {
+#   "url": "https://www.biodiversitylibrary.org/page/749523",
+#   "meta": {
+#     "title": "Fungi, Myxomycetes, Ceratiomyxales, Liceales, Trichiales, Stemonitales, Physarales — Page 2",
+#     "description": "North American flora · v. 1, pt. 1 (1945) · 1949 · Rickett, Harold William, 1896-1989, Martin, G. W. (George Willard), 1886-1971 · Text · New York Botanical Garden, LuEsther T. Mertz Library",
+#     "pageId": 749523,
+#     "itemId": 15404,
+#     "titleId": 889,
+#     "publication": "North American flora",
+#     "authors": [
+#       "New York Botanical Garden"
+#     ],
+#     "year": "1949",
+#     "volume": "v. 1, pt. 1 (1945)",
+#     "issue": "1",
+#     "page": "Page 2",
+#     "sequence": 4,
+#     "textStatus": "blank",
+#     "otherTitles": [
+#       {
+#         "id": 169266,
+#         "title": "Fungi, Myxomycetes, Ceratiomyxales, Liceales, Trichiales, Stemonitales, Physarales",
+#         "authors": [
+#           "Martin, G. W. (George Willard), 1886-1971",
+#           "Rickett, Harold William, 1896-1989"
+#         ]
+#       }
+#     ],
+#     "parts": [
+#       {
+#         "url": "https://www.biodiversitylibrary.org/part/450492",
+#         "title": "Fungi, Myxomycetes, Ceratiomyxales, Liceales, Trichiales, Stemonitales, Physarales",
+#         "authors": [
+#           "Rickett, Harold William, 1896-1989",
+#           "Martin, G. W. (George Willard), 1886-1971"
+#         ],
+#         "volume": "1",
+#         "issue": "1",
+#         "date": "1945",
+#         "pages": "1--190",
+#         "sequence": 2
+#       }
+#     ]
+#   }
+# }
+STREAM bun stream.ts
