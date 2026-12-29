@@ -20,9 +20,15 @@ function filename(date: string, part: Part) {
 
 export async function release(date: string): Promise<Release> {
   if (date === initial) return pinned;
+  return metadata(date);
+}
+
+async function metadata(date: string): Promise<Release> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error("Expected YYYY-MM-DD");
   const url = "https://archive.org/metadata/ol_dump_" + date;
-  const { files } = await $`curl -fsSL --retry 5 --retry-all-errors --max-time 90 ${url}`.json();
+  const { files, metadata } = await $`curl -fsSL --retry 5 --retry-all-errors --max-time 90 ${url}`.json();
+  if (metadata?.identifier !== "ol_dump_" + date || !Array.isArray(files))
+    throw Error("Unexpected Open Library release " + date);
   const result = {} as Release;
   for (const part of parts) {
     const f = files.find((entry: { name: string }) => entry.name === filename(date, part));
@@ -33,11 +39,40 @@ export async function release(date: string): Promise<Release> {
   return result;
 }
 
+// Open Library promotes the four export links separately. Never follow a
+// moving link for the actual download or mix files during a rollover.
+export async function latestRelease() {
+  let date = "";
+  for (const part of parts) {
+    const url = "https://openlibrary.org/data/" + filename("latest", part);
+    const location = await $`curl -fsSI --retry 3 --retry-all-errors --max-time 30 -o /dev/null -w "%{redirect_url}" ${url}`.text();
+    const next = /^https:\/\/archive\.org\/download\/ol_dump_(\d{4}-\d{2}-\d{2})\//.exec(location)?.[1];
+    if (!next || location !== archiveUrl(next, part)) throw Error("Unexpected Open Library link for " + part);
+    if (date && date !== next) throw Error("Open Library export dates disagree. Retry after rollover.");
+    date = next;
+    if (part !== parts.at(-1)) await Bun.sleep(1000);
+  }
+  const files = await metadata(date);
+  if (date === initial && parts.some(p => files[p].sha1 !== pinned[p].sha1 || files[p].size !== pinned[p].size))
+    throw Error("Pinned Open Library release has changed");
+  return { date, files };
+}
+
+function archiveUrl(date: string, part: Part) {
+  return `https://archive.org/download/ol_dump_${date}/${filename(date, part)}`;
+}
+
+if (import.meta.main) {
+  const { date, files } = await latestRelease();
+  const compressedBytes = parts.reduce((n, p) => n + files[p].size, 0);
+  console.log(JSON.stringify({ date, compressedBytes, files }, null, 2));
+}
+
 // Resume only the current monolith. Verify the compressed bytes before any flush.
 export async function archive(dir: string, date: string, part: Part, expected: Release[Part]) {
   mkdirSync(dir, { recursive: true });
   const file = join(dir, part + ".gz");
-  const url = `https://archive.org/download/ol_dump_${date}/${filename(date, part)}`;
+  const url = archiveUrl(date, part);
   for (let attempt = 0; attempt < 7; attempt++) {
     if (attempt) await Bun.sleep(1000 * 2 ** attempt);
     const size = statSync(file, { throwIfNoEntry: false })?.size ?? 0;

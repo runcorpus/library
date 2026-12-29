@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { decodeHTMLStrict } from "entities";
 import { normalizeComparable } from "../../scripts/check-collection";
 import { Catalog, type Facts } from "./catalog";
-import { archive, initial, parts, release, rows, type Part, type Release } from "./release";
+import { archive, initial, latestRelease, parts, release, rows, type Part, type Release } from "./release";
 
 const origin = "https://openlibrary.org";
 const root = join(import.meta.dir, "../../.scratch/openlibrary");
@@ -263,7 +263,17 @@ export async function sync(context: Context, date: string, emit: Emit,
   const base = labels["source.date"] || "";
   const cursor = labels["source.cursor"] || "";
   const [section, offset] = cursor.split(":").map(Number);
-  const files = await getRelease(date);
+  // Resolve "latest" only between completed releases. A checkpoint always
+  // belongs to a specific dated export, even after a newer one appears.
+  if (date === "latest" && cursor) date = labels["source.target"];
+  if (date === "latest" && !base) throw Error("Refresh needs an existing Open Library snapshot");
+  let files: Release;
+  if (date === "latest") {
+    ({ date, files } = await latestRelease());
+    console.error("Open Library release", date);
+  } else {
+    files = await getRelease(date);
+  }
   const pin = identity(files);
   if (base && base > date) throw Error("Refusing to roll back Open Library");
   if (cursor && (labels["source.target"] !== date || labels["source.pin"] !== pin ||

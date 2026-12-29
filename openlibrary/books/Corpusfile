@@ -5,7 +5,9 @@ LABEL name="Open Library Books" \
   description="Find books, translations and individual editions by title, author, pen name, ISBN, publisher, language or publication date."
 
 # Open Library monthly dumps at https://openlibrary.org/developers/dumps
-# OPENLIBRARY_DATE selects a complete dated release. Resolve redirects and
+# OPENLIBRARY_DATE selects YYYY-MM-DD. With latest, resume the current
+# checkpoint first or check all four links before fetching a new release.
+# A changed release requires full files. Resolve redirects and
 # join author names and works before indexing editions. Use the source key
 # for identity, names or publication facts for sparse titles and descriptions.
 # Keep one verified gzip at a time and cache join keys and fingerprints.

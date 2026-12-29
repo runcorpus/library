@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "corpus build --resume -t openlibrary/books:latest",
+    "check:source": "bun release.ts",
+    "refresh": "OPENLIBRARY_DATE=latest bun run build",
     "push": "corpus push openlibrary/books:latest --readme README.md",
     "search:works": "bun search-works.ts",
     "typecheck": "bun check"
