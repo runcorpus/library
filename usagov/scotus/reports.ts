@@ -37,6 +37,15 @@ function headerDocket(s: string) {
   return asDocket(match?.[1]);
 }
 
+// OCR may turn an old citation in the text into a heading. Leave dates
+// outside the years covered by this report in the source text only.
+function reportDate(file: Source, value?: string) {
+  if (!value) return;
+  const years = file.term.match(/\d{4}/g)!.map(Number);
+  const year = Number(value.slice(0, 4));
+  if (year >= years[0] && year <= years.at(-1)! + 1) return value;
+}
+
 function fieldsFor(file: Source, mark: Marker, body: string): Fields {
   if (mark.item) return caseFields(mark.item);
   const volume = file.volume!;
@@ -48,7 +57,7 @@ function fieldsFor(file: Source, mark: Marker, body: string): Fields {
   return {
     parties: mark.parties, citation: cite(volume, mark.number),
     ...(term && years[0] && term >= years[0] && term <= years.at(-1)! ? { term } : {}),
-    date: mark.date || (decision && isoDate(decision)),
+    date: reportDate(file, mark.date) ?? reportDate(file, decision && isoDate(decision)),
     docket: volume >= 90 ? headerDocket(head) : undefined,
     type: /\bPer Curiam[.:]/i.test(head) ? "Per curiam opinion" : "Reported decision",
     author: delivered,
@@ -103,7 +112,8 @@ function reportedOrders(file: Source, pages: string[], numbers: (number | undefi
     const head = plain(row.slice(0, 650));
     const inline = file.volume! <= 340 && head.match(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, *\d{4}/i);
     const decided = head.match(/\bDecided\s+([a-z. ]+\d{1,2},?\s*\d{4})/i);
-    const issued = (decided && isoDate(decided[1])) || (inline ? isoDate(inline[0]) : date);
+    const issued = reportDate(file, decided?.[1] && isoDate(decided[1])) ??
+      (inline ? reportDate(file, isoDate(inline[0])) : undefined) ?? date;
     const type = /\bPer Curiam[.:]/i.test(body.slice(0, 550)) ? "Per curiam opinion" : "Reported order";
     const title = parties || (docket ? "Supreme Court order in No. " + docket : "Supreme Court orders") +
       " — " + (citation ?? "Volume " + file.volume + ", PDF page " + (page + 1));
@@ -121,7 +131,7 @@ function reportedOrders(file: Source, pages: string[], numbers: (number | undefi
       const match = line.match(printedDocket);
       if (when && isoDate(line) && isoDate(line) !== date) {
         if (docket) flush();
-        date = isoDate(line);
+        date = reportDate(file, isoDate(line));
         page = i;
         docket = undefined;
       }
@@ -183,14 +193,18 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
     listed.map(item => ({ number: numberOf(item), parties: item.parties, item }));
   // A volume spanning terms can repeat this heading hundreds of pages
   // later. Check the printed folio before using it to locate page one.
-  const opening = pages.findIndex((p, i) => Math.abs((numbers[i] ?? 1) - 1) < 5 &&
+  const opening = pages.findIndex((p, i) => (v <= 107 || Math.abs((numbers[i] ?? 1) - 1) < 5) &&
     /^(?:[OC]ASES (?:AD\.?JUDGED|DETERMINED|ARGUED)|THE DECISIONS OF THE SUPREME COURT)/.test(plain(p.slice(0, 150))));
   const first = opening >= 0 && v < 586 ? opening : undefined;
   // Individual Justices' opinions in the bound volumes can start at 1201
   // or 1301 after the orders, sometimes with only a single numbered page.
   const separate = (m: Marker) => !!xml && v >= 396 && m.number >= 1200;
   const chamberCases = marks.filter(separate);
-  const starts = locate(marks.filter(x => !separate(x)), pages, numbers, first);
+  // Some Wheaton volumes start numbering at one a second time in a
+  // separately paginated appendix. Keep those folios out of the lookup.
+  const appendix = v <= 107 ? pages.findIndex((p, i) => i > pages.length / 2 &&
+    /^(?:\*?\d+ )?(?:APPENDIX|INDEX)\b/.test(plain(p.slice(0, 130)))) : -1;
+  const starts = locate(marks.filter(x => !separate(x)), appendix < 0 ? pages : pages.slice(0, appendix), numbers, first);
   const last = starts.at(-1)?.position ?? 0;
   const ordersOnly = /_Ord\.pdf$/i.test(file.url);
   const orders = ordersOnly ? 2 : ordersStart(pages, last + 1);
@@ -248,7 +262,7 @@ export function reportEntries(file: Source, pages: string[], guide: string[], xm
     if (group.length > 1) {
       fields.parties = group.map(x => x.marker.parties).join(" · ");
       fields.citation = [...new Set(group.map(x => cite(v, x.marker.number)))].join(" · ");
-      fields.date = [...new Set(group.map(x => x.marker.date).filter(Boolean))].join(" · ") || undefined;
+      fields.date = [...new Set(group.map(x => reportDate(file, x.marker.date)).filter(Boolean))].join(" · ") || undefined;
       fields.type = "Decisions sharing a page";
       fields.docket = undefined;
       fields.author = undefined;

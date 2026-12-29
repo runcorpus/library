@@ -16,18 +16,31 @@ export function role(s: string) {
   if (/\bstatement of\b/i.test(s)) return "Statement";
 }
 
-function surname(s: string) {
-  const name = s.replace(/\s+/g, "");
-  return name[0].toUpperCase() + name.slice(1).toLowerCase().replace(/^Mc./, x => x.slice(0, 2) + x[2].toUpperCase());
-}
+// Reject OCR fragments and references like "Justice X in his dissent".
+// Preserve the text of uncertain bylines in the enclosing opinion.
+// https://www.supremecourt.gov/about/members_text.aspx
+const roster = [
+  "Alito Baldwin Barbour Barrett Black Blackmun Blair Blatchford Bradley Brandeis Brennan Brewer Breyer Brown",
+  "Burger Burton Butler Byrnes Campbell Cardozo Catron Chase Clark Clarke Clifford Curtis Cushing Daniel Davis",
+  "Day Douglas Duvall Ellsworth Field Fortas Frankfurter Fuller Ginsburg Goldberg Gorsuch Gray Grier Harlan",
+  "Holmes Hughes Hunt Iredell Jackson Jay Johnson Kagan Kavanaugh Kennedy Lamar Livingston Lurton Marshall",
+  "Matthews McKenna McKinley McLean McReynolds Miller Minton Moody Moore Murphy Nelson O'Connor Paterson",
+  "Peckham Pitney Powell Reed Rehnquist Roberts Rutledge Sanford Scalia Shiras Sotomayor Souter Stevens",
+  "Stewart Stone Story Strong Sutherland Swayne Taft Taney Thomas Thompson Todd Trimble Vinson Waite Warren",
+  "Washington Wayne White Whittaker Wilson Woodbury Woods",
+].join(" ").split(" ");
+const surnames = new Map(roster.map(name => [name.toLowerCase(), name]));
+surnames.set("vandevanter", "Van Devanter");
 
 function names(s: string) {
-  return s.split(/\s+and\s+(?:the )?(?:Chief )?Justice\s+/i).map(surname).join(" and ");
+  const found = s.split(/\s+and\s+(?:the )?(?:Chief )?Justice\s+/i)
+    .map(name => surnames.get(name.toLowerCase().replaceAll("’", "'").replace(/\s+/g, "")));
+  return found.every(Boolean) ? found.join(" and ") : undefined;
 }
 
 export function byline(text: string) {
-  const name = text.match(/(?:Mr\s*\.\s+)?(?:Chief )?Jus\s*t\s*[ir]\s*ce\s+([A-Za-z]+(?: [a-z]+){0,3})\s+(?:delivered|announced)/i)?.[1];
-  if (name && name.length < 18 && !/ (and|of|for|in|the) /i.test(name)) return names(name);
+  const name = text.match(/(?:Mr\s*\.\s+)?(?:Chief )?Jus\s*t\s*[ir]\s*ce\s+([a-z'’]+(?: [a-z'’]+){0,3})\s+(?:delivered|announced)/i)?.[1];
+  if (name) return names(name);
 }
 
 export function caseFields(item: Case): Fields {
@@ -44,7 +57,7 @@ export function caseFields(item: Case): Fields {
 // writing. Some separate writings begin midway down a paginated report page.
 function writings(text: string) {
   const starts: { index: number; type: string; author: string }[] = [];
-  const lead = /^(?:Mr\s*\.\s+)?(?:Chief +)?Jus\s*t\s*[ir]\s*ce\s+([a-z]+(?:\s+[a-z]+){0,3}?)\s*(?:,|(?=concurring|dissenting))/gim;
+  const lead = /^(?:Mr\s*\.\s+)?(?:Chief +)?Jus\s*t\s*[ir]\s*ce\s+([a-z'’]+(?:\s+[a-z'’]+){0,3}?)\s*(?:,|(?=concurring|dissenting))/gim;
   let end = 0;
   for (const match of text.matchAll(lead)) {
     if (match.index < end) continue;
@@ -54,7 +67,7 @@ function writings(text: string) {
     const type = role(sentence);
     if (!type) continue;
     const author = names(plain(match[1]));
-    if (author.length > 16 && !author.includes(" and ")) continue;
+    if (!author) continue;
     const page = text.lastIndexOf("\f", match.index) + 1;
     const preamble = text.slice(page, match.index);
     const index = page > end && preamble.length < 1400 &&
@@ -62,8 +75,9 @@ function writings(text: string) {
     starts.push({ index, type, author });
     end = match.index + sentence.length;
   }
-  for (const m of text.matchAll(/^Statement of (?:the )?(?:Chief )?Justice ([a-z]+)\b/gim)) {
-    starts.push({ index: m.index, type: "Statement", author: surname(m[1]) });
+  for (const m of text.matchAll(/^Statement of (?:the )?(?:Chief )?Justice ([a-z'’]+)\b/gim)) {
+    const author = names(m[1]);
+    if (author) starts.push({ index: m.index, type: "Statement", author });
   }
   return starts.sort((a, b) => a.index - b.index);
 }

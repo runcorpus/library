@@ -66,17 +66,19 @@ export function orderEntries(file: Source, pages: string[]): Entry[] {
     content = [];
   }
   for (const [i, page] of pages.entries()) {
-    if (i && /(?:Cite as:|SUPREME COURT OF THE UNITED STATES)/i.test(page.slice(0, 350))) break;
+    // Recusal notices also mention the Court by name. Only a new opinion
+    // heading ends the list, even when a notice continues on the next leaf.
+    if (i && /^\s*(?:Cite as:|SUPREME COURT OF THE UNITED STATES\s*$)/m.test(page.slice(0, 350))) break;
     for (const raw of page.split("\n")) {
       const line = plain(raw);
       if (!line || /^\d+$/.test(line)) continue;
-      const match = line.match(/^\(?(D[-–]\d+|\d{1,3}(?:[-–A-Z]\d{1,6}|,?\s+ORIG\.?))\s*\)?\s+(.+)$/i);
+      const match = line.match(/^\(?(D[-–]\d+|\d{1,2}[-–A-Z]\d{1,6}|\d{1,3},?\s+ORIG\.?)\s*\)?\s+(.+)$/i);
       if (match && !/^[a-z]/.test(match[2])) {
         if (content.length) flush();
         group.push({ docket: match[1].replaceAll("–", "-"), caption: match[2], page: i + 1 });
       } else if (/^\(\d+[-–A-Z]\d+\)\s*\)?$/.test(line) && group.length) {
         group.at(-1)!.docket += " " + line.split(" ")[0];
-      } else if (/^(?:CERTIORARI|ORDERS?|ATTORNEY DISCIPLINE|REHEARINGS?|HABEAS CORPUS|MANDAMUS|PROHIBITION|APPEALS?|MOTIONS?|APPLICATIONS?|MISCELLANEOUS|NOTE|JURISDICTION|DECREES?|PENDING CASES)\b[ A-Z,–—-]*$/.test(line)) {
+      } else if (/^(?:CERTIORARI|ORDERS?|SUMMARY DISPOSITIONS|ATTORNEY DISCIPLINE|REHEARINGS?|HABEAS CORPUS|MANDAMUS|PROHIBITION|APPEALS?|MOTIONS?|APPLICATIONS?|MISCELLANEOUS|NOTE|JURISDICTION|DECREES?|PENDING CASES)\b[ A-Z,–—-]*$/.test(line)) {
         flush();
         heading = line;
       } else if (group.length) content.push(line);

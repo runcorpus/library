@@ -194,7 +194,13 @@ export async function pages(bytes: Uint8Array, scanned = false) {
       if (!scanned) return run(["pdftotext", "-layout", file, "-"]);
       const first = Math.floor(i * count / workers) + 1;
       const last = Math.floor((i + 1) * count / workers);
-      const part = await run(["mutool", "draw", "-q", "-D", "-N", "-F", "txt", file, first + "-" + last]);
+      let part = await run(["mutool", "draw", "-q", "-D", "-N", "-F", "txt", file, first + "-" + last]);
+      // Some ABBYY layers (e.g. 175 U.S.) space every digit or letter.
+      // Read their explicit word boundaries without MuPDF's gap inference.
+      if ((part.match(/\bT E R M\b/g)?.length ?? 0) > 3) {
+        const script = join(import.meta.dir, "scan.js");
+        part = (await run(["mutool", "run", script, file, String(first), String(last)])).replaceAll("\f\n", "\f");
+      }
       if (!count || part.split("\f").length !== last - first + 2) throw new Error("Page count mismatch " + file);
       return part;
     }));
