@@ -92,7 +92,7 @@ wrappers. Never add tests just to satisfy a script or coverage target.
 ## Build handoff
 
 After validating each collection build or refresh, run
-`bun run check:collection <org/name> --card` from the repository root on the
+`bun run check:corpus <org/name> --card` from the repository root on the
 build host before pushing or cleaning up. Keep the build daemon running and
 the snapshot available for the check.
 

@@ -1377,7 +1377,7 @@ export function formatCorpusCard(card: CorpusCard): string {
     lines.push("- **README opening:** _(missing or empty)_");
   }
   lines.push(
-    `- **check:collection:** ${errors.length === 0 ? "PASS" : "FAIL"} (${errors.length} errors, ${warnings.length} warnings)`,
+    `- **check:corpus:** ${errors.length === 0 ? "PASS" : "FAIL"} (${errors.length} errors, ${warnings.length} warnings)`,
   );
   for (const issue of card.check.issues) {
     const loc = issue.location ? ` [${issue.location}]` : "";
@@ -1581,8 +1581,8 @@ async function main(): Promise<number> {
 
   if (values.help || (!values.all && positionals.length === 0)) {
     console.log(
-      "Usage: bun run check:collection <org/name> [--records <sample.ndjson>] [--card [--tag <ref>]] [--json]\n" +
-        "       bun run check:collection --all [--card] [--json]\n" +
+      "Usage: bun run check:corpus <org/name> [--records <sample.ndjson>] [--card [--tag <ref>]] [--json]\n" +
+        "       bun run check:corpus --all [--card] [--json]\n" +
         "Validates Corpusfile directives/example, README.md discovery rules, and INGEST or sampled STREAM records,\n" +
         "or prints a pre-publication Corpus Card (--card).",
     );
