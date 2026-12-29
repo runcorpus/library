@@ -129,6 +129,24 @@ function updates(value: unknown) {
 const citation = ["DOI", "author", "article-title", "journal-title", "series-title", "volume-title",
   "year", "volume", "issue", "first-page", "edition", "ISBN", "ISSN", "unstructured", "type"];
 
+// In this deposit, reference strings contain abstracts, sometimes split
+// across multiple entries. Keep even the continuation keys, but extract
+// only identifiers and the leading author (year) title from the strings.
+function annotatedReference(row: Row) {
+  const ref = fields(row, citation);
+  const text = ref.unstructured ?? "";
+  delete ref.unstructured;
+  const link = text.match(/https?:\/\/(?:dx\.)?doi\.org\/10\.\d+\/[^\s,]+/i);
+  const pmc = text.match(/\bPMC\d+\b/);
+  const arxiv = text.match(/\barXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?\b/i);
+  const heading = text.match(/^([\p{L}][^()]+) \((\d{4})\) (.{1,512}?)[.?!](?: |$)/u);
+  if (link) ref.url = link[0];
+  if (pmc) ref.pmc = pmc[0];
+  if (arxiv) ref.arxiv = arxiv[0];
+  if (heading) ref.citation = heading[0].trim();
+  return { ...fields(row, ["key"]), ...ref };
+}
+
 export function document(work: Row) {
   const { doi, url } = identity(work.DOI);
   const projects = rows(work.project);
@@ -175,7 +193,8 @@ export function document(work: Row) {
       funding: list(rows(p.funding).map(f => ({ ...fields(f, ["type"]), ...funder(f.funder as Row) }))) }))),
     citations: countField(work["is-referenced-by-count"]),
     reference_count: countField(work["reference-count"] ?? work["references-count"]),
-    references: list(rows(work.reference).map(r => fields(r, citation))),
+    references: list(rows(work.reference).map(doi === "10.21203/rs.3.rs-6515465/v1"
+      ? annotatedReference : r => fields(r, citation))),
     update_to: updates(work["update-to"]), updated_by: updates(work["updated-by"]), relations: list(relations),
   };
   return { record: { url, meta }, nativeTitle: Boolean(native), nativeDescription: chosen === 0 };

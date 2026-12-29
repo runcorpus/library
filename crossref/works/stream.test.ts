@@ -32,6 +32,22 @@ test("nested bibliographic data cannot reintroduce excluded content", () => {
   expect(record).not.toHaveProperty("body");
 });
 
+test("annotated references retain split keys and links without embedded abstracts", () => {
+  const { record } = document({
+    DOI: "10.21203/rs.3.rs-6515465/v1", title: ["Deposit with annotations"],
+    reference: [
+      { key: "#cr-split#-ref1.1", DOI: "10.1234/test",
+        unstructured: "Li, A. (2025) Study. Journal https://doi.org/10.1234/test, eng, excluded" },
+      { key: "#cr-split#-ref1.2", unstructured: "excluded continuation." },
+    ],
+  });
+  expect(record.meta.references).toEqual([
+    { key: "#cr-split#-ref1.1", DOI: "10.1234/test", url: "https://doi.org/10.1234/test",
+      citation: "Li, A. (2025) Study." },
+    { key: "#cr-split#-ref1.2" },
+  ]);
+});
+
 test("a checkpoint cannot skip a file on a mismatched row count", async () => {
   const labels = {
     "source.inventory": inventory, "source.mapping": "works-v1", "source.release": "2026-03",
