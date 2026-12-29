@@ -7,18 +7,81 @@ inputs:
 runs:
   using: composite
   steps:
-    # Invalidate the source cache whenever its mapper or recipe changes.
-    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+    # Keep existing incremental state across the downloader migration. Only
+    # these two unchanged mapper/recipe hashes can use the old cache keys.
+    - name: Identify compatible SEC state
+      id: state
+      shell: bash
+      env:
+        COLLECTION: ${{ inputs.collection }}
+        MAPPER: ${{ hashFiles('sec/*.ts', format('{0}/*.ts', inputs.collection), format('{0}/Corpusfile', inputs.collection), '!sec/*/download.ts') }}
+      run: |
+        set -euo pipefail
+        case "$MAPPER" in
+          401f3caefe5da79b7e01b9053177d3ca1a92f4e219d609bf70e5380f48fc74d3)
+            MAPPER=fa4004aff186925c106d06aac553d0f0d9e4bb446ac53637c81f92682741ac4b ;;
+          a8f09d5961fc764186835c12a9fa5d9e0e036b73be5154a3f3b65f0cefdfda57)
+            MAPPER=6fd0bb8a5ac7034c0aba935eb3995d08c63385440b2c69fa34e24be4dad47c6d ;;
+        esac
+        test -n "$MAPPER"
+        echo "prefix=$COLLECTION-$MAPPER-" >> "$GITHUB_OUTPUT"
+    - name: Restore incremental state and quarterly indexes
+      id: restore
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
       with:
         path: |
           ${{ inputs.collection }}/.corpus/state
           ${{ inputs.collection }}/.corpus/indexes
-        key: ${{ inputs.collection }}-${{ hashFiles('sec/*.ts', format('{0}/*.ts', inputs.collection), format('{0}/Corpusfile', inputs.collection)) }}-${{ github.run_id }}-${{ github.run_attempt }}
-        restore-keys: ${{ inputs.collection }}-${{ hashFiles('sec/*.ts', format('{0}/*.ts', inputs.collection), format('{0}/Corpusfile', inputs.collection)) }}-
-    - shell: bash
+        key: ${{ steps.state.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: ${{ steps.state.outputs.prefix }}
+    - name: Check SEC source versions
+      id: plan
+      shell: bash
       working-directory: ${{ inputs.collection }}
       env:
         COLLECTION: ${{ inputs.collection }}
+      run: bun ../_lib/plan.ts "$COLLECTION"
+    - name: Verify unchanged sources against the published collection
+      id: check
+      if: steps.plan.outputs.previous != ''
+      shell: bash
+      working-directory: ${{ inputs.collection }}
+      env:
+        COLLECTION: ${{ inputs.collection }}
+        PREVIOUS: ${{ steps.plan.outputs.previous }}
+      run: |
+        set -euo pipefail
+        registry="https://library.runcorpus.com/v1/$COLLECTION"
+        if curl -fsS --retry 3 "$registry/tags/latest" | jq -e --arg digest "$PREVIOUS" '.digest == $digest' >/dev/null &&
+           curl -fsS --retry 3 "$registry/readme" | cmp -s - README.md; then
+          echo "Already current at $PREVIOUS. Skipping bulk archives and build."
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    # Use the same path and exact version across all three workflows. No
+    # prefix fallback. A cache miss downloads from SEC during the build.
+    - name: Share the validated SEC Submissions ZIP
+      if: steps.check.outputs.skip != 'true' && steps.plan.outputs.submissions != ''
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: sec/.corpus/submissions
+        key: sec-submissions-v1-${{ steps.plan.outputs.submissions }}
+    - name: Reuse the validated Company Facts ZIP
+      if: steps.check.outputs.skip != 'true' && steps.plan.outputs.companyfacts != ''
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: sec/.corpus/companyfacts
+        key: sec-companyfacts-v1-${{ steps.plan.outputs.companyfacts }}
+    - name: Build and verify publication
+      if: steps.check.outputs.skip != 'true'
+      shell: bash
+      working-directory: ${{ inputs.collection }}
+      env:
+        COLLECTION: ${{ inputs.collection }}
+        SEC_BULK_CACHE: ${{ github.workspace }}/sec/.corpus
+        SEC_SUBMISSIONS_VERSION: ${{ steps.plan.outputs.submissions }}
+        SEC_COMPANYFACTS_VERSION: ${{ steps.plan.outputs.companyfacts }}
+        SOURCES: ${{ steps.plan.outputs.sources }}
       run: |
         set -euo pipefail
         registry="https://library.runcorpus.com/v1/$COLLECTION"
@@ -36,6 +99,11 @@ runs:
           curl -fsS --retry 3 "$registry/readme" | cmp -s - README.md
         }
 
+        record_sources() {
+          mkdir -p .corpus/state
+          printf '%s %s\n' "$built" "$SOURCES" > .corpus/state/sources
+        }
+
         base=$(digest)
         if [[ -n "$base" ]]; then
           corpus add "$COLLECTION:latest" --sha256 "$base"
@@ -44,6 +112,7 @@ runs:
           select(.done and (.aborted == false) and ($base != "" or .progress.accepted > 0))
           | .sha256 | select(test("^[a-f0-9]{64}$"))')
         if [[ "$built" == "$base" ]] && readme_matches; then
+          record_sources
           echo "Already current at $base"
           exit 0
         fi
@@ -53,6 +122,7 @@ runs:
         bun run push
         for attempt in {1..10}; do
           if [[ "$(digest)" == "$built" ]] && readme_matches; then
+            record_sources
             echo "Verified $COLLECTION:latest at $built and matching README"
             exit 0
           fi
@@ -60,3 +130,11 @@ runs:
         done
         echo "::error::Published tag or README does not match the local build"
         exit 1
+    - name: Save verified incremental state
+      if: steps.check.outputs.skip != 'true'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: |
+          ${{ inputs.collection }}/.corpus/state
+          ${{ inputs.collection }}/.corpus/indexes
+        key: ${{ steps.restore.outputs.cache-primary-key }}
