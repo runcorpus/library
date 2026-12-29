@@ -120,6 +120,7 @@ export async function download(url: string, modified?: string) {
     try {
       const response = await fetch(url, {
         headers: { "User-Agent": "Corpus Library (https://github.com/runcorpus/library)",
+          ...(url.includes("?term=") ? { "Cache-Control": "no-cache" } : {}),
           ...(modified ? { "If-Modified-Since": new Date(modified).toUTCString() } : {}) },
         signal: AbortSignal.timeout(180_000),
       });
@@ -149,16 +150,38 @@ async function read(url: string) {
   return new TextDecoder().decode(result.bytes);
 }
 
-// An HTTP 200 can contain a different term. Recheck with a term-specific
-// query before using either the navigation links or the rows on that page.
-async function termPage(prefix: string, key: string) {
+function openingDay(year: number) {
+  const first = new Date(Date.UTC(year, 9, 1));
+  first.setUTCDate(1 + (8 - first.getUTCDay()) % 7); // First Monday in October.
+  return first.toISOString().slice(0, 10);
+}
+
+// A page can have the requested heading but another term's rows. Check
+// issue dates (not revision dates) before adding any links to the catalog.
+function termMismatch(html: string, year: string, current: boolean) {
+  const heading = html.match(/\bTerm Year:\s*(\d{4})\b/)?.[1];
+  if (heading !== year) return "heading " + (heading ?? "missing");
+  const start = openingDay(Number(year));
+  const end = openingDay(Number(year) + 1);
+  let rows = 0;
+  for (const [, issued] of html.matchAll(/<(?:td|span)\b[^>]*>\s*(\d\d?\/\d\d?\/\d\d)\s*(?:&nbsp;)?<\/(?:td|span)>/gi)) {
+    const day = date(issued);
+    // The 2021 order table repeats the next opening list under a retired URL.
+    if (year === "2021" && day === "2022-10-03" && html.includes("100322zor_c18e.pdf")) continue;
+    if (day < start || day >= end) return "row dated " + day;
+    rows++;
+  }
+  if (!rows && (!current || /href=['"]\/(opinions|orders)\/[^'"]+\.pdf/i.test(html))) return "no dated rows";
+}
+
+async function termPage(prefix: string, key: string, current = false) {
   const year = "20" + key;
   const url = prefix + key;
   for (const suffix of ["", "?term=" + year, "?term=" + key]) {
     const html = await read(url + suffix);
-    const actual = html.match(/\bTerm Year:\s*(\d{4})\b/)?.[1];
-    if (actual === year) return html;
-    console.error("Unexpected term", url + suffix, "expected", year, "received", actual ?? "no heading");
+    const mismatch = termMismatch(html, year, current);
+    if (!mismatch) return html;
+    console.error("Unexpected term", url + suffix, "expected", year, "received", mismatch);
   }
   throw new Error("Unexpected term after retries at " + url);
 }
@@ -176,7 +199,7 @@ export async function inventory() {
     ["opinions/relatingtoorders", "Opinion relating to an order", 2018],
   ] as const) {
     const prefix = court + "/" + path + "/";
-    const latest = await termPage(prefix, current);
+    const latest = await termPage(prefix, current, true);
     const terms = [...latest.matchAll(/hypTyear"[^>]*href="(\d\d)">(\d{4})</g)];
     for (let year = first; year <= Number("20" + current); year++) {
       if (!terms.some(([, , term]) => term === String(year))) throw new Error("Missing term " + year + " " + path);
