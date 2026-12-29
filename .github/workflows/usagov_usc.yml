@@ -6,8 +6,6 @@ on:
   push:
     branches: [main]
     paths: [usagov/usc/**, bun.lock, package.json, .github/actions/prepare-collection/**, .github/workflows/usagov_usc.yml]
-  schedule:
-    - cron: '23 10 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -33,11 +31,7 @@ jobs:
         run: corpus --version
 
   update:
-    # Preserve the existing daily refresh unless explicitly disabled.
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_dispatch' && !inputs.dry_run) ||
-       (github.event_name == 'schedule' && vars.USC_SCHEDULE_ENABLED != 'false'))
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.dry_run
     permissions:
       contents: read
       id-token: write
@@ -79,7 +73,6 @@ jobs:
 
           const base = await remote("tags/latest");
           if (base) await $`corpus add usagov/usc:latest --sha256 ${base}`;
-          else if (process.env.GITHUB_EVENT_NAME === "schedule") process.env.USC_WAIT_FOR_NEW = "1";
 
           const { sha256, progress } = await $`bun run build --json`.json();
           if (!isDigest(sha256) || !Number.isInteger(progress.accepted)) throw new Error("Invalid USC build");

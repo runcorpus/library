@@ -34,7 +34,9 @@ function partitions(files: Source[]) {
   return batches;
 }
 
-export async function build(files: Source[], guide: string[], sha256: string, labels: Record<string, string>) {
+export async function build(
+  files: Source[], guide: string[], sha256: string, labels: Record<string, string>, currentTerm: string,
+) {
   if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error("Invalid STREAM context");
   const fresh = /^0+$/.test(sha256);
   const target = hash([files, hash(guide)]);
@@ -43,6 +45,7 @@ export async function build(files: Source[], guide: string[], sha256: string, la
   const today = new Date().toISOString().slice(0, 10);
   const recheck = process.env.SCOTUS_RECHECK;
   if (same && !pending && labels["source.checked"] === today && !recheck) return;
+  const checkHistory = new Date(today).getUTCDay() === 0 || recheck === "all";
   const batches = partitions(files);
   const resume = !fresh && pending === target;
   const start = resume ? Number(labels["source.cursor"]) : 0;
@@ -56,7 +59,7 @@ export async function build(files: Source[], guide: string[], sha256: string, la
   // The standalone opening list for 2016 is missing. Volume 580 prints
   // the October 3 dispositions beginning with No. 15–1493, Mann.
   if (files.some(f => f.volume === 580)) current.delete(court + "/orders/courtorders/100316zor_9ol1.pdf");
-  const forced = new Set(recheck?.split(",").filter(u => u !== "all"));
+  const forced = new Set(recheck?.split(",").filter(u => u !== "all" && u !== "current"));
   for (const url of forced) if (!current.has(url)) throw new Error("Unknown PDF " + url);
   const remaining = new Set(batches.slice(start).flat().map(f => f.url));
   const baseline = labels["source.snapshot"];
@@ -71,8 +74,10 @@ export async function build(files: Source[], guide: string[], sha256: string, la
     versions[key] = hash([groupFiles, key === "bound" ? hash(guide) : ""]).slice(0, 24);
   }
   const prior = JSON.parse(labels["source.versions"] ?? "{}");
-  console.error(JSON.stringify({ files: files.length, batches: batches.length, start, target, today }));
+  console.error(JSON.stringify({ files: files.length, batches: batches.length, start, target,
+    today, currentTerm, checkHistory }));
   let refreshed = 0;
+  let deferred = 0;
   for (let i = start; i < batches.length; i++) {
     let dirty = false;
     for (const file of batches[i]) {
@@ -81,9 +86,14 @@ export async function build(files: Source[], guide: string[], sha256: string, la
       old.delete(file.url);
       if (same && forced.size && !forced.has(file.url) && before) continue;
       const key = group(file);
-      const modified = prior[key] === versions[key] && (!pending || resume) && !forced.has(file.url)
-        ? before?.modified : undefined;
-      const result = await download(file.url, modified);
+      const unchanged = before && prior[key] === versions[key] && (!pending || resume) && !forced.has(file.url);
+      // Defer only existing PDFs from unchanged listings. Remove their URLs
+      // from the deletion candidates above even when no request is due.
+      if (unchanged && !checkHistory && file.term !== currentTerm) {
+        deferred++;
+        continue;
+      }
+      const result = await download(file.url, unchanged ? before.modified : undefined);
       if (!result) continue;
       refreshed++;
       const lookup = file.volume && file.volume >= 108 && file.volume < 586 ?
@@ -132,6 +142,7 @@ export async function build(files: Source[], guide: string[], sha256: string, la
       await emit({ op: "flush" });
     }
   }
+  console.error(JSON.stringify({ refreshed, deferred, notModified: downloads.notModified }));
   // A day of 304s should not publish a new snapshot just to change a date.
   if (same && !pending && !refreshed && !old.size) return;
   for (const [base, gone] of old) {
@@ -151,9 +162,9 @@ if (import.meta.main) {
     throw new Error("SCOTUS refresh did not start from the pinned public snapshot");
   }
   const start = Date.now();
-  const files = await inventory();
+  const { files, currentTerm } = await inventory();
   const guide = (await download(dates))!;
   console.error("Historical dates", dates, guide.bytes.length, Bun.SHA256.hash(guide.bytes, "hex"));
-  await build(files, await pages(guide.bytes), sha256, labels);
+  await build(files, await pages(guide.bytes), sha256, labels, currentTerm);
   console.error(JSON.stringify({ downloads, elapsedSeconds: (Date.now() - start) / 1000 }));
 }

@@ -2,7 +2,7 @@ name: sec/edgar
 
 on:
   schedule:
-    - cron: '17 10 * * *'
+    - cron: '17 10 * * 2-6'
   workflow_dispatch:
 
 permissions:
@@ -10,8 +10,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: publish-sec-edgar
-  cancel-in-progress: false
+  group: publish-sec-bulk
+  queue: max
 
 jobs:
   publish:
