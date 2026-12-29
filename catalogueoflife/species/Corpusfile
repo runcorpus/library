@@ -1,0 +1,56 @@
+META store=true
+# Favor the name over mentions in the lineage. Search each usage by its
+# own ID. Keep related IDs and links available for navigation in metadata.
+LEXICAL body=false meta=title,description,id,rank,status,classification,dataset,fullName positions=none weights=12,2,1 b=1,0,0.75
+
+LABEL name="Catalogue of Life" \
+  description="Find scientific names of living and extinct species, resolve synonyms and compare taxonomic ranks, classification and source checklists."
+
+# Read the pinned Extended Release ColDP ZIP with curl and unzip, or
+# set COL_ARCHIVE to a verified local copy. Join NameUsage to the source
+# credits and parent taxa in memory. One record per usage, including
+# ambiguous synonyms. Use name and authorship for the title, and derive
+# the description from status, rank and lineage. For long titles,
+# fullName preserves the uncut label. nameType marks non-scientific names.
+# Resume in ID order after five million records. Skip a completed pin.
+# On a newer release, compare with the prior snapshot and seal changes
+# and removals together. Retry an interrupted update from the prior pin.
+# Example document
+# {
+#   "url": "https://www.catalogueoflife.org/data/taxon/CFSCR",
+#   "meta": {
+#     "title": "Felis leo Linnaeus, 1758",
+#     "description": "Species · synonym of Panthera leo · kingdom Animalia · order Carnivora · family Felidae",
+#     "id": "CFSCR",
+#     "rank": "species",
+#     "status": "synonym",
+#     "acceptedId": "4CGXP",
+#     "acceptedName": "Panthera leo",
+#     "acceptedStatus": "accepted",
+#     "parentId": "6DBT",
+#     "classification": [
+#       "domain Eukaryota",
+#       "kingdom Animalia",
+#       "phylum Chordata",
+#       "subphylum Vertebrata",
+#       "infraphylum Gnathostomata",
+#       "parvphylum Osteichthyes",
+#       "megaclass Tetrapoda",
+#       "class Mammalia",
+#       "subclass Theria",
+#       "infraclass Eutheria",
+#       "order Carnivora",
+#       "suborder Feliformia",
+#       "family Felidae",
+#       "subfamily Pantherinae",
+#       "genus Panthera"
+#     ],
+#     "extinct": false,
+#     "merged": false,
+#     "dataset": "The Integrated Taxonomic Information System",
+#     "datasetId": 2144,
+#     "datasetDOI": "10.48580/d4ky",
+#     "sourceLink": "https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=1229678"
+#   }
+# }
+STREAM bun stream.ts

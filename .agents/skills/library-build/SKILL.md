@@ -204,9 +204,14 @@ remain directly accessible:
    to confirm zero missing or duplicate documents.
 4. Remove temporary pilot scaffolding (`Pilot.Corpusfile`, `pilot*.ts`) and
    stop pilot-owned daemons. Preserve inputs needed for the full build.
-5. Pivot to the full build (unless blocked) and finish by running
-   `bun run check:collection <org/name> --card` per
-   [corpus-card](../corpus-card/SKILL.md), presenting the completed 6-section
-   Corpus Card (pinned source release/date, full vs. partial scope, document
-   and excluded counts, snapshot size, streaming/resume status, sample records,
-   checks/evals, hygiene, and READY/BLOCKED verdict).
+5. Proceed to the full build unless blocked. After validating each build or
+   refresh, run `bun run check:collection <org/name> --card` from the repository
+   root on the build host before pushing or cleaning up. Keep the build daemon
+   and snapshot available for the check. Follow
+   [corpus-card](../corpus-card/SKILL.md) to verify all six sections, including
+   document and exclusion counts.
+6. Include the complete six-section Markdown card for each collection inline
+   in the final chat reply, even for build-only work, refreshes or deferred
+   publication. Report readiness separately from publication status. If
+   published, link the verified tag. If blocked, keep all six sections and
+   mark unknown fields `unverified` with the reason.

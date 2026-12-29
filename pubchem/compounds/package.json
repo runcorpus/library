@@ -1,0 +1,20 @@
+{
+  "name": "@library/pubchem-compounds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "corpus build --resume -t pubchem/compounds:latest",
+    "push": "corpus push pubchem/compounds:latest --readme README.md",
+    "evals": "corpusevals corpusqa -t pubchem/compounds:latest",
+    "test": "bun test",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "entities": "^7.0.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}

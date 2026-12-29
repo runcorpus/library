@@ -1,0 +1,36 @@
+META store=true
+LEXICAL body=false meta=title,original_title,aliases,artist,type,secondary_types,first_date,disambiguation positions=none
+
+LABEL name="MusicBrainz Albums" attribution="MusicBrainz contributors" \
+  description="Find albums, singles, EPs and other MusicBrainz release groups worldwide by title, artist, type or earliest known release date."
+
+# One release-group URL per group in the MusicBrainz core mbdump.tar.bz2.
+# Combine the credited name, types, earliest dated edition and edition count.
+# Qualify ambiguous titles with the artist or group type.
+# original_title keeps the source title when the display title changes.
+# MUSICBRAINZ_SNAPSHOT and MUSICBRAINZ_SHA256 pin a new export. Optionally
+# supply MUSICBRAINZ_ARCHIVE. Both recipes share a checked subset in scratch.
+# Resume initial loads by numeric ID. Diff later exports by URL against the
+# sealed base, including deletions. An unchanged pin emits nothing.
+# Example document
+# {
+#   "url": "https://musicbrainz.org/release-group/edcddf6e-ed70-366c-b6ac-c0d87432300d",
+#   "meta": {
+#     "title": "The Sound of Music",
+#     "description": "Album by Rodgers & Hammerstein · Soundtrack · Earliest dated release 1965 · 46 editions",
+#     "artist": "Rodgers & Hammerstein",
+#     "aliases": [
+#       "The Sound Of Music",
+#       "The Sound of Music: 50th Anniversary 5‐Disc Edition",
+#       "The Sound of Music: An Original Soundtrack Recording"
+#     ],
+#     "disambiguation": "1965 film cast",
+#     "type": "Album",
+#     "secondary_types": [
+#       "Soundtrack"
+#     ],
+#     "first_date": "1965",
+#     "editions": 46
+#   }
+# }
+STREAM bun stream.ts

@@ -27,6 +27,17 @@
         "typescript": "^7.0.2",
       },
     },
+    "catalogueoflife/species": {
+      "name": "@library/catalogueoflife-species",
+      "dependencies": {
+        "entities": "^7.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "dblp/publications": {
       "name": "@library/dblp-publications",
       "dependencies": {
@@ -71,8 +82,55 @@
         "typescript": "^7.0.2",
       },
     },
+    "geonames/cities": {
+      "name": "@library/geonames-cities",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "musicbrainz/albums": {
+      "name": "@library/musicbrainz-albums",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "musicbrainz/releases": {
+      "name": "@library/musicbrainz-releases",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "openlibrary/books": {
       "name": "@library/openlibrary-books",
+      "dependencies": {
+        "entities": "^7.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "overturemaps/places": {
+      "name": "@library/overturemaps-places",
+      "dependencies": {
+        "entities": "^7.0.1",
+        "hyparquet": "1.33.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
+    "pubchem/compounds": {
+      "name": "@library/pubchem-compounds",
       "dependencies": {
         "entities": "^7.0.1",
       },
@@ -164,8 +222,21 @@
         "typescript": "^7.0.2",
       },
     },
+    "wikimedia/enwiktionary": {
+      "name": "@library/wikimedia-enwiktionary",
+      "dependencies": {
+        "entities": "^7.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
   },
   "packages": {
+    "@library/catalogueoflife-species": ["@library/catalogueoflife-species@workspace:catalogueoflife/species"],
+
     "@library/dblp-publications": ["@library/dblp-publications@workspace:dblp/publications"],
 
     "@library/fda-devices": ["@library/fda-devices@workspace:fda/devices"],
@@ -176,13 +247,23 @@
 
     "@library/gdelt-news": ["@library/gdelt-news@workspace:gdelt/news"],
 
+    "@library/geonames-cities": ["@library/geonames-cities@workspace:geonames/cities"],
+
     "@library/helloworld": ["@library/helloworld@workspace:_/helloworld"],
 
     "@library/index": ["@library/index@workspace:_/index"],
 
+    "@library/musicbrainz-albums": ["@library/musicbrainz-albums@workspace:musicbrainz/albums"],
+
+    "@library/musicbrainz-releases": ["@library/musicbrainz-releases@workspace:musicbrainz/releases"],
+
     "@library/news": ["@library/news@workspace:_/news"],
 
     "@library/openlibrary-books": ["@library/openlibrary-books@workspace:openlibrary/books"],
+
+    "@library/overturemaps-places": ["@library/overturemaps-places@workspace:overturemaps/places"],
+
+    "@library/pubchem-compounds": ["@library/pubchem-compounds@workspace:pubchem/compounds"],
 
     "@library/sec-companyfacts": ["@library/sec-companyfacts@workspace:sec/companyfacts"],
 
@@ -199,6 +280,8 @@
     "@library/wikimedia-current-events": ["@library/wikimedia-current-events@workspace:wikimedia/current-events"],
 
     "@library/wikimedia-enwiki": ["@library/wikimedia-enwiki@workspace:wikimedia/enwiki"],
+
+    "@library/wikimedia-enwiktionary": ["@library/wikimedia-enwiktionary@workspace:wikimedia/enwiktionary"],
 
     "@nodable/entities": ["@nodable/entities@3.1.0", "", {}, "sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ=="],
 

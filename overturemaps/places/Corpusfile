@@ -1,0 +1,27 @@
+META store=true
+LEXICAL body=false meta=title,description,aliases,other_categories,address positions=none
+
+LABEL name="Overture Places" \
+  description="Find businesses, public services and landmarks worldwide by name, category, locality or street address."
+
+# One document per GERS ID in the worldwide Overture Places GeoParquet release.
+# Keep closed places. Use a category and location for unusable names and
+# coordinates for sparse addresses. Describe status, type and location.
+# Keep the full address in meta.address if the description needs shortening.
+# Checkpoint each validated file on import. Apply two monthly changelogs
+# by GERS ID, then reconcile all fields on the third month or a release gap.
+# Refreshes commit once after validating counts and resolving all changed IDs.
+# Example document
+# {
+#   "url": "https://explore.overturemaps.org/?feature=places.place.97d3067f-f9fc-42a7-b8e1-26d4b4fdd9c2",
+#   "meta": {
+#     "title": "Sonesta Select Los Angeles Torrance South Bay",
+#     "description": "open · hotel · 1925 W. 190th Street, Torrance, US-CA, 90504, US",
+#     "latitude": 33.8591, "longitude": -118.312,
+#     "aliases": ["Sonesta Select"], "other_categories": ["ryokan"],
+#     "confidence": 0.9985210299491882,
+#     "source": "AllThePlaces", "source_id": "QEl_FNXNE0KMIym-2mHQfwOGl4s=",
+#     "status_source": "Overture-signals", "status_source_id": "676fc90f-624a-46ba-9c23-6bed8bf73b0d"
+#   }
+# }
+STREAM bun stream.ts
