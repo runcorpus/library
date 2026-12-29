@@ -1,5 +1,5 @@
 import { orderEntries } from "./orders";
-import { court, dates, download, inventory, pages, type Source } from "./source";
+import { court, dates, download, downloads, inventory, pages, type Source } from "./source";
 import { document, type Entry } from "./documents";
 
 const emit = (row: unknown) => Bun.stdout.write(JSON.stringify(row) + "\n");
@@ -72,6 +72,7 @@ export async function build(files: Source[], guide: string[], sha256: string, la
   }
   const prior = JSON.parse(labels["source.versions"] ?? "{}");
   console.error(JSON.stringify({ files: files.length, batches: batches.length, start, target, today }));
+  let refreshed = 0;
   for (let i = start; i < batches.length; i++) {
     let dirty = false;
     for (const file of batches[i]) {
@@ -84,6 +85,7 @@ export async function build(files: Source[], guide: string[], sha256: string, la
         ? before?.modified : undefined;
       const result = await download(file.url, modified);
       if (!result) continue;
+      refreshed++;
       const lookup = file.volume && file.volume >= 108 && file.volume < 586 ?
         "https://www.govinfo.gov/metadata/pkg/USREPORTS-" + file.volume + "/mods.xml" : undefined;
       const [extracted, index] = await Promise.all([
@@ -130,6 +132,8 @@ export async function build(files: Source[], guide: string[], sha256: string, la
       await emit({ op: "flush" });
     }
   }
+  // A day of 304s should not publish a new snapshot just to change a date.
+  if (same && !pending && !refreshed && !old.size) return;
   for (const [base, gone] of old) {
     if (current.has(base)) throw new Error("Unprocessed file " + base);
     for (const url of gone.urls) await emit({ op: "delete", url });
@@ -142,8 +146,14 @@ export async function build(files: Source[], guide: string[], sha256: string, la
 
 if (import.meta.main) {
   const { sha256, labels } = JSON.parse(await Bun.stdin.text());
+  // A missing local tag would otherwise turn --resume into a full import.
+  if (process.env.SCOTUS_BASE && process.env.SCOTUS_BASE !== sha256) {
+    throw new Error("SCOTUS refresh did not start from the pinned public snapshot");
+  }
+  const start = Date.now();
   const files = await inventory();
   const guide = (await download(dates))!;
   console.error("Historical dates", dates, guide.bytes.length, Bun.SHA256.hash(guide.bytes, "hex"));
   await build(files, await pages(guide.bytes), sha256, labels);
+  console.error(JSON.stringify({ downloads, elapsedSeconds: (Date.now() - start) / 1000 }));
 }

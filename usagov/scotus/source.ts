@@ -108,6 +108,8 @@ export function opinions(html: string, type: string, term: string, files: Map<st
   }
 }
 
+// Count successful response bodies, including the inventory and GPO lookups.
+export const downloads = { bytes: 0, notModified: 0 };
 let next = 0;
 export async function download(url: string, modified?: string) {
   for (let attempt = 0; ; attempt++) {
@@ -121,13 +123,17 @@ export async function download(url: string, modified?: string) {
           ...(modified ? { "If-Modified-Since": new Date(modified).toUTCString() } : {}) },
         signal: AbortSignal.timeout(180_000),
       });
-      if (response.status === 304 && modified) return;
+      if (response.status === 304 && modified) {
+        downloads.notModified++;
+        return;
+      }
       if (!response.ok) throw new Error("HTTP " + response.status + " at " + url);
       const bytes = await response.bytes();
       if (url.endsWith(".pdf") || url.endsWith(".PDF")) {
         if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes("%PDF-")) throw new Error("Invalid PDF " + url);
       }
       const changed = response.headers.get("last-modified");
+      downloads.bytes += bytes.length;
       return { bytes, modified: changed ? new Date(changed).toISOString() : undefined };
     } catch (error) {
       if (attempt >= 4) throw error;

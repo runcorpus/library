@@ -5,6 +5,7 @@
   "scripts": {
     "build": "corpus build --resume -t usagov/scotus:latest",
     "rebuild": "corpus build -t usagov/scotus:latest",
+    "refresh": "bun refresh.ts",
     "push": "corpus push usagov/scotus:latest --readme README.md",
     "test": "bun test",
     "typecheck": "bun check"
