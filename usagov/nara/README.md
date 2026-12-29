@@ -20,14 +20,20 @@ available. A description can also refer to records held only in an archive.
 
 ## Transcriptions and coverage
 
-Search includes available staff and community transcriptions linked to
-digitized objects. Transcriptions can be incomplete or contain errors.
-The catalog description and the transcribed text serve different purposes.
-Consult the linked record to compare a transcription with the original.
+The National Archives makes
+[staff and community transcriptions publicly searchable](https://www.archives.gov/citizen-archivist/faqs).
+This collection indexes their contents without storing the full
+transcription text. Follow the catalog link to read a transcription
+alongside the original record.
+
+Transcriptions can be incomplete or contain errors. Historical records
+may also contain personal information. Automated checks exclude records
+and transcriptions flagged for sensitive identifiers, but some personal
+information may remain searchable.
 
 Series, file units and items must have unrestricted access and use.
-The collection excludes records flagged by sensitive identifier checks,
-scans, attachments, machine-extracted text, comments and tags.
+The collection excludes scans, attachments, machine-extracted text,
+comments and tags.
 
 ## Source and updates
 
