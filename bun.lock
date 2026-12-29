@@ -186,6 +186,17 @@
         "typescript": "^7.0.2",
       },
     },
+    "usagov/nara": {
+      "name": "@library/usagov-nara",
+      "dependencies": {
+        "entities": "^7.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^7.0.2",
+      },
+    },
     "usagov/scotus": {
       "name": "@library/usagov-scotus",
       "dependencies": {
@@ -283,6 +294,8 @@
     "@library/sec-filings": ["@library/sec-filings@workspace:sec/filings"],
 
     "@library/usagov-federal-register": ["@library/usagov-federal-register@workspace:usagov/federal-register"],
+
+    "@library/usagov-nara": ["@library/usagov-nara@workspace:usagov/nara"],
 
     "@library/usagov-scotus": ["@library/usagov-scotus@workspace:usagov/scotus"],
 

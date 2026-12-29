@@ -1,0 +1,53 @@
+META store=true
+BODY store=false
+LEXICAL body=true meta=title,description,naid,level,group,localIdentifier,controls,hierarchy,dates,creators,subjects,contributors positions=none
+
+LABEL name="National Archives Catalog" region=US language=en \
+  description="Find U.S. National Archives records by person, place, agency, record group or archival identifier. Search descriptions and available transcriptions."
+
+# NARA's dated descriptions and authority ZIPs are available at
+# https://www.archives.gov/developer/national-archives-catalog-dataset
+# Use the catalog NAID URL. Require unrestricted access and use for
+# series, file units and items. Match authority variants by NAID and eligible
+# transcriptions by object ID. Use titles and scope notes, falling back to
+# alternate titles, hierarchy, dates, creators and other catalog facts.
+# Merge matching catalog paths. Distinct descriptions sharing one NAID
+# receive separate parent-specific URL fragments. Checkpoint fingerprints
+# of multi-path groups so another parent's copy cannot overwrite them.
+# Exclude test records, ambiguous permissions and sensitive identifiers.
+# Resume at the first uncommitted ZIP member of the pinned pair. Rebuild
+# from empty for each new export to retire removed or restricted records.
+# Example document (body shortened)
+# {
+#   "url": "https://catalog.archives.gov/id/300009",
+#   "meta": {
+#     "title": "Executive Order 9981 dated July 26, 1948, Establishing the President's Committee on Equality of Treatment and Opportunity in the Armed Services",
+#     "description": "On July 26, 1948, President Harry S. Truman signed this executive order banning segregation in the Armed Forces. Executive Order 9981 stated that \"there shall be equality of treatment and opportunity for all persons in the armed forces without regard to…",
+#     "naid": "300009",
+#     "level": "item",
+#     "group": "Record Group 11",
+#     "localIdentifier": "Executive Order 9981",
+#     "controls": ["ReDiscovery Number 02922", "HMS/MLR Entry Number A1 30", "NAIL Control Number NWDT1-11-PRDOC-PI159E31-EO9981", "NAIL Control Number NWCTB-11-PRDOCPI159E31-EO9981", "HMS Record Entry ID 364268", "HMS Asset ID HD1-131455665"],
+#     "hierarchy": ["General Records of the United States Government", "Executive Orders"],
+#     "ancestorIds": [340, 299999],
+#     "creators": ["Department of State. (09/1789 - )", "National Archives and Records Administration. Office of the Federal Register. (04/01/1985 - )"],
+#     "subjects": ["Executive orders", "Armed forces", "Race discrimination"],
+#     "contributors": ["Truman, Harry S., 1884-1972"],
+#     "authorityIds": [10453324, 10489294, 10660194, 10640449, 10643291, 10679518],
+#     "transcriptionCount": 2,
+#     "dates": {
+#       "production": ["1948-07-26"]
+#     },
+#     "links": {
+#       "objectCount": 3,
+#       "objectViewer": "https://catalog.archives.gov/id/300009?objectPage=1",
+#       "firstObjectId": "14988555"
+#     }
+#   },
+#   "body": {
+#     "filetype": "txt",
+#     "data_type": "text/plain",
+#     "data": "EO 9981 …"
+#   }
+# }
+STREAM bun stream.ts
