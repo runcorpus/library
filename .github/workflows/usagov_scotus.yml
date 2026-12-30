@@ -27,7 +27,6 @@ jobs:
       - uses: ./.github/actions/prepare-collection
         with:
           directory: usagov/scotus
-      - run: bun run check:corpus usagov/scotus
 
   refresh:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'

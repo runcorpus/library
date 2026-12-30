@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { normalizeComparable } from "../../check-corpus";
+import { normalizeComparable } from "../../normalize";
 import { catalog, type Page, lookup, plain, release, scratch, volumes, type Work } from "./catalog";
 import { inventory, list, ownerName, texts } from "./source";
 

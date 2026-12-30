@@ -1,7 +1,7 @@
 import { unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { decodeHTMLStrict } from "entities";
-import { normalizeComparable } from "../../check-corpus";
+import { normalizeComparable } from "../../normalize";
 import { Catalog, type Facts } from "./catalog";
 import { archive, initial, latestRelease, parts, release, rows, type Part, type Release } from "./release";
 

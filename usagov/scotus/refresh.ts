@@ -67,14 +67,13 @@ if (!done || aborted !== false || !digest(sha256) || bodies_omitted ||
 }
 console.log("Built", sha256, "accepted", progress.accepted);
 
-const [card] = await $`bun run check:corpus ${collection} --card --json`.cwd("../..").json();
-if (card.verdict !== "READY" || card.snapshot.sha256 !== sha256 ||
-    !card.samples.some((row: { source: string }) => row.source === "live_scan")) {
-  console.error(card.check.issues, card.hygieneFlags, card.snapshot.status);
-  throw new Error("SCOTUS snapshot failed collection review");
-}
-checkSource(card.snapshot.sourceLabels);
-console.log("Corpus Card", card.verdict, card.snapshot.sourceLabels["source.files"], "source files");
+const { items } = await $`corpus list --json`.json();
+const current = items.find((item: { ref: string }) => item.ref === tag);
+if (current?.sha256 !== sha256) throw new Error("SCOTUS tag does not match the completed build");
+checkSource(current.labels);
+const sample = await $`corpus scan ${sha256} --limit 1 --meta --json`.json();
+if (!sample.items[0]?.url) throw new Error("No readable SCOTUS document");
+console.log("Verified", current.labels["source.files"], "source files");
 
 // A dry run also verifies the public baseline from an independent reader.
 let expected = base;

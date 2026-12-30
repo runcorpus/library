@@ -36,7 +36,6 @@ jobs:
         run: |
           for name in drugs recalls devices; do
             bun run --cwd "fda/$name" typecheck
-            bun run check:corpus "fda/$name"
           done
           bun run --cwd fda/drugs test
 

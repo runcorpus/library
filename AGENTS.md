@@ -1,9 +1,8 @@
 # AGENTS
 
 When available, use `library-build` for collection builds and README writing
-or review, `corpus-card` for pre-publication reviews and handoffs, and
-`library-corpusqa` for creating, reviewing, running or reporting CorpusQA
-evaluations.
+or review and `library-corpusqa` for creating, reviewing, running or
+reporting CorpusQA evaluations.
 
 ## Package layout
 
@@ -91,14 +90,8 @@ wrappers. Never add tests just to satisfy a script or coverage target.
 
 ## Build handoff
 
-After validating each collection build or refresh, run
-`bun run check:corpus <org/name> --card` from the repository root on the
-build host before pushing or cleaning up. Keep the build daemon running and
-the snapshot available for the check.
-
-Verify the results and include the complete six-section Markdown Corpus Card
-for each collection inline in the final reply, even if the push is deferred
-or skipped. If blocked, keep all six sections and explain any fields marked
-`unverified`. Report readiness separately from publication status. For a
-published collection, verify the registry tag resolves to the reviewed
-snapshot and link the tag.
+After validating each build or refresh, summarize the collection, snapshot
+digest and coverage, refresh and recovery behavior, sample records, test
+and evaluation results, and cleanup. Identify unverified items and report
+publication separately. For a published collection, verify the registry
+tag resolves to the reviewed snapshot and link the tag.

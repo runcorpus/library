@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { decodeHTMLStrict } from "entities";
 import { SaxesParser } from "saxes";
-import { normalizeComparable } from "../../check-corpus";
+import { normalizeComparable } from "../../normalize";
 import { checksum, dtd, fileURL, initial, initialHash, releaseDate } from "./release";
 
 const snapshot = releaseDate(process.env.DBLP_SNAPSHOT ?? initial);

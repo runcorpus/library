@@ -1,4 +1,4 @@
-import { normalizeComparable } from "../../check-corpus";
+import { normalizeComparable } from "../../normalize";
 import { release, source, taxonomy, type Taxon } from "./sources";
 import { articles, lead } from "./wikipedia";
 

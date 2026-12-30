@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check:corpus": "bun ./check-corpus.ts",
     "typecheck": "bun run --workspaces --if-present typecheck",
     "test": "bun run --workspaces --if-present test"
   },
