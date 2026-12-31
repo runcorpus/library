@@ -75,7 +75,7 @@ test("a bad later archive preserves the prior flush and resume starts at the fai
   const sums = archives.map(a => a.sha + "  " + a.name).join("\n");
   await writeFile(join(cache, "SHA256SUMS"), sums);
   for (const [index, a] of archives.entries()) await writeFile(join(cache, a.name), index === 1 ? "damaged" : a.data);
-  const identity = { "source.snapshot": date, "source.url": url, "source.parser": "enwiki/4",
+  const identity = { "source.snapshot": date, "source.url": url, "source.parser": "enwiki/5",
     "source.manifest": Bun.SHA256.hash(sums, "hex") };
   const saved = { ...identity, "source.cursor": "0", "source.complete": "false" };
   const source = await openExport(date, saved, dir);

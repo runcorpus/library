@@ -95,6 +95,10 @@ export function article(title: string, text: string) {
     const document = wtf(text, { lang: "en" });
     const data = document.text().trim();
     if (!data) return;
+    // The default storage cap can omit a body while still indexing the article.
+    if (Buffer.byteLength(data) > 4 * 1024 * 1024) {
+      throw new Error("Extracted article exceeds the 4 MiB body storage limit");
+    }
     const name = preview(title);
     const description = name && articleDescription(document, name, data);
     if (!name || !description || description === name) {

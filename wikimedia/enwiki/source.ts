@@ -55,14 +55,12 @@ function exportUrl(date: string) {
   return `https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/${date}/xml/bzip2/`;
 }
 
-const parser = "enwiki/4";
+// Earlier snapshots indexed the text but cannot supply bodies for unchanged pages.
+const parser = "enwiki/5";
 
 export function completedBaseline(labels: Record<string, string>, date: string) {
-  // Sealed enwiki/3 and workspace enwiki/4 snapshots support incremental changes.
-  // An in-progress dump must always match the full mapping, including previews.
-  const profile = labels["source.parser"];
   if (labels["source.complete"] !== "true" || labels["source.snapshot"] !== date
-    || (profile !== parser && profile !== "enwiki/3") || labels["source.url"] !== exportUrl(date)
+    || labels["source.parser"] !== parser || labels["source.url"] !== exportUrl(date)
     || !/^[a-f0-9]{64}$/.test(labels["source.manifest"])
     || !/^[1-9]\d*$/.test(labels["source.cursor"])) {
     throw new Error("Expected a completed English Wikipedia dump with the same release and parser. Rebuild without --resume.");

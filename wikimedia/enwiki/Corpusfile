@@ -1,5 +1,5 @@
 META store=true
-BODY store=false
+BODY store=true
 LEXICAL body=true meta=all positions=none
 
 LABEL name="English Wikipedia" language=en \
@@ -7,15 +7,16 @@ LABEL name="English Wikipedia" language=en \
   license="CC BY-SA 4.0" \
   attribution="English Wikipedia contributors. Article links lead to author histories. Wikitext converted to plain text for indexing. https://creativecommons.org/licenses/by-sa/4.0/"
 
-# Source: https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/
+# Source update frequency — Monthly (https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/)
 #
 # WIKI_SNAPSHOT selects a monthly dump (YYYY-MM-01). Resume partial downloads,
 # verify archives against the pinned manifest and parse articles in page order.
-# Only complete archives advance the enwiki/4 dump cursor.
+# Only complete archives advance the enwiki/5 dump cursor. Earlier snapshots
+# lack stored bodies for unchanged articles and require a fresh build.
 #
-# A completed workspace enwiki/4 or Library enwiki/3 snapshot needs no dump
-# files. Resume RecentChanges and move and deletion logs from source.updated_through
-# with a one-minute overlap. Expired history requires a fresh dump.
+# A completed enwiki/5 snapshot needs no dump files. Resume RecentChanges
+# and move and deletion logs from source.updated_through with a one-minute
+# overlap. Expired history requires a fresh dump.
 # WIKI_CHANGE_PLAN applies one deduplicated plan from plan.ts covering up to
 # 48 hours. The cursor advances once after all titles have been processed.
 # Without a plan, updates checkpoint hourly. WIKI_CHANGE_MINUTES limits

@@ -15,7 +15,7 @@ test("the manifest orders disjoint page ranges numerically and rejects foreign o
 test("resume rejects a changed dump, a premature completion or an outdated parser", () => {
   const date = "2026-12-01";
   const identity = {
-    "source.snapshot": date, "source.manifest": "a".repeat(64), "source.parser": "enwiki/4",
+    "source.snapshot": date, "source.manifest": "a".repeat(64), "source.parser": "enwiki/5",
     "source.url": `https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/${date}/xml/bzip2/`,
   };
   const saved = { ...identity, "source.cursor": "1", "source.complete": "false" };
@@ -25,9 +25,10 @@ test("resume rejects a changed dump, a premature completion or an outdated parse
 
   const done = { ...identity, "source.cursor": "2", "source.complete": "true" };
   expect(completedBaseline(done, date)).toBe("2026-12-01T00:00:00Z");
-  expect(completedBaseline({ ...done, "source.parser": "enwiki/3" }, date)).toBe("2026-12-01T00:00:00Z");
-  expect(() => resumeIndex({ ...saved, "source.parser": "enwiki/3" }, identity, 2)).toThrow();
-  expect(() => completedBaseline({ ...done, "source.parser": "enwiki/2" }, date)).toThrow();
+  for (const parser of ["enwiki/3", "enwiki/4"]) {
+    expect(() => resumeIndex({ ...saved, "source.parser": parser }, identity, 2)).toThrow();
+    expect(() => completedBaseline({ ...done, "source.parser": parser }, date)).toThrow("Rebuild");
+  }
 });
 
 const root = '<mediawiki xml:lang="en">';

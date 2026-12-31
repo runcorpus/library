@@ -31,14 +31,19 @@ test("catch-up reads each changed title once and uses its current state after mo
       fetched.push(title);
       if (title === "Gone") return { ns: 0, title, missing: true };
       if (title === "Old name") return { ns: 0, title, redirect: true };
-      return { ns: 0, title, revisions: [{ slots: { main: { content: "Some [[text]]." } } }] };
+      const content = `{{Short description|Updated entry}}\nSome [[text]] about ${title}.`;
+      return { ns: 0, title, revisions: [{ slots: { main: { content } } }] };
     });
     return { query: { pages } };
   }));
 
   expect(fetched.sort()).toEqual(["Cocoa", "Coffee", "Gone", "Old name", "Restored", "Tea"]);
-  const articles = ops.flatMap(op => "meta" in op ? [op.meta.title] : []);
-  expect(articles.sort()).toEqual(["Cocoa", "Coffee", "Restored", "Tea"]);
+  const articles = ops.flatMap(op => "meta" in op ? [op] : []);
+  expect(articles.map(doc => doc.meta.title).sort()).toEqual(["Cocoa", "Coffee", "Restored", "Tea"]);
+  for (const { meta, body } of articles) {
+    expect(meta.description).toBe("Updated entry");
+    expect(body.data).toBe(`Some text about ${meta.title}.`);
+  }
   expect(ops).toContainEqual({ op: "delete", url: "https://en.wikipedia.org/wiki/Gone" });
   expect(ops).toContainEqual({ op: "delete", url: "https://en.wikipedia.org/wiki/Old_name" });
   expect(ops).toContainEqual({ op: "label", labels: {
