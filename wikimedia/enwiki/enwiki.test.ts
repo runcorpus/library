@@ -25,6 +25,10 @@ test("resume rejects a changed dump, a premature completion or an outdated parse
 
   const done = { ...identity, "source.cursor": "2", "source.complete": "true" };
   expect(completedBaseline(done, date)).toBe("2026-12-01T00:00:00Z");
+  expect(() => completedBaseline(done, date, false)).toThrow("Rebuild");
+  const searchOnly = { ...done, "source.parser": "enwiki/4" };
+  expect(completedBaseline(searchOnly, date, false)).toBe("2026-12-01T00:00:00Z");
+  expect(() => completedBaseline({ ...searchOnly, "source.complete": "false" }, date, false)).toThrow();
   for (const parser of ["enwiki/3", "enwiki/4"]) {
     expect(() => resumeIndex({ ...saved, "source.parser": parser }, identity, 2)).toThrow();
     expect(() => completedBaseline({ ...done, "source.parser": parser }, date)).toThrow("Rebuild");
@@ -66,6 +70,9 @@ test("missing or uninformative short descriptions use the opening, then table he
     expect(doc?.meta).toEqual({ title: "Tea", description: "Tea is a drink." });
     expect(doc?.body.data).toBe("Tea is a drink.");
   }
+  const wrapped = article("Tea", "'''Tea''' {{citation needed span|is a [[drink]].|date=June 2026}}");
+  expect(wrapped?.meta.description).toBe("Tea is a drink.");
+  expect(wrapped?.body.data).toBe("Tea is a drink.");
   const table = "{| class=\"wikitable\"\n! Fellow !! Field of Study\n|-\n| A || Music\n|-\n| B || History\n|}";
   for (const lead of ["Fellows", "Fellows."]) {
     const doc = article("Fellows", `{{Short description|None}}\n'''${lead}'''\n\n${table}`);

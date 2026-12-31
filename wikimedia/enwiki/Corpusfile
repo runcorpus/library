@@ -13,6 +13,8 @@ LABEL name="English Wikipedia" language=en \
 # verify archives against the pinned manifest and parse articles in page order.
 # Only complete archives advance the enwiki/5 dump cursor. Earlier snapshots
 # lack stored bodies for unchanged articles and require a fresh build.
+# Until that release, build.ts can apply a pinned change plan to a complete
+# enwiki/4 snapshot while keeping its search-only configuration.
 #
 # A completed enwiki/5 snapshot needs no dump files. Resume RecentChanges
 # and move and deletion logs from source.updated_through with a one-minute

@@ -10,8 +10,12 @@ if (import.meta.main) {
   if (!dir || !Number.isSafeInteger(minutes) || minutes < 1 || minutes > 2880) {
     throw new Error("Expected a plan directory and 1–2880 minutes");
   }
-  const { labels } = await Bun.stdin.json();
-  const baseline = completedBaseline(labels, labels["source.snapshot"]);
+  const { labels, roots } = await Bun.stdin.json();
+  const storeBody = roots.body != null;
+  const baseline = completedBaseline(labels, labels["source.snapshot"], storeBody);
+  if (!storeBody && !/^[a-f0-9]{64}$/.test(base)) {
+    throw new Error("Search-only updates require a pinned Wikipedia digest");
+  }
   const from = labels["source.updated_through"] ?? baseline;
   if (process.env.WIKI_RECONCILE === "true") {
     const previous = labels["source.reconciled_snapshot"] ?? labels["source.snapshot"];
@@ -29,7 +33,7 @@ if (import.meta.main) {
   }
 
   async function save(plan: object) {
-    const data = JSON.stringify(plan);
+    const data = JSON.stringify(storeBody ? plan : { ...plan, searchOnlyBase: base });
     const digest = Bun.SHA256.hash(data, "hex");
     const path = join(dir, `${from}-${digest}.json`);
     await Bun.write(path, data);
@@ -37,10 +41,17 @@ if (import.meta.main) {
   }
 }
 
-export async function* applyPlan(path: string, baseline: string, cursor: string, sha256: string) {
+export async function readPlan(path: string) {
   const data = await Bun.file(path).text();
   if (!path.endsWith(`-${Bun.SHA256.hash(data, "hex")}.json`)) throw new Error("Damaged Wikipedia plan");
-  const window = JSON.parse(data);
+  return JSON.parse(data);
+}
+
+export async function* applyPlan(path: string, baseline: string, cursor: string, sha256: string, storeBody = true) {
+  const window = await readPlan(path);
+  if (window.searchOnlyBase !== (storeBody ? undefined : sha256)) {
+    throw new Error("Wikipedia plan does not match the snapshot's body storage");
+  }
   if (window.baseline !== baseline || window.from !== cursor) {
     throw new Error("Wikipedia plan does not match the saved cursor");
   }

@@ -58,9 +58,9 @@ function exportUrl(date: string) {
 // Earlier snapshots indexed the text but cannot supply bodies for unchanged pages.
 const parser = "enwiki/5";
 
-export function completedBaseline(labels: Record<string, string>, date: string) {
+export function completedBaseline(labels: Record<string, string>, date: string, storeBody = true) {
   if (labels["source.complete"] !== "true" || labels["source.snapshot"] !== date
-    || labels["source.parser"] !== parser || labels["source.url"] !== exportUrl(date)
+    || labels["source.parser"] !== (storeBody ? parser : "enwiki/4") || labels["source.url"] !== exportUrl(date)
     || !/^[a-f0-9]{64}$/.test(labels["source.manifest"])
     || !/^[1-9]\d*$/.test(labels["source.cursor"])) {
     throw new Error("Expected a completed English Wikipedia dump with the same release and parser. Rebuild without --resume.");

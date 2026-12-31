@@ -7,6 +7,9 @@ import type { Archive } from "./source";
 type Parse = (template: string, fields: string[]) => Record<string, unknown>;
 type Renderer = (template: string, results: unknown[], parse: Parse) => string;
 wtf.extend((_models: unknown, templates: Record<string, Renderer>) => {
+  // A citation request can wrap the entire lead. Keep its first argument.
+  templates["citation needed span"] = templates.nowrap;
+
   // Blank WDL cells have no positional list. Keep the surrounding table
   // and delegate populated cells to the original renderer.
   const renderRecord = templates["win draw lose"];

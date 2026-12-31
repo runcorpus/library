@@ -14,9 +14,10 @@ trace the origins and reception of individual works.
 
 Each entry corresponds to one article in the English edition. Search
 covers the title, a short description and the article's plain text.
-The full extracted text is stored with each entry so readers can check
-passages offline against the version they searched. Links lead back
-to Wikipedia for the formatted article, references and revision history.
+Snapshots with stored article text let readers check passages offline
+against the version they searched. Earlier snapshots support search
+only. Links lead back to Wikipedia for the formatted article, references
+and revision history.
 
 The collection excludes redirects, pages without readable text, discussion
 pages, media files and past revisions. Some formatting, templates and
