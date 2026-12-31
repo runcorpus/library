@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       NASA placed separate JPL support orders for SpaceX and Dynetics during the
       Human Landing System base period. Through December 25, 2026, which order

@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       What is the generic name of the pain pill Vertex introduced as Journavx, and
       when did the FDA first approve it?

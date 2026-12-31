@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       An airline cancels a scheduled domestic US flight. A passenger bought
       a nonrefundable ticket directly from the airline by credit card. The

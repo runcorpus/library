@@ -1,5 +1,5 @@
 name: SimpleQA Verified
-evals:
+cases:
   - question: "How much money, in euros, was the surgeon held responsible for Stella Obasanjo's death ordered to pay her son?"
     answer: "120,000 euros"
     original_index: 5

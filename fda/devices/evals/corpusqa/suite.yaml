@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: Which company and primary device identifier are listed for the Dexcom G7 receiver
       model STK-AT-013?
     answer: Dexcom, Inc., primary identifier 00386270002525.

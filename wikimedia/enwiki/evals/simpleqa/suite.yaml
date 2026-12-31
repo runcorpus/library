@@ -1,5 +1,5 @@
 name: SimpleQA
-evals:
+cases:
   - question: Who received the IEEE Frank Rosenblatt Award in 2010?
     answer: Michio Sugeno
     urls:

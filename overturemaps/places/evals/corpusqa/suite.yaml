@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       I'm picking up orders from UNIQLO and Decathlon at Waterway Point in
       Punggol, Singapore. What's the unit number for each shop?

@@ -24,7 +24,7 @@ differ.
 
 - Source release `2026-12-16.0`, theme `places`, type `place`
 - Snapshot SHA-256 `8db021a6003812971218edccea82d6e9d3847da51d9ab7b4c0fc729bb7feceed`
-- Ordered suite SHA-256 `4afa14de6267f1da91fde5ee07e49175b96731ff3c80be80912889ad62cc8772`
+- Ordered suite SHA-256 `6b1a149b57dbf8a29770660842ad67610c24e8392f1347db908746f8597663fa`
 
 ## Reproduction
 

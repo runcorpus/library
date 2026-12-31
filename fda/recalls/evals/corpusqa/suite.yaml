@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: Which impurity triggered the 2021 Chantix tablet recall and what recall class was
       assigned?
     answer: N-nitroso-varenicline above the acceptable intake limit. It was a Class II recall.

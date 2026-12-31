@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       Are paracetamol and acetaminophen the same compound in PubChem?
       Which CID should I use?

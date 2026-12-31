@@ -26,6 +26,8 @@ establish a new grading baseline.
 
 ## Provenance
 
+- The ordered suite has SHA-256 `2d28bed77ccad7e660ade64c77c6846d37edd2623edf95d6287d4efc21a80d18`.
+
 The Jev rubric condenses the grading rules from
 [openai/simple-evals](https://github.com/openai/simple-evals)
 at commit `5e623c2b400af62a1278e23595f95b0853d7fe8a`.

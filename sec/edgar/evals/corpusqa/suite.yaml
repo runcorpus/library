@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       When did Reddit file its first public S-1 for its 2024 IPO, and when did
       it file the first amendment to that registration statement?

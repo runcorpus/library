@@ -8,7 +8,7 @@ processor that can print before reading any input records. The
 The cases were selected from language references before testing retrieval.
 Each case includes the expected answer, the corresponding document URL,
 and the source of the question. The ordered suite has SHA-256
-`d83704d39b870d864eb9a5491ec5b0da8bb709e44e6255bb7e87d8fe82c96349`.
+`2361f67dce938fe065a404523142a67652a0fb4bc46411d508cd1e9f3ec2fe08`.
 
 ## List the cases
 

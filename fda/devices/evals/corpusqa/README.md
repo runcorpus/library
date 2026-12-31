@@ -52,7 +52,7 @@ Scores from separate indexes apply only to their original snapshots.
 * Premarket approvals SHA-256 `e9b38d9fb8dd2b9e37f50bfa9080930a6e2e8bab1ffd90931938ddacd0be2b09`
 * Classifications SHA-256 `7b002af495e1f3306ab76e6b10ad4814c86de2d054ae83221544d406f118c102`
 * V1 snapshot `3cf0ddd3eb0b6da6d1f63824d3fd51c0dddefc6151a51465539686bda77550fc`
-* Suite SHA-256 `757df0fc9c03f26eeb85f560e8f539ed63d0f7e92231eb360777920bdafe80f8`
+* Suite SHA-256 `42b97f27d6139121c4a5a9019ded42b39f1c0441ecd14583f01b616c5d3ef90b`
 
 With Bun, Node.js 24 or later and the shared `corpusevals` runner, use
 `bun run evals --list` for offline discovery. `bun run evals` evaluates the

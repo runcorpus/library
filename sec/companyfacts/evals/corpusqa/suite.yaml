@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       For a note on Celanese's third-quarter turnaround, what net income or
       loss attributable to Celanese did it report for the quarters ended

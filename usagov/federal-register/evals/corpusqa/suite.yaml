@@ -1,5 +1,5 @@
 name: CorpusQA
-evals:
+cases:
   - question: >-
       When the US Forest Service adopted its Roadless Rule in 2001, roughly
       how many acres did it cover, and what did it generally restrict people
