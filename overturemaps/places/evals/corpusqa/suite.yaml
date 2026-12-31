@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: >-
       I'm picking up orders from UNIQLO and Decathlon at Waterway Point in

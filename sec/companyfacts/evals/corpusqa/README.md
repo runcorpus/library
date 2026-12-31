@@ -25,7 +25,7 @@ The amounts use USD or USD per share. Consolidated net income uses
 - Published snapshot SHA-256 `0e43b612672c1aae042fa251ceda4b3b53afe8a96dc57ecdb2aad4b9ed648d4b`
 - Company Facts ZIP SHA-256 `2f8295dabdc63e1f60d64e0886c16ef11b44d6afd17f36ed40b5241b94953609`
 - Submissions ZIP SHA-256 `a3f5e97bb05caab17a1c88096d2521495ad611174edcb1ae7a42cc9d0b8cb39d`
-- Suite SHA-256 `0cd9d69778988c7016121b5efa9d050e71131a201045cd67a63c7c813c24e71e`
+- Suite SHA-256 `061ce5d09fb600cbea4f24890ed4c882799100940881f709ace7140616c4385e`
 
 With the shared `corpusevals` executable from `@corpusd/evals`, Bun and
 Node.js 24 or later, run `bun run evals --list` from the collection directory

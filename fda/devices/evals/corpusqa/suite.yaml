@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: Which company and primary device identifier are listed for the Dexcom G7 receiver
       model STK-AT-013?

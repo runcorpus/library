@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: Which impurity triggered the 2021 Chantix tablet recall and what recall class was
       assigned?

@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: >-
       Are paracetamol and acetaminophen the same compound in PubChem?

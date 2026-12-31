@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: >-
       What is the generic name of the pain pill Vertex introduced as Journavx, and

@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: >-
       NASA placed separate JPL support orders for SpaceX and Dynetics during the

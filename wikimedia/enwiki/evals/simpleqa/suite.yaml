@@ -1,4 +1,5 @@
 name: SimpleQA
+type: qa
 cases:
   - question: Who received the IEEE Frank Rosenblatt Award in 2010?
     answer: Michio Sugeno

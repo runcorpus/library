@@ -24,7 +24,7 @@ each filing indexed under multiple CIKs.
 
 - Source version `edgar/1/b9123f337187aec37f17889cda10ea1239121246ab1e51308240e473de5f9f52`
 - Corpus snapshot SHA-256 `4e0f58ec1ebe6e31b44feb3c7c6071d014187ba6dd4adfafa49bbf783cf720cb`
-- First ten cases, suite SHA-256 `befa43dd232af45f5e0ec9f9786852d6a572a0bf65dfad409b65128f214742bc`
+- First ten cases, suite SHA-256 `0f1f83645abddf23efacd3ad18474057a205e49150c346b4cb2d572c7a6e9d4e`
 
 ## Reproducing the suite
 

@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: >-
       For a note on Celanese's third-quarter turnaround, what net income or

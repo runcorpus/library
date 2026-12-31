@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: >-
       An airline cancels a scheduled domestic US flight. A passenger bought

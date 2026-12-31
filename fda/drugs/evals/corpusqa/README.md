@@ -91,7 +91,7 @@ apply only to their original indexes.
 * Complete response letters archive SHA-256 `fa3657659dd6b6849b7822b37a97f83d8851aaf3b378ac68247465cbcc7b0e78`
 * Labeling release SHA-256 `cdb1af05d15e5f0259062549544d72d81e78cf2d6b6296e16d98cf38ca9efab1`
 * V1 snapshot `3167e253c58c7c9388bef8adad960a6be50bb2f47b06b297d927aae479922aae`
-* Suite SHA-256 `496cfef4da2faf10509892399f84aabeeb052bbe0498803c201009324bfa640a`
+* Suite SHA-256 `5663185e05c94fa0a49d75467d9e5331a3d878e2bc80122e1664d66bc93de816`
 
 With Bun, Node.js 24 or later and the shared `corpusevals` runner, use
 `bun run evals --list` for offline discovery. `bun run evals` evaluates the

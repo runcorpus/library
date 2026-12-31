@@ -14,7 +14,7 @@ before retrieval. Use a snapshot covering all ten dates.
 ## Baseline
 
 The [ordered suite](suite.yaml) has SHA-256
-`67bdd59f91561c0277682e1f631548f93c2d43000284096f32a2956fb63f02a3`.
+`706ae8d0f703685638ce833662061416d09a4a58861b5c2b3c29435ccab0dedf`.
 
 ## Running the suite
 

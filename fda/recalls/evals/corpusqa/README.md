@@ -42,7 +42,7 @@ do not measure retrieval from the combined snapshot.
 * Food enforcement archive SHA-256 `09399159eb2277623f0cf9269cbe4af1932366ef2d53a48765b1111c66ff8326`
 * Device recalls archive SHA-256 `86a95659ec92c9a7b82e8b533bac60295299c73497b10f0dfc875c574fc28707`
 * V1 snapshot `b4f7ad272b86d32181c08ba7e2e10d2d382a077c754e177cc3d5c0d3d91d7cdc`
-* Suite SHA-256 `0e167c9c45b40711663d55b37fa9d37ef1fba8266654361aa3f10951abee590a`
+* Suite SHA-256 `d53a91242e78bb4a006f45a2de0ae591638578ffea748ce5616a2db17e38a9ee`
 
 With Bun, Node.js 24 or later and the shared `corpusevals` runner, use
 `bun run evals --list` for offline discovery. `bun run evals` evaluates the

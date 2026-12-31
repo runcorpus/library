@@ -35,7 +35,7 @@ The CSV has SHA-256
 The conversion maps `problem` to `question` and stores the comma-separated
 source references as a list. Each row retains its `original_index` and
 upstream metadata. [suite.yaml](suite.yaml) has SHA-256
-`d58065ae284ad366c118ea5f824e86da380eb5d90844f4763efc8ea79892799e`.
+`eeda603c8a7abed2a9fafb3772e665ae5189bb4012891fe3c659eba638756629`.
 
 The Jev rubric condenses the grading rules from
 [openai/simple-evals](https://github.com/openai/simple-evals)

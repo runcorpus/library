@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: >-
       When the US Forest Service adopted its Roadless Rule in 2001, roughly

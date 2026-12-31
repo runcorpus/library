@@ -10,4 +10,4 @@ tables](https://ftp.ncbi.nlm.nih.gov/pubchem/Compound/Extras/) and the
 mapped records before retrieval. Each URL identifies a specific CID.
 The live summary may have changed since that export.
 
-Ordered suite SHA-256 `9556963dbe0546b8e2201c3da476d0186a8a474c4e0e37b17ac6a2d5f95bd91a`.
+Ordered suite SHA-256 `524665d0fd16a74b0ba227a8ebbec64ae219fdcc4f370b2ab7b754e17e51c032`.

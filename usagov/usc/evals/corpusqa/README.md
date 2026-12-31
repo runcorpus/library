@@ -11,7 +11,7 @@ those links under `provenance` and the supporting Code sections under
 rankings. All twelve section bodies matched the local review snapshot.
 
 The ordered suite has SHA-256
-`023ae0d0ea1462abde3c04c7ab31f095e87358a85db5b9ed328d744c2129f85d`.
+`951975d62679a566cb7aa20459c1002d747c2c0d9a47df34b00126e52c76d1f6`.
 
 ## Run
 

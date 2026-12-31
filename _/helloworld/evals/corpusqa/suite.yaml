@@ -1,4 +1,5 @@
 name: CorpusQA
+type: qa
 cases:
   - question: "Which compiled language starts in package main and imports a formatting package to print a line? Give the call name."
     answer: "Go uses fmt.Println."
